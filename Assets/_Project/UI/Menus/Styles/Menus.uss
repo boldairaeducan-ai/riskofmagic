@@ -952,3 +952,124 @@
     font-size: var(--font-small);
     color: var(--color-text);
 }
+
+/* Difficulty gauge of the selected runes: fill width = data, the rest is classes (tiers, pulse, pop). */
+.rune-gauge {
+    height: 30px;
+    margin-bottom: var(--space-sm);
+    justify-content: center;
+    scale: 1 1;
+    transition-property: scale;
+    transition-duration: 0.35s;
+    transition-timing-function: ease-out-back;
+}
+
+.rune-gauge--pulse {
+    scale: 1.04 1.35;
+    transition-duration: 0s;
+}
+
+.rune-gauge__track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 4px;
+    bottom: 4px;
+    background-color: var(--color-track);
+    border-width: 1px;
+    border-color: var(--color-frame-dim);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.rune-gauge__fill {
+    height: 100%;
+    width: 0;
+    background-color: rgb(112, 170, 112);
+    transition-property: width, background-color;
+    transition-duration: 0.45s, 0.3s;
+    transition-timing-function: ease-out-back, linear;
+}
+
+.rune-gauge--mid .rune-gauge__fill {
+    background-color: rgb(230, 180, 60);
+}
+
+.rune-gauge--high .rune-gauge__fill {
+    background-color: rgb(230, 110, 50);
+}
+
+.rune-gauge--hardcore .rune-gauge__fill {
+    background-color: rgb(220, 40, 50);
+}
+
+.rune-gauge--hardcore .rune-gauge__track {
+    border-color: var(--color-danger);
+}
+
+.rune-gauge__label {
+    -unity-text-align: middle-center;
+    font-size: var(--font-small);
+    -unity-font-style: bold;
+    color: var(--color-text);
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.9);
+}
+
+.rune-gauge__pop {
+    position: absolute;
+    right: 6px;
+    top: -6px;
+    font-size: var(--font-body);
+    -unity-font-style: bold;
+    color: var(--color-danger);
+    opacity: 0;
+    translate: 0 -22px;
+    transition-property: opacity, translate;
+    transition-duration: 0.9s;
+    transition-timing-function: ease-out-cubic;
+}
+
+.rune-gauge__pop--down {
+    color: rgb(112, 208, 112);
+}
+
+.rune-gauge__pop--burst {
+    opacity: 1;
+    translate: 0 0;
+    transition-duration: 0s;
+}
+
+.card--rune {
+    transition-property: scale, border-color, background-color;
+    transition-duration: 0.25s, var(--transition-fast), var(--transition-fast);
+    transition-timing-function: ease-out-back, linear, linear;
+}
+
+.card--rune.card--punch {
+    scale: 1.12 1.12;
+    transition-duration: 0s;
+}
+
+.rune-confirm {
+    width: 560px;
+    padding: var(--space-lg);
+}
+
+.rune-confirm__text {
+    font-size: var(--font-body);
+    margin: var(--space-md) 0;
+}
+
+.rune-confirm__buttons {
+    justify-content: flex-end;
+}
+
+.rune-confirm__buttons > .unity-button {
+    width: 180px;
+    height: 52px;
+    margin-left: var(--space-md);
+}
+
+.rune-confirm__buy {
+    color: var(--color-soul);
+}

@@ -30,14 +30,23 @@ namespace RiskOfMagic.Run
             /// <summary>Kill gold bonus (0.1 = +10%).</summary>
             public readonly float goldBonus;
             public readonly int price;
+            /// <summary>
+            /// Estimated difficulty added by the malus alone (0.1 = +10 %), solo / coop (Balance Simulator model:
+            /// sqrt(offense × defense) over stages 1-6). Coop differs where knock-downs, wave counts or scaling weigh more.
+            /// </summary>
+            public readonly float difficultySolo, difficultyCoop;
 
-            public Info(string name, string malus, float goldBonus, int price)
+            public Info(string name, string malus, float goldBonus, int price, float difficultySolo, float difficultyCoop)
             {
                 this.name = name;
                 this.malus = malus;
                 this.goldBonus = goldBonus;
                 this.price = price;
+                this.difficultySolo = difficultySolo;
+                this.difficultyCoop = difficultyCoop;
             }
+
+            public float Difficulty(int players) => players > 1 ? difficultyCoop : difficultySolo;
         }
 
         public const int Count = 9;
@@ -45,15 +54,15 @@ namespace RiskOfMagic.Run
 
         private static readonly Info[] table =
         {
-            new("Rune de Fer", "PV des ennemis +20 %.", 0.10f, 10),
-            new("Rune de Sang", "Dégâts des ennemis +20 %.", 0.12f, 15),
-            new("Rune de Hâte", "Vitesse de déplacement et d'attaque des ennemis +15 %.", 0.12f, 15),
-            new("Rune de Famine", "Soins et régénération −50 %.", 0.12f, 15),
-            new("Rune de la Couronne", "Vagues d'élites deux fois plus fréquentes.", 0.15f, 20),
-            new("Rune du Sablier", "La difficulté monte 25 % plus vite.", 0.15f, 20),
-            new("Rune de Verre", "PV max des joueurs −20 %.", 0.15f, 25),
-            new("Rune de la Traque", "Les vagues ne s'essoufflent plus, détection des ennemis +50 %.", 0.15f, 25),
-            new("Rune du Trépas", "Plus de mise à terre en coop, les chutes peuvent tuer.", 0.20f, 35)
+            new("Rune de Fer", "PV des ennemis +20 %.", 0.10f, 10, 0.10f, 0.10f),
+            new("Rune de Sang", "Dégâts des ennemis +20 %.", 0.12f, 15, 0.10f, 0.10f),
+            new("Rune de Hâte", "Vitesse de déplacement et d'attaque des ennemis +15 %.", 0.12f, 15, 0.12f, 0.12f),
+            new("Rune de Famine", "Soins et régénération −50 %.", 0.12f, 15, 0.07f, 0.07f),
+            new("Rune de la Couronne", "Vagues d'élites deux fois plus fréquentes.", 0.15f, 20, 0.03f, 0.03f),
+            new("Rune du Sablier", "La difficulté monte 25 % plus vite.", 0.15f, 20, 0.10f, 0.19f),
+            new("Rune de Verre", "PV max des joueurs −20 %.", 0.15f, 25, 0.12f, 0.12f),
+            new("Rune de la Traque", "Les vagues ne s'essoufflent plus, détection des ennemis +50 %.", 0.15f, 25, 0.02f, 0.13f),
+            new("Rune du Trépas", "Plus de mise à terre en coop, les chutes peuvent tuer.", 0.20f, 35, 0.02f, 0.14f)
         };
 
         public const float IronEnemyHealth = 1.2f;
@@ -102,6 +111,16 @@ namespace RiskOfMagic.Run
         }
 
         public static float CurrentGoldMultiplier => GoldMultiplier(ActiveMask);
+
+        /// <summary>Estimated difficulty multiplier of a rune set (maluses multiply), gold not counted.</summary>
+        public static float DifficultyMultiplier(int mask, int players)
+        {
+            float multiplier = 1f;
+            for (int i = 0; i < Count; i++)
+                if ((mask & (1 << i)) != 0)
+                    multiplier *= 1f + table[i].Difficulty(players);
+            return multiplier;
+        }
 
         // ---------------------------------------------------------------- Effects (read where they apply)
 

@@ -49,6 +49,12 @@ namespace RiskOfMagic.UI
         private Label runeSummary, runeShards, runeTooltip;
         private readonly LobbyCardView[] runeCards = new LobbyCardView[Runes.Count];
         private int hoveredRune = -1; // -1 none, -2 locked panel
+        private VisualElement runeGauge, runeGaugeFill, runeConfirm;
+        private Label runeGaugeLabel, runeGaugePop, runeConfirmText;
+        private Button runeConfirmBuy;
+        private int pendingRune = -1;
+        private int gaugeMask = -1; // last mask shown by the gauge (-1 = none yet: no juice on the first display)
+        private int gaugePlayers;
 
         private readonly List<LobbyCardView> characterCards = new();
         private readonly List<LobbyCardView> skillCards = new(); // index = slot * 2 + (alternative ? 1 : 0)
@@ -133,6 +139,14 @@ namespace RiskOfMagic.UI
             runeSummary = MenuUi.Require<Label>(root, "runeSummary");
             runeShards = MenuUi.Require<Label>(root, "runeShards");
             runeTooltip = MenuUi.Require<Label>(root, "runeTooltip");
+            runeGauge = MenuUi.Require<VisualElement>(root, "runeGauge");
+            runeGaugeFill = MenuUi.Require<VisualElement>(root, "runeGaugeFill");
+            runeGaugeLabel = MenuUi.Require<Label>(root, "runeGaugeLabel");
+            runeGaugePop = MenuUi.Require<Label>(root, "runeGaugePop");
+            runeConfirm = MenuUi.Require<VisualElement>(root, "runeConfirm");
+            runeConfirmText = MenuUi.Require<Label>(root, "runeConfirmText");
+            runeConfirmBuy = Listen(root, "runeConfirmBuy", ConfirmRunePurchase);
+            Listen(root, "runeConfirmCancel", CloseRuneConfirm);
             BuildRuneCards();
 
             normalCard = NewCard(difficultyCards, "card--difficulty", () => SetDifficulty(DifficultyLevel.Normal));
@@ -318,15 +332,106 @@ namespace RiskOfMagic.UI
                 return;
             if (!MetaProgression.OwnsRune(rune))
             {
-                if (!MetaProgression.TryBuyRune(rune))
-                    return;
+                if (MetaProgression.Shards >= Runes.Get(rune).price)
+                    OpenRuneConfirm(rune);
+                return;
             }
-            else if (lobby.IsServer)
+            if (lobby.IsServer)
             {
                 int bit = 1 << (int)rune;
                 lobby.SetRunes(lobby.RuneMask ^ bit);
             }
             RefreshLobby();
+        }
+
+        // ---------------------------------------------------------------- Rune purchase confirmation
+
+        private bool RuneConfirmOpen => MenuUi.IsShown(runeConfirm);
+
+        private void OpenRuneConfirm(RuneType rune)
+        {
+            var info = Runes.Get(rune);
+            pendingRune = (int)rune;
+            MenuUi.SetText(runeConfirmText,
+                $"<b>{info.name}</b> pour <color=#B88CFF><b>{info.price} éclats d'âme</b></color> ?\n" +
+                $"<size=85%><alpha=#C0>{info.malus}  Or des ennemis +{info.goldBonus * 100f:0} %.\n" +
+                $"Il vous restera {MetaProgression.Shards - info.price} éclats. L'achat est définitif.");
+            MenuUi.Show(runeConfirm);
+            MenuUi.Focus(runeConfirmBuy);
+        }
+
+        private void CloseRuneConfirm()
+        {
+            int rune = pendingRune;
+            pendingRune = -1;
+            MenuUi.Hide(runeConfirm);
+            if (rune >= 0 && runeCards[rune]?.Root != null)
+                MenuUi.Focus(runeCards[rune].Root);
+        }
+
+        private void ConfirmRunePurchase()
+        {
+            int rune = pendingRune;
+            if (rune >= 0 && MetaProgression.TryBuyRune((RuneType)rune))
+                Punch(runeCards[rune]?.Root);
+            CloseRuneConfirm();
+            RefreshLobby();
+        }
+
+        // ---------------------------------------------------------------- Difficulty gauge (juice)
+
+        /// <summary>
+        /// Estimated difficulty of the selected runes (Runes.DifficultyMultiplier, gold not counted), as a bar filled up
+        /// to the all-runes value. On a change: the bar pulses, a "+12 %" pops and fades, the toggled card punches.
+        /// </summary>
+        private void RefreshRuneGauge(int mask, int players)
+        {
+            float multiplier = Runes.DifficultyMultiplier(mask, players);
+            float max = Runes.DifficultyMultiplier(Runes.AllMask, players);
+            float ratio = max > 1f ? Mathf.Clamp01((multiplier - 1f) / (max - 1f)) : 0f;
+            if (runeGaugeFill != null)
+                runeGaugeFill.style.width = Length.Percent(ratio * 100f); // data-driven width (USS transition animates it)
+            bool hardcore = Runes.CountActive(mask) == Runes.Count;
+            runeGauge?.EnableInClassList("rune-gauge--mid", !hardcore && ratio >= 0.34f && ratio < 0.67f);
+            runeGauge?.EnableInClassList("rune-gauge--high", !hardcore && ratio >= 0.67f);
+            runeGauge?.EnableInClassList("rune-gauge--hardcore", hardcore);
+            MenuUi.SetText(runeGaugeLabel, mask == 0 ? "Difficulté normale"
+                : hardcore ? $"HARDCORE  ·  difficulté ×{multiplier:0.00}"
+                : $"Difficulté ×{multiplier:0.00}  (+{(multiplier - 1f) * 100f:0} %)");
+
+            bool changed = gaugeMask >= 0 && (gaugeMask != mask || gaugePlayers != players);
+            int previous = gaugeMask;
+            gaugeMask = mask;
+            gaugePlayers = players;
+            if (!changed)
+                return;
+
+            float delta = multiplier - Runes.DifficultyMultiplier(previous, players);
+            if (Mathf.Abs(delta) > 0.001f && runeGaugePop != null)
+            {
+                runeGaugePop.text = $"{(delta > 0f ? "+" : "−")}{Mathf.Abs(delta) * 100f:0} %";
+                runeGaugePop.EnableInClassList("rune-gauge__pop--down", delta < 0f);
+                Flash(runeGaugePop, "rune-gauge__pop--burst", 60);
+            }
+            if (runeGauge != null)
+                Flash(runeGauge, "rune-gauge--pulse", 40);
+            int toggled = previous ^ mask;
+            for (int i = 0; i < runeCards.Length; i++)
+                if ((toggled & (1 << i)) != 0)
+                    Punch(runeCards[i]?.Root);
+        }
+
+        private static void Punch(VisualElement element)
+        {
+            if (element != null)
+                Flash(element, "card--punch", 40);
+        }
+
+        /// <summary>Adds a class with no transition, then removes it: the element animates back (USS transition).</summary>
+        private static void Flash(VisualElement element, string className, long holdMs)
+        {
+            element.AddToClassList(className);
+            element.schedule.Execute(() => element.RemoveFromClassList(className)).StartingIn(holdMs);
         }
 
         private void ShowRuneTooltip(int index)
@@ -403,6 +508,7 @@ namespace RiskOfMagic.UI
             else if (!lobby.IsServer)
                 summary += "\n<i>Choisies par l'hôte.</i>";
             MenuUi.SetText(runeSummary, summary);
+            RefreshRuneGauge(active, Mathf.Max(1, lobby.PlayerCount));
             UpdateRuneTooltip();
         }
 
@@ -562,7 +668,9 @@ namespace RiskOfMagic.UI
             if (LobbyState.Instance != subscribedLobby)
                 Subscribe(LobbyState.Instance);
 
-            bool screenOpen = options.IsOpen || journal.IsOpen;
+            if (RuneConfirmOpen && MenuUi.BackPressed())
+                CloseRuneConfirm();
+            bool screenOpen = options.IsOpen || journal.IsOpen || RuneConfirmOpen;
             options.Tick(handleBack: true);
             if (!screenOpen)
                 HandleBack();
@@ -719,7 +827,12 @@ namespace RiskOfMagic.UI
         private void ShowLobby(bool lobby)
         {
             if (!lobby)
+            {
                 sentInitialLoadout = false;
+                gaugeMask = -1;
+                pendingRune = -1;
+                MenuUi.Hide(runeConfirm);
+            }
             if (options.IsOpen)
                 options.Close();
             if (journal.IsOpen)

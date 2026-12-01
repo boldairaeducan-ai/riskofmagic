@@ -55,6 +55,13 @@
                             <ui:Label text="Runes" class="panel__title"/>
                             <ui:Label name="runeShards" class="rune-shards"/>
                         </ui:VisualElement>
+                        <ui:VisualElement name="runeGauge" class="rune-gauge">
+                            <ui:VisualElement class="rune-gauge__track">
+                                <ui:VisualElement name="runeGaugeFill" class="rune-gauge__fill"/>
+                            </ui:VisualElement>
+                            <ui:Label name="runeGaugeLabel" class="rune-gauge__label"/>
+                            <ui:Label name="runeGaugePop" picking-mode="Ignore" class="rune-gauge__pop"/>
+                        </ui:VisualElement>
                         <ui:VisualElement name="runeGrid" class="card-grid rune-grid"/>
                         <ui:Label name="runeSummary" class="muted small wrap"/>
                         <ui:Label name="runeTooltip" picking-mode="Ignore" class="rune-tooltip hidden"/>
@@ -76,6 +83,16 @@
                 <ui:Button name="leaveButton" text="Quitter le salon"/>
                 <ui:Button name="mainButton" text="Prêt" class="lobby-main-button"/>
                 <ui:VisualElement picking-mode="Ignore" class="lobby-footer-spacer"/>
+            </ui:VisualElement>
+            <ui:VisualElement name="runeConfirm" class="modal-screen overlay hidden">
+                <ui:VisualElement class="panel rune-confirm">
+                    <ui:Label text="Acheter une rune" class="panel__title"/>
+                    <ui:Label name="runeConfirmText" class="wrap rune-confirm__text"/>
+                    <ui:VisualElement class="row rune-confirm__buttons">
+                        <ui:Button name="runeConfirmCancel" text="Annuler"/>
+                        <ui:Button name="runeConfirmBuy" text="Acheter" class="rune-confirm__buy"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:Instance template="Options" name="options" class="screen hidden"/>

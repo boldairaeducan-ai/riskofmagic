@@ -362,17 +362,21 @@ Verrouillée avant **10 parties** (infobulle explicative). Chaque joueur achète
 rune non acquise, achat définitif) ; l'hôte active au clic celles qu'il possède (choix mémorisé), les invités voient la
 sélection. Chaque rune ajoute un malus contre plus d'or sur les ennemis (bonus additionnés, pas de bonus d'éclats).
 
-| Rune | Malus | Or | Prix |
-| --- | --- | --- | --- |
-| Fer | PV des ennemis +20 % | +10 % | 10 |
-| Sang | Dégâts des ennemis +20 % | +12 % | 15 |
-| Hâte | Vitesse de déplacement et d'attaque des ennemis +15 % | +12 % | 15 |
-| Famine | Soins et régénération des joueurs −50 % (hors soin de nouvelle étape et relève) | +12 % | 15 |
-| Couronne | Chance de vague d'élites × 2 | +15 % | 20 |
-| Sablier | Montée de la difficulté +25 % | +15 % | 20 |
-| Verre | PV max des joueurs −20 % | +15 % | 25 |
-| Traque | Plus d'essoufflement des vagues, détection +50 % | +15 % | 25 |
-| Trépas | Plus de mise à terre en coop, chutes mortelles | +20 % | 35 |
+| Rune | Malus | Or | Prix | Difficulté solo / coop |
+| --- | --- | --- | --- | --- |
+| Fer | PV des ennemis +20 % | +10 % | 10 | +10 % / +10 % |
+| Sang | Dégâts des ennemis +20 % | +12 % | 15 | +10 % / +10 % |
+| Hâte | Vitesse de déplacement et d'attaque des ennemis +15 % | +12 % | 15 | +12 % / +12 % |
+| Famine | Soins et régénération des joueurs −50 % (hors soin de nouvelle étape et relève) | +12 % | 15 | +7 % / +7 % |
+| Couronne | Chance de vague d'élites × 2 | +15 % | 20 | +3 % / +3 % |
+| Sablier | Montée de la difficulté +25 % | +15 % | 20 | +10 % / +19 % |
+| Verre | PV max des joueurs −20 % | +15 % | 25 | +12 % / +12 % |
+| Traque | Plus d'essoufflement des vagues, détection +50 % | +15 % | 25 | +2 % / +13 % |
+| Trépas | Plus de mise à terre en coop, chutes mortelles | +20 % | 35 | +2 % / +14 % |
+
+Difficulté : estimation du malus seul (modèle du *Balance Simulator* : √(offensive × défense), étapes 1 à 6, or non
+compté), multipliée entre runes. Au salon, une **jauge** l'affiche (×1,91 solo, ×2,56 coop avec les 9) : elle pulse, un
+« +12 % » s'envole et la carte rebondit à chaque changement. Achat d'une rune : **confirmation** (Échap / B annule).
 
 Les neuf ensemble (+128 % d'or) : **partie hardcore**, signalée au salon et sur l'écran de fin. Icônes : `Resources/MenuUI`
 → *Rune Icons* (ordre du tableau).
