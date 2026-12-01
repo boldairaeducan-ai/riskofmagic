@@ -22,6 +22,7 @@ namespace RiskOfMagic.Run
     public class CombatDirector : NetworkBehaviour
     {
         [SerializeField] private List<SpawnCard> cards = new();
+        [SerializeField, Tooltip("Cheval pâle rune: summoned by killed enemies.")] private Reaper reaperPrefab;
 
         private float creditMultiplier => RiskOfMagic.Core.GameBalance.Instance.director.creditMultiplier;
         private float startingCredits => RiskOfMagic.Core.GameBalance.Instance.director.startingCredits;
@@ -138,14 +139,27 @@ namespace RiskOfMagic.Run
             if (NavMesh.CalculateTriangulation().vertices.Length == 0)
                 Debug.LogError("[CombatDirector] No NavMesh loaded in the scene: bake the NavMeshSurface on 'Level'.", this);
             Diagnose($"Started with {startingCredits} credits and {cards.Count} cards.");
+            EnemyActor.Killed += OnEnemyKilled;
             if (populateOnStart)
                 PopulateStage();
         }
 
         public override void OnNetworkDespawn()
         {
+            EnemyActor.Killed -= OnEnemyKilled;
             if (Instance == this)
                 Instance = null;
+        }
+
+        /// <summary>Server: Cheval pâle rune, a killed enemy may summon a reaper (limited count).</summary>
+        private void OnEnemyKilled(EnemyActor enemy, DamageInfo killingBlow)
+        {
+            var balance = RiskOfMagic.Core.GameBalance.Instance.runes;
+            if (!Runes.Reapers || reaperPrefab == null || enemy == null || enemy.IsIllusion || StageCleared
+                || Reaper.ActiveCount >= balance.reaperMax || Random.value >= balance.reaperChance)
+                return;
+            var reaper = Instantiate(reaperPrefab, enemy.transform.position + Vector3.up * 0.2f, enemy.transform.rotation);
+            reaper.NetworkObject.Spawn(true);
         }
 
         /// <summary>Server only. Called by the StageManager when a new stage begins.</summary>
@@ -410,6 +424,8 @@ namespace RiskOfMagic.Run
             enemy.Initialize(level);
             if (elite != null)
                 enemy.MakeElite(elite);
+            if (Runes.Warleaders && !enemy.IsBoss && Random.value < RiskOfMagic.Core.GameBalance.Instance.runes.warleaderChance)
+                enemy.MakeWarleader();
             enemy.NetworkObject.Spawn(true);
             EnemySpawned?.Invoke(enemy);
             return enemy;

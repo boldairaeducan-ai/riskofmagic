@@ -52,7 +52,7 @@ namespace RiskOfMagic.Player
         public bool TryPreventDeath(Health self, in DamageInfo info, out float healthFraction)
         {
             healthFraction = 0f; // Health keeps 1 HP
-            if (IsDowned || bleedingOut || !AnyOtherStandingPlayer() || RiskOfMagic.Run.Runes.NoKnockDown)
+            if (IsDowned || bleedingOut || !AnyOtherStandingPlayer())
                 return false;
 
             revivers.Clear();

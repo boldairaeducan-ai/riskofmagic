@@ -225,12 +225,14 @@ namespace RiskOfMagic.Editor
             prefabList.Add(new NetworkPrefab { Prefab = secretAltar });
             prefabList.Add(new NetworkPrefab { Prefab = secretFragment });
             var arcaneAltar = BuildArcaneAltarPrefab();
+            var reaper = BuildReaperPrefab();
+            prefabList.Add(new NetworkPrefab { Prefab = reaper });
             prefabList.Add(new NetworkPrefab { Prefab = arcaneAltar });
 
             var gameSystems = BuildGameSystemsPrefab(cards, new[]
             {
                 (smallChest, 12), (largeChest, 3), (choiceChest, 3), (barrel, 3), (shrine, 2), (merchant, 1)
-            }, teleporter, mapEvents, secretAltar, secretFragment, arcaneAltar);
+            }, teleporter, mapEvents, secretAltar, secretFragment, arcaneAltar, reaper);
             prefabList.Add(new NetworkPrefab { Prefab = gameSystems });
             EditorUtility.SetDirty(prefabList);
 
@@ -2503,6 +2505,41 @@ namespace RiskOfMagic.Editor
             return SavePrefab(root, Prefabs + "/Secret_Altar.prefab");
         }
 
+        /// <summary>Cheval pâle rune. Placeholder: hooded dark robe, pale glowing eyes, scythe. No collider (goes through walls).</summary>
+        private static GameObject BuildReaperPrefab()
+        {
+            var root = new GameObject("Reaper");
+            var visual = new GameObject("Visual").transform;
+            visual.SetParent(root.transform, false);
+            var robe = Mat("M_ReaperRobe", new Color(0.05f, 0.05f, 0.06f));
+            var pale = Mat("M_ReaperGlow", new Color(0.75f, 0.95f, 0.75f), unlit: true);
+            var steel = Mat("M_ReaperSteel", new Color(0.55f, 0.58f, 0.6f));
+            Transform Part(PrimitiveType type, string name, Vector3 position, Vector3 scale, Material material, Vector3 euler = default)
+            {
+                var part = GameObject.CreatePrimitive(type);
+                part.name = name;
+                Object.DestroyImmediate(part.GetComponent<Collider>());
+                part.transform.SetParent(visual, false);
+                part.transform.localPosition = position;
+                part.transform.localEulerAngles = euler;
+                part.transform.localScale = scale;
+                part.GetComponent<Renderer>().sharedMaterial = material;
+                return part.transform;
+            }
+            Part(PrimitiveType.Capsule, "Robe", new Vector3(0f, 1.1f, 0f), new Vector3(0.9f, 1.1f, 0.9f), robe);
+            Part(PrimitiveType.Sphere, "Hood", new Vector3(0f, 2.25f, 0f), new Vector3(0.75f, 0.8f, 0.75f), robe);
+            Part(PrimitiveType.Sphere, "EyeL", new Vector3(-0.13f, 2.25f, 0.33f), Vector3.one * 0.1f, pale).GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+            Part(PrimitiveType.Sphere, "EyeR", new Vector3(0.13f, 2.25f, 0.33f), Vector3.one * 0.1f, pale).GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+            Part(PrimitiveType.Cylinder, "Handle", new Vector3(0.6f, 1.5f, 0.2f), new Vector3(0.06f, 1.3f, 0.06f), robe, new Vector3(0f, 0f, -8f));
+            Part(PrimitiveType.Cube, "Blade", new Vector3(0.35f, 2.75f, 0.25f), new Vector3(0.9f, 0.08f, 0.04f), steel, new Vector3(0f, 0f, -18f));
+
+            root.AddComponent<NetworkObject>();
+            ConfigureTransform(root.AddComponent<NetworkTransform>());
+            var reaper = root.AddComponent<Reaper>();
+            SetProperties(reaper, so => so.FindProperty("visual").objectReferenceValue = visual);
+            return SavePrefab(root, Prefabs + "/Reaper.prefab");
+        }
+
         /// <summary>Placeholder: dark plinth + floating violet crystal (soul shards → Arcanist).</summary>
         private static GameObject BuildArcaneAltarPrefab()
         {
@@ -2590,7 +2627,7 @@ namespace RiskOfMagic.Editor
         }
 
         private static GameObject BuildGameSystemsPrefab(List<SpawnCard> cards, (GameObject prefab, int count)[] entries, GameObject teleporter,
-            (MapEventType type, GameObject prefab)[] mapEvents, GameObject secretAltar, GameObject secretFragment, GameObject arcaneAltar)
+            (MapEventType type, GameObject prefab)[] mapEvents, GameObject secretAltar, GameObject secretFragment, GameObject arcaneAltar, GameObject reaper)
         {
             var root = new GameObject("GameSystems");
             root.AddComponent<NetworkObject>();
@@ -2606,6 +2643,7 @@ namespace RiskOfMagic.Editor
                 list.arraySize = cards.Count;
                 for (int i = 0; i < cards.Count; i++)
                     list.GetArrayElementAtIndex(i).objectReferenceValue = cards[i];
+                so.FindProperty("reaperPrefab").objectReferenceValue = reaper.GetComponent<Reaper>();
             });
 
             var interactables = root.AddComponent<InteractableSpawner>();

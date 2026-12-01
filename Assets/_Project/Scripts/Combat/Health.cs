@@ -177,7 +177,18 @@ namespace RiskOfMagic.Combat
         /// <summary>Server only. Hits are ignored until this server time (except IgnoreModifiers damage).</summary>
         public double ServerInvulnerableUntil { get; set; }
 
-        public void ApplyDamage(DamageInfo info)
+        public void ApplyDamage(DamageInfo info) => ApplyDamage(info, allowPrevention: true);
+
+        /// <summary>Server only: instant death that nothing prevents (no knock-down, no revive item, no shield).</summary>
+        public void Kill(DamageInfo info)
+        {
+            info.Amount = current.Value + max.Value;
+            info.IgnoreModifiers = true;
+            info.ProcCoefficient = 0f;
+            ApplyDamage(info, allowPrevention: false);
+        }
+
+        private void ApplyDamage(DamageInfo info, bool allowPrevention)
         {
             if (!AssertServer() || !IsAlive || info.Amount <= 0f)
                 return;
@@ -199,7 +210,7 @@ namespace RiskOfMagic.Combat
 
             float next = Mathf.Max(0f, current.Value - info.Amount);
             bool deathPrevented = false;
-            if (next <= 0f)
+            if (next <= 0f && allowPrevention)
             {
                 foreach (var hook in hooks)
                 {

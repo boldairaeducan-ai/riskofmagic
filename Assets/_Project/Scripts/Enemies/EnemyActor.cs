@@ -47,6 +47,15 @@ namespace RiskOfMagic.Enemies
         private readonly NetworkVariable<double> phasedUntil = new();
         private EliteAffix pendingElite;
         private readonly NetworkVariable<bool> illusion = new();
+        // Guerre rune: warleader (aura) and "boosted by a warleader nearby" (server-evaluated, replicated for the tint).
+        private readonly NetworkVariable<bool> warleader = new();
+        private readonly NetworkVariable<bool> warBoosted = new();
+        private bool pendingWarleader;
+        private float nextWarCheck;
+        private static readonly List<EnemyActor> warleaders = new();
+        [SerializeField] private Color warleaderTint = new(0.85f, 0.12f, 0.08f);
+        [SerializeField] private Color warBoostedTint = new(1f, 0.55f, 0.45f);
+        public const float WarleaderScale = 1.2f;
         private bool pendingIllusion;
         private float illusionMaxHealth;
 
@@ -112,7 +121,8 @@ namespace RiskOfMagic.Enemies
             get
             {
                 string baseName = definition != null ? definition.displayName : name;
-                return Elite != null ? $"{baseName} {Elite.GetName(definition != null && definition.feminineName)}" : baseName;
+                string label = Elite != null ? $"{baseName} {Elite.GetName(definition != null && definition.feminineName)}" : baseName;
+                return IsWarleader ? $"{label}, chef de guerre" : label;
             }
         }
 
@@ -154,15 +164,28 @@ namespace RiskOfMagic.Enemies
                 frozenUntil.Value = until;
         }
         public StatusEffects Status { get; private set; }
-        public float DamageMultiplier => (definition != null ? 1f + definition.damagePerLevel * (Level - 1) : 1f)
+        public bool IsWarleader => IsSpawned ? warleader.Value : pendingWarleader;
+        /// <summary>Inside a living warleader's aura (not the warleader itself).</summary>
+        public bool IsWarBoosted => IsSpawned && warBoosted.Value;
+        private static float WarBonus => 1f + RiskOfMagic.Core.GameBalance.Instance.runes.warleaderAuraBonus;
+        private float WarMultiplier => IsWarBoosted ? WarBonus : 1f;
+
+        /// <summary>Server, before Spawn() (Guerre rune). Applies the health bonus.</summary>
+        public void MakeWarleader()
+        {
+            pendingWarleader = true;
+            Initialize(pendingLevel);
+        }
+
+        public float DamageMultiplier => WarMultiplier * (definition != null ? 1f + definition.damagePerLevel * (Level - 1) : 1f)
                                          * EliteDamageMultiplier
                                          * (IsIllusion ? IllusionDamageMultiplier : 1f)
                                          * (Status != null ? Status.DamageDealtMultiplier : 1f)
                                          * Runes.EnemyDamageMultiplier
                                          * (IsBoss ? RiskOfMagic.Core.GameBalance.Instance.enemies.bossDamageMultiplier
                                              : RiskOfMagic.Core.GameBalance.Instance.enemies.regularDamageMultiplier);
-        public float MoveSpeedMultiplier => (Status != null ? Status.MoveSpeedMultiplier : 1f) * Runes.EnemySpeedMultiplier;
-        public float AttackSpeedMultiplier => (Status != null ? Status.AttackSpeedMultiplier : 1f) * Runes.EnemySpeedMultiplier;
+        public float MoveSpeedMultiplier => (Status != null ? Status.MoveSpeedMultiplier : 1f) * WarMultiplier;
+        public float AttackSpeedMultiplier => (Status != null ? Status.AttackSpeedMultiplier : 1f) * WarMultiplier;
 
         public uint GoldReward => definition != null && !IsIllusion
             ? (uint)Mathf.Max(0, Mathf.RoundToInt(definition.goldReward * EliteGoldMultiplier * RunDifficulty.CurrentCoefficient
@@ -173,6 +196,7 @@ namespace RiskOfMagic.Enemies
         private static void ResetStatics()
         {
             active.Clear();
+            warleaders.Clear();
             Killed = null;
             AnyFrozen = null;
         }
@@ -203,7 +227,8 @@ namespace RiskOfMagic.Enemies
                 Health.SetBaseMaxHealth(illusionMaxHealth);
             else if (definition != null)
                 Health.SetBaseMaxHealth(definition.maxHealth * (1f + definition.healthPerLevel * (pendingLevel - 1)) * EliteHealthMultiplier * BossPlayerHealthMultiplier
-                                       * Runes.EnemyHealthMultiplier);
+                                       * Runes.EnemyHealthMultiplier
+                                       * (pendingWarleader ? 1f + RiskOfMagic.Core.GameBalance.Instance.runes.warleaderHealthBonus : 1f));
         }
 
         public override void OnNetworkSpawn()
@@ -212,6 +237,7 @@ namespace RiskOfMagic.Enemies
             {
                 level.Value = pendingLevel;
                 illusion.Value = pendingIllusion;
+                warleader.Value = pendingWarleader;
                 if (pendingElite != null && GameCatalog.Instance != null)
                     eliteIndex.Value = GameCatalog.Instance.IndexOf(pendingElite);
             }
@@ -219,6 +245,11 @@ namespace RiskOfMagic.Enemies
             frozenUntil.OnValueChanged += OnFrozenChanged;
             ApplyElite(eliteIndex.Value);
             active.Add(this);
+            if (warleader.Value)
+            {
+                warleaders.Add(this);
+                transform.localScale *= WarleaderScale; // reads as a leader from afar
+            }
             Health.Died += OnDied;
             if (definition != null)
                 AudioService.PlayAt(definition.spawnSound, transform.position);
@@ -227,6 +258,7 @@ namespace RiskOfMagic.Enemies
         public override void OnNetworkDespawn()
         {
             active.Remove(this);
+            warleaders.Remove(this);
             Health.Died -= OnDied;
             eliteIndex.OnValueChanged -= OnEliteChanged;
             frozenUntil.OnValueChanged -= OnFrozenChanged;
@@ -259,6 +291,8 @@ namespace RiskOfMagic.Enemies
                 fall.ProcCoefficient = 0f;
                 Health.ApplyDamage(fall);
             }
+            if (IsServer && IsSpawned && Time.time >= nextWarCheck)
+                UpdateWarAura();
 
             Color? tint = null;
             if (IsSpawned && Health.IsAlive)
@@ -271,8 +305,12 @@ namespace RiskOfMagic.Enemies
                     tint = cursedTint;
                 else if (Health.HasDot(DamageType.Poison))
                     tint = poisonedTint;
+                else if (IsWarleader)
+                    tint = warleaderTint;
                 else if (Elite != null)
                     tint = Elite.tint;
+                else if (IsWarBoosted)
+                    tint = warBoostedTint;
             }
 
             float flash = flashUntil > Time.time && flashDuration > 0f ? (flashUntil - Time.time) / flashDuration : 0f;
@@ -303,6 +341,29 @@ namespace RiskOfMagic.Enemies
                 propertyBlock.SetColor(BaseColorId, color);
                 r.SetPropertyBlock(propertyBlock);
             }
+        }
+
+        /// <summary>Server, 4 times per second: inside the aura of another living warleader?</summary>
+        private void UpdateWarAura()
+        {
+            nextWarCheck = Time.time + 0.25f;
+            bool boosted = false;
+            if (Health.IsAlive && warleaders.Count > 0)
+            {
+                float radius = RiskOfMagic.Core.GameBalance.Instance.runes.warleaderRadius;
+                foreach (var leader in warleaders)
+                {
+                    if (leader == null || leader == this || !leader.Health.IsAlive)
+                        continue;
+                    if ((leader.transform.position - transform.position).sqrMagnitude <= radius * radius)
+                    {
+                        boosted = true;
+                        break;
+                    }
+                }
+            }
+            if (warBoosted.Value != boosted)
+                warBoosted.Value = boosted;
         }
 
         /// <summary>Every peer, cosmetic: brief flash of every renderer (hit feedback).</summary>

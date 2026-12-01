@@ -152,6 +152,24 @@ namespace RiskOfMagic.Core
             [Min(0f), Tooltip("Boss max health bonus per player beyond the first (0.5 = x2.5 with 4 players).")] public float bossHealthPerExtraPlayer = 0.5f;
         }
 
+        [Serializable]
+        public class RuneBalance
+        {
+            [Header("Guerre: warleaders")]
+            [Range(0f, 1f), Tooltip("Chance that a regular enemy spawns as a warleader.")] public float warleaderChance = 0.08f;
+            [Min(0f), Tooltip("Aura radius (m): other enemies inside get the bonus.")] public float warleaderRadius = 12f;
+            [Min(0f), Tooltip("Move speed, attack speed and damage bonus of enemies in the aura (0.3 = +30 %).")] public float warleaderAuraBonus = 0.3f;
+            [Min(0f), Tooltip("Warleader max health bonus (0.2 = +20 %).")] public float warleaderHealthBonus = 0.2f;
+
+            [Header("Cheval pâle: reapers")]
+            [Range(0f, 1f), Tooltip("Chance that a killed enemy summons a reaper.")] public float reaperChance = 0.03f;
+            [Min(1), Tooltip("Reapers alive at once (whole team).")] public int reaperMax = 2;
+            [Min(1f), Tooltip("Lifetime (s), activation delay included.")] public float reaperDuration = 25f;
+            [Min(0f), Tooltip("Harmless and still after appearing (s): melee players can step away.")] public float reaperActivationDelay = 2.5f;
+            [Min(0.1f), Tooltip("Speed (m/s), flies through walls toward the nearest standing player.")] public float reaperSpeed = 2.5f;
+            [Min(0.1f), Tooltip("Contact radius (m): an active reaper kills a standing player inside it.")] public float reaperContactRadius = 1.1f;
+        }
+
         [Tooltip("Run difficulty: coefficient = (player factor × starting coefficient + minutes × scaling) × stage multiplier^stages.")] public DifficultyBalance difficulty = new();
         [Tooltip("Combat director: credits, stage population, waves, elites, placement.")] public DirectorBalance director = new();
         [Tooltip("Player levels (experience = gold reward × experiencePerGold).")] public ExperienceBalance experience = new();
@@ -159,6 +177,7 @@ namespace RiskOfMagic.Core
         [Tooltip("Status effect strengths (players and enemies).")] public StatusBalance statuses = new();
         [Tooltip("Global multipliers on top of each enemy's attack data.")] public EnemyBalance enemies = new();
         [Tooltip("Gold, prices and the number of chests per stage.")] public EconomyBalance economy = new();
+        [Tooltip("Runes with tunable mechanics (Guerre, Cheval pâle).")] public RuneBalance runes = new();
 
         private static GameBalance instance;
 

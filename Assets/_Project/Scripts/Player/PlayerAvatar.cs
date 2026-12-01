@@ -250,10 +250,7 @@ namespace RiskOfMagic.Player
                 return; // invulnerable (Envol de corbeaux, shields...)
             speed = Mathf.Min(speed, 60f); // sanity cap (the client reports it)
             float fraction = Mathf.Min(balance.fallDamageMax, (speed - balance.fallDamageMinSpeed) * balance.fallDamagePerSpeed);
-            bool lethal = RiskOfMagic.Run.Runes.LethalFalls;
-            if (lethal)
-                fraction = (speed - balance.fallDamageMinSpeed) * balance.fallDamagePerSpeed; // no cap
-            float amount = lethal ? Health.Max * fraction : Mathf.Min(Health.Max * fraction, Health.Current - 1f); // never lethal without Trépas
+            float amount = Mathf.Min(Health.Max * fraction, Health.Current - 1f); // never lethal
             if (amount < 1f)
                 return;
             Health.ApplyDamage(new DamageInfo
