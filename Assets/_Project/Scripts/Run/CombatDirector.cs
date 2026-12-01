@@ -264,10 +264,11 @@ namespace RiskOfMagic.Run
             if (progress >= eliteMinProgress && Random.value < eliteWaveChance * Runes.EliteChanceMultiplier && GameCatalog.Instance != null)
             {
                 var affix = GameCatalog.Instance.RollElite();
-                if (affix != null && credits >= card.cost * affix.costMultiplier)
+                float eliteCost = affix != null ? card.cost * affix.costMultiplier * Runes.EliteCostMultiplier : 0f;
+                if (affix != null && credits >= eliteCost)
                 {
                     elite = affix;
-                    cost = card.cost * affix.costMultiplier;
+                    cost = eliteCost;
                 }
             }
 

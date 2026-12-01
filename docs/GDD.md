@@ -366,21 +366,21 @@ Réglages de Guerre et Cheval pâle : `GameBalance` → *Runes*.
 
 | Rune | Malus | Or | Prix | Difficulté solo / coop |
 | --- | --- | --- | --- | --- |
-| Fer | PV des ennemis +20 % | +10 % | 10 | +10 % / +10 % |
-| Sang | Dégâts des ennemis +20 % | +12 % | 15 | +10 % / +10 % |
-| Guerre | 8 % des ennemis apparaissent en chef de guerre (+20 % PV, teinte rouge) : +30 % vitesse, cadence et dégâts aux ennemis à 12 m | +12 % | 15 | +10 % / +10 % |
-| Pestilence | Soins et régénération des joueurs −50 % (hors soin de nouvelle étape et relève) | +12 % | 15 | +7 % / +7 % |
-| Couronne | Chance de vague d'élites × 2 | +15 % | 20 | +3 % / +3 % |
-| Sablier | Montée de la difficulté +25 % | +15 % | 20 | +10 % / +19 % |
-| Famine | PV max des joueurs −20 % | +15 % | 25 | +12 % / +12 % |
-| Traque | Plus d'essoufflement des vagues, détection +50 % | +15 % | 25 | +2 % / +13 % |
-| Cheval pâle | 3 % des ennemis tués invoquent une faucheuse (2 max, 25 s) : immobile 2,5 s puis glisse à 2,5 m/s à travers les murs vers le joueur debout le plus proche, le tue au contact (rien ne l'empêche) et disparaît | +20 % | 35 | +12 % / +12 % |
+| Fer | PV des ennemis +20 % | +5 % | 10 | +10 % / +10 % |
+| Sang | Dégâts des ennemis +20 % | +6 % | 15 | +10 % / +10 % |
+| Guerre | 8 % des ennemis apparaissent en chef de guerre (+20 % PV, teinte rouge) : +30 % vitesse, cadence et dégâts aux ennemis à 12 m | +6 % | 15 | +10 % / +10 % |
+| Pestilence | Soins et régénération des joueurs −50 % (hors soin de nouvelle étape et relève) | +6 % | 15 | +7 % / +7 % |
+| Couronne | Chance de vague d'élites × 2, élites à coût ×3 au lieu de ×6 (plus nombreuses) | +7,5 % | 20 | +3 % / +20 % |
+| Sablier | Montée de la difficulté +25 % | +7,5 % | 20 | +10 % / +19 % |
+| Famine | PV max des joueurs −20 % | +7,5 % | 25 | +12 % / +12 % |
+| Traque | Plus d'essoufflement des vagues, détection +50 % | +7,5 % | 25 | +2 % / +13 % |
+| Cheval pâle | 3 % des ennemis tués invoquent une faucheuse (2 max, 25 s) : sans annonce, immobile 2,5 s puis glisse à 2,5 m/s à travers les murs vers le joueur debout le plus proche, le tue au contact (rien ne l'empêche) et disparaît | +10 % | 35 | +12 % / +12 % |
 
 Difficulté : estimation du malus seul (modèle du *Balance Simulator* : √(offensive × défense), étapes 1 à 6, or non
-compté), multipliée entre runes. Au salon, une **jauge** l'affiche (×2,1 solo, ×2,5 coop avec les 9) : elle pulse, un
+compté), multipliée entre runes. Au salon, une **jauge** l'affiche (×2,1 solo, ×2,9 coop avec les 9) : elle pulse, un
 « +12 % » s'envole et la carte rebondit à chaque changement. Achat d'une rune : **confirmation** (Échap / B annule).
 
-Les neuf ensemble (+128 % d'or) : **partie hardcore**, signalée au salon et sur l'écran de fin. Icônes : `Resources/MenuUI`
+L'XP des ennemis gagne la moitié du bonus d'or. Les neuf ensemble (+64 % d'or, +32 % d'XP) : **partie hardcore**, signalée au salon et sur l'écran de fin. Icônes : `Resources/MenuUI`
 → *Rune Icons* (ordre du tableau).
 
 **Autel arcanique** : à partir de l'étape 2, sur une cachette de la carte (emplacement de fragment secret libre, sinon

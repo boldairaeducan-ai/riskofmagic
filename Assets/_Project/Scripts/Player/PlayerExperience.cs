@@ -79,7 +79,7 @@ namespace RiskOfMagic.Player
         }
 
         private void OnEnemyKilled(EnemyActor enemy, DamageInfo killingBlow) => AddExperience(enemy.GoldReward / Mathf.Max(0.01f, RiskOfMagic.Core.GameBalance.Instance.economy.enemyGoldMultiplier)
-                                        * experiencePerGold); // experience ignores the gold multiplier
+                                        * experiencePerGold * RiskOfMagic.Run.Runes.CurrentExperienceMultiplier); // ignores the gold multipliers, but gets half of the runes' bonus
 
         private void OnLevelChanged(int previous, int current) => LevelChanged?.Invoke(current);
     }

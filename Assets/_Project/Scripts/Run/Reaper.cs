@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using RiskOfMagic.Combat;
 using RiskOfMagic.Core;
 using RiskOfMagic.Player;
-using RiskOfMagic.UI;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -19,7 +18,6 @@ namespace RiskOfMagic.Run
         [SerializeField] private float hoverHeight = 0.6f;
 
         private static readonly List<Reaper> active = new();
-        private static readonly Color AnnounceColor = new(0.75f, 0.9f, 0.75f);
 
         private readonly NetworkVariable<double> activeAt = new();
         private readonly NetworkVariable<double> endAt = new();
@@ -43,7 +41,6 @@ namespace RiskOfMagic.Run
             double now = NetworkManager.ServerTime.Time;
             activeAt.Value = now + Balance.reaperActivationDelay;
             endAt.Value = now + Mathf.Max(Balance.reaperDuration, Balance.reaperActivationDelay + 1f);
-            AnnounceRpc();
         }
 
         public override void OnNetworkDespawn() => active.Remove(this);
@@ -53,9 +50,6 @@ namespace RiskOfMagic.Run
             active.Remove(this);
             base.OnDestroy();
         }
-
-        [Rpc(SendTo.Everyone)]
-        private void AnnounceRpc() => HudAnnouncements.Show("Cheval pâle", "Une faucheuse s'éveille. Ne la laissez pas vous toucher.", AnnounceColor);
 
         private void Update()
         {

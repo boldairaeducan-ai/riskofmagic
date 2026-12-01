@@ -354,7 +354,7 @@ namespace RiskOfMagic.UI
             pendingRune = (int)rune;
             MenuUi.SetText(runeConfirmText,
                 $"<b>{info.name}</b> pour <color=#B88CFF><b>{info.price} éclats d'âme</b></color> ?\n" +
-                $"<size=85%><alpha=#C0>{info.malus}  Or des ennemis +{info.goldBonus * 100f:0} %.\n" +
+                $"<size=85%><alpha=#C0>{info.malus}  Or des ennemis +{info.goldBonus * 100f:0.#} %.\n" +
                 $"Il vous restera {MetaProgression.Shards - info.price} éclats. L'achat est définitif.");
             MenuUi.Show(runeConfirm);
             MenuUi.Focus(runeConfirmBuy);
@@ -473,7 +473,7 @@ namespace RiskOfMagic.UI
                     state = active ? "Active pour cette partie. Clic : désactiver." : "Acquise. Clic : activer pour cette partie.";
                 else
                     state = active ? "Activée par l'hôte." : "Acquise (seul l'hôte choisit les runes de la partie).";
-                text = $"<b>{info.name}</b>\nMalus : {info.malus}\nOr des ennemis : <color=#E8C060>+{info.goldBonus * 100f:0} %</color>\n<alpha=#C0>{state}";
+                text = $"<b>{info.name}</b>\nMalus : {info.malus}\nOr des ennemis : <color=#E8C060>+{info.goldBonus * 100f:0.#} %</color>   ·   XP : +{info.goldBonus * 50f:0.#} %\n<alpha=#C0>{state}";
             }
             MenuUi.SetText(runeTooltip, text);
             MenuUi.SetShown(runeTooltip, !string.IsNullOrEmpty(text));
@@ -499,7 +499,8 @@ namespace RiskOfMagic.UI
             }
             MenuUi.SetText(runeShards, $"Éclats d'âme : {MetaProgression.Shards}");
 
-            string gold = $"Or des ennemis +{(Runes.GoldMultiplier(active) - 1f) * 100f:0} %.";
+            float bonus = Runes.GoldMultiplier(active) - 1f;
+            string gold = $"Or des ennemis +{bonus * 100f:0} %, XP +{bonus * 50f:0} %.";
             string summary = active == 0 ? "Aucune rune active."
                 : Runes.CountActive(active) == Runes.Count ? $"<color=#E65046><b>Partie hardcore</b></color> : les 9 runes.   {gold}"
                 : $"{Runes.CountActive(active)} rune(s) active(s).   {gold}";
