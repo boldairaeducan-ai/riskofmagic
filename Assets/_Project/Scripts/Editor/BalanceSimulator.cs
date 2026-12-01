@@ -20,12 +20,15 @@ namespace RiskOfMagic.Editor
     /// Tools → Risk of Magic → Balance Simulator: stage-by-stage estimate from the real assets (difficulty, director,
     /// spawn cards, chests, items, character, experience curve). Offense = enemy health arriving per second / team DPS,
     /// defense = enemy damage / player health, both normalized to stage 1 (1 = as hard as the start).
-    /// It is a model (averages, every spawned enemy killed, all gold spent on chests): use it to compare tunings.
+    /// It is a model (averages, every spawned enemy killed, a share of the gold spent on chests): use it to compare tunings.
+    /// Gold per stage = stage population + starting credits + waves (with the wave fade, then the teleporter event and its
+    /// bosses), elites included; chests per stage come from the growing interactable budget; gold resets every stage.
     /// </summary>
     public class BalanceSimulator : EditorWindow
     {
         private const string GameSystemsPath = "Assets/_Project/Prefabs/GameSystems.prefab";
         private const string PlayerPath = "Assets/_Project/Prefabs/Player.prefab";
+        private const string TeleporterPath = "Assets/_Project/Prefabs/Teleporter.prefab";
 
         private int players = 1;
         private bool hard;
@@ -42,6 +45,7 @@ namespace RiskOfMagic.Editor
         {
             public int Stage;
             public float Minutes, Coefficient, EnemyHealthMult, EnemyDamageMult, EnemiesPerMinute, PlayerLevel, Items;
+            public float StageGold, ChestsBought, ChestsAvailable;
             public float PlayerDpsMult, PlayerHealthMult, Offense, Defense;
             public int EnemyLevel;
         }
@@ -117,11 +121,11 @@ namespace RiskOfMagic.Editor
             int difficultyValue = hard ? (int)DifficultyLevel.Hard : (int)DifficultyLevel.Normal;
 
             // Director
-            var director = new SerializedObject(systems.GetComponent<CombatDirector>());
+            var directorSo = new SerializedObject(systems.GetComponent<CombatDirector>());
             float creditMultiplier = balance.director.creditMultiplier;
             float populationCredits = balance.director.stagePopulationCredits;
             var cards = new List<SpawnCard>();
-            var cardList = director.FindProperty("cards");
+            var cardList = directorSo.FindProperty("cards");
             for (int i = 0; i < cardList.arraySize; i++)
                 if (cardList.GetArrayElementAtIndex(i).objectReferenceValue is SpawnCard card && card.prefab != null && card.prefab.Definition != null)
                     cards.Add(card);
@@ -134,6 +138,7 @@ namespace RiskOfMagic.Editor
             // Expected count of each interactable from the stage budget (GameBalance.economy), stage 1.
             var economy = balance.economy;
             float budget = (hard ? economy.hardCredits : economy.normalCredits) * (1f + economy.perExtraPlayer * (players - 1));
+            float budgetGrowth = hard ? economy.hardGrowthPerStage : economy.normalGrowthPerStage;
             float weightedCost = 0f;
             foreach (var option in economy.costs)
                 if (option != null && option.weight > 0f)
@@ -168,8 +173,39 @@ namespace RiskOfMagic.Editor
             var character = catalog.GetCharacter(Mathf.Clamp(characterIndex, 0, catalog.Characters.Count - 1));
             float primaryDps = PrimaryDps(character.primary);
 
-            // Experience
-            float xpPerGold = balance.experience.experiencePerGold;
+            // Teleporter event (charge time, extra credits, bosses)
+            float chargeSeconds = 90f, eventCredits = 1.75f;
+            int bossCount = 1, extraBossFromStage = 4;
+            float bossGold = 150f;
+            var teleporter = AssetDatabase.LoadAssetAtPath<Teleporter>(TeleporterPath);
+            if (teleporter != null)
+            {
+                var tp = new SerializedObject(teleporter);
+                chargeSeconds = tp.FindProperty("chargeDuration")?.floatValue ?? chargeSeconds;
+                eventCredits = tp.FindProperty("eventCreditMultiplier")?.floatValue ?? eventCredits;
+                bossCount = tp.FindProperty("bossCount")?.intValue ?? bossCount;
+                extraBossFromStage = tp.FindProperty("extraBossFromStage")?.intValue ?? extraBossFromStage;
+                var bossCards = tp.FindProperty("bossCards");
+                float sum = 0f;
+                int n = 0;
+                for (int i = 0; bossCards != null && i < bossCards.arraySize; i++)
+                    if (bossCards.GetArrayElementAtIndex(i).objectReferenceValue is SpawnCard bc && bc.prefab != null && bc.prefab.Definition != null)
+                    {
+                        sum += bc.prefab.Definition.goldReward;
+                        n++;
+                    }
+                if (n > 0)
+                    bossGold = sum / n;
+            }
+
+            // Elites: gold per director credit compared to a normal enemy (average affix)
+            float eliteGoldPerCredit = 1f;
+            if (catalog.Elites.Count > 0)
+                eliteGoldPerCredit = catalog.Elites.Where(e => e != null).Average(e => e.goldMultiplier / Mathf.Max(1f, e.costMultiplier));
+            var director = balance.director;
+
+            // Experience (from the gold reward before the enemy gold multiplier)
+            float xpPerGold = balance.experience.experiencePerGold / Mathf.Max(0.01f, economy.enemyGoldMultiplier);
             float firstLevel = balance.experience.firstLevelExperience;
             float growth = balance.experience.levelGrowth;
 
@@ -210,17 +246,30 @@ namespace RiskOfMagic.Editor
 
                 float enemyHealthMult = 1f + healthPerLevel * (enemyLevel - 1);
                 float enemyDamageMult = 1f + damagePerLevel * (enemyLevel - 1);
-                // CombatDirector.Update credit income
+                // CombatDirector.Update credit income; the teleporter is charged during the last chargeSeconds of the stage
                 float creditsPerSecond = creditMultiplier * (hard ? hardCredits : 1f) * 0.75f * (1f + 0.4f * coefficient) * (players + 1) * 0.5f;
                 float spawnsPerSecond = creditsPerSecond / cost;
                 float stageSeconds = stageMinutes * 60f;
-                float kills = spawnsPerSecond * stageSeconds + populationCredits * Mathf.Sqrt(coefficient) / cost;
-                float stageGold = kills * gold * coefficient * economy.enemyGoldMultiplier; // every player gets the full reward
+                float exploreSeconds = Mathf.Max(0f, stageSeconds - chargeSeconds);
+                float waveCredits = creditsPerSecond * (FadedSeconds(exploreSeconds, director) + Mathf.Min(chargeSeconds, stageSeconds) * eventCredits);
+                float stageCreditMult = s == 1 ? director.firstStageCreditMultiplier
+                    : Mathf.Min(director.maxItemCreditMultiplier, 1f + director.creditsPerItem * items);
+                waveCredits += director.startingCredits * stageCreditMult;
+                float populationKills = Mathf.Min(director.maxAliveEnemies, populationCredits * Mathf.Sqrt(startCoefficient) * stageCreditMult / cost);
+                // Elite waves: same card, cost × affix, gold × affix (fewer enemies, gold per credit changes)
+                float eliteShare = progress >= director.eliteMinProgress ? director.eliteWaveChance : 0f;
+                float waveGoldCredits = waveCredits * (1f - eliteShare + eliteShare * eliteGoldPerCredit);
+                float kills = waveCredits / cost + populationKills;
+                float goldPerKill = gold * coefficient * economy.enemyGoldMultiplier;
+                int bosses = s % 5 == 0 ? 1 : bossCount + (s >= extraBossFromStage ? 1 : 0);
+                float bossStageGold = bosses * bossGold * coefficient * economy.enemyGoldMultiplier;
+                float stageGold = (waveGoldCredits / cost + populationKills) * goldPerKill + bossStageGold; // every player gets the full reward
                 totalGold += stageGold;
 
-                // Items: gold spent on chests (cost locked at spawn), capped by the chests of the map shared by the team
+                // Items: gold spent on chests (cost locked at spawn), capped by this stage's chests shared by the team
+                float stageChests = chestCount * (1f + budgetGrowth * (s - 1));
                 float chestCost = avgChestBaseCost * Mathf.Pow(startCoefficient, chestCostExponent);
-                float bought = Mathf.Min(stageGold * goldSpentOnChests / chestCost, chestCount / players);
+                float bought = Mathf.Min(stageGold * goldSpentOnChests / chestCost, stageChests / players);
                 float itemsMid = items + bought * 0.5f;
                 items += bought;
 
@@ -244,7 +293,10 @@ namespace RiskOfMagic.Editor
                     EnemyLevel = enemyLevel,
                     EnemyHealthMult = enemyHealthMult,
                     EnemyDamageMult = enemyDamageMult,
-                    EnemiesPerMinute = spawnsPerSecond * 60f,
+                    EnemiesPerMinute = kills / stageMinutes,
+                    StageGold = stageGold,
+                    ChestsBought = bought * players,
+                    ChestsAvailable = stageChests,
                     PlayerLevel = level,
                     Items = itemsMid,
                     PlayerDpsMult = dpsMult,
@@ -259,6 +311,18 @@ namespace RiskOfMagic.Editor
                 rows.Add(row);
             }
             Repaint();
+        }
+
+        /// <summary>Seconds of full wave income over the exploration part, with the CombatDirector wave fade.</summary>
+        private static float FadedSeconds(float seconds, RiskOfMagic.Core.GameBalance.DirectorBalance director)
+        {
+            float start = director.waveDecayStartSeconds, end = Mathf.Max(start + 1f, director.waveDecayEndSeconds);
+            float floor = director.waveDecayFloor;
+            if (seconds <= start)
+                return seconds;
+            float t = Mathf.Min(seconds, end) - start;
+            float faded = t - (1f - floor) * t * t / (2f * (end - start)); // linear 1 → floor
+            return start + faded + Mathf.Max(0f, seconds - end) * floor;
         }
 
         private static int LevelFor(float experience, float firstLevel, float growth)
@@ -390,7 +454,7 @@ namespace RiskOfMagic.Editor
         private void DrawTable()
         {
             scroll = EditorGUILayout.BeginScrollView(scroll);
-            string[] headers = { "Étape", "Min", "Coef", "Niv. ennemi", "PV ×", "Dégâts ×", "Ennemis/min", "Niv. joueur", "Objets", "DPS ×", "PV joueur ×", "Offensive", "Défense" };
+            string[] headers = { "Étape", "Min", "Coef", "Niv. ennemi", "PV ×", "Dégâts ×", "Ennemis/min", "Or étape", "Coffres", "Niv. joueur", "Objets", "DPS ×", "PV joueur ×", "Offensive", "Défense" };
             EditorGUILayout.BeginHorizontal();
             foreach (var header in headers)
                 GUILayout.Label(header, EditorStyles.boldLabel, GUILayout.Width(78f));
@@ -405,6 +469,8 @@ namespace RiskOfMagic.Editor
                 Cell(r.EnemyHealthMult.ToString("0.0"));
                 Cell(r.EnemyDamageMult.ToString("0.0"));
                 Cell(r.EnemiesPerMinute.ToString("0.0"));
+                Cell(r.StageGold.ToString("0"));
+                Cell(r.ChestsBought >= r.ChestsAvailable - 0.05f ? $"<color=#E8C060>{r.ChestsBought:0}/{r.ChestsAvailable:0}</color>" : $"{r.ChestsBought:0.0}/{r.ChestsAvailable:0}");
                 Cell(r.PlayerLevel.ToString("0"));
                 Cell(r.Items.ToString("0.0"));
                 Cell(r.PlayerDpsMult.ToString("0.0"));
@@ -426,10 +492,10 @@ namespace RiskOfMagic.Editor
 
         private string ToCsv()
         {
-            var builder = new StringBuilder("stage;minutes;coefficient;enemyLevel;enemyHealth;enemyDamage;enemiesPerMinute;playerLevel;items;dps;playerHealth;offense;defense\n");
+            var builder = new StringBuilder("stage;minutes;coefficient;enemyLevel;enemyHealth;enemyDamage;enemiesPerMinute;stageGold;chestsBought;chestsAvailable;playerLevel;items;dps;playerHealth;offense;defense\n");
             foreach (var r in rows)
                 builder.AppendLine($"{r.Stage};{r.Minutes:0};{r.Coefficient:0.00};{r.EnemyLevel};{r.EnemyHealthMult:0.00};{r.EnemyDamageMult:0.00};" +
-                                   $"{r.EnemiesPerMinute:0.0};{r.PlayerLevel:0};{r.Items:0.0};{r.PlayerDpsMult:0.00};{r.PlayerHealthMult:0.00};{r.Offense:0.00};{r.Defense:0.00}");
+                                   $"{r.EnemiesPerMinute:0.0};{r.StageGold:0};{r.ChestsBought:0.0};{r.ChestsAvailable:0.0};{r.PlayerLevel:0};{r.Items:0.0};{r.PlayerDpsMult:0.00};{r.PlayerHealthMult:0.00};{r.Offense:0.00};{r.Defense:0.00}");
             return builder.ToString();
         }
     }
