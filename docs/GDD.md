@@ -370,14 +370,14 @@ Réglages de Guerre et Cheval pâle : `GameBalance` → *Runes*.
 | Sang | Dégâts des ennemis +20 % | 15 | +10 % / +10 % |
 | Guerre | 8 % des ennemis apparaissent en chef de guerre (+20 % PV, teinte rouge) : +30 % vitesse, cadence et dégâts aux ennemis à 12 m | 15 | +10 % / +10 % |
 | Pestilence | Soins et régénération des joueurs −50 % (hors soin de nouvelle étape et relève) | 15 | +7 % / +7 % |
-| Couronne | Chance de vague d'élites × 2, élites à coût ×3 au lieu de ×6 (plus nombreuses) | 20 | 0 % / +24 % |
-| Sablier | Montée de la difficulté +25 % | 20 | +10 % / +19 % |
+| Couronne | Chance de vague d'élites × 2, élites à coût ×3 au lieu de ×6 (plus nombreuses) | 20 | +24 % / +24 % |
+| Sablier | Montée de la difficulté +25 % | 20 | +19 % / +19 % |
 | Famine | PV max des joueurs −20 % | 25 | +12 % / +12 % |
-| Traque | Plus d'essoufflement des vagues, détection +50 % | 25 | 0 % / +13 % |
+| Traque | Plus d'essoufflement des vagues, détection +50 % | 25 | +13 % / +13 % |
 | Cheval pâle | 3 % des ennemis tués invoquent une faucheuse (2 max, 25 s) : sans annonce, immobile 2,5 s puis glisse à 2,5 m/s à travers les murs vers le joueur debout le plus proche, le tue au contact (rien ne l'empêche) et disparaît | 35 | +12 % / +12 % |
 
 Difficulté : estimation du malus seul (modèle du *Balance Simulator* : √(offensive × défense), étapes 1 à 6, or non
-compté), multipliée entre runes. Au salon, une **jauge** l'affiche (×2,0 solo, ×3,0 coop avec les 9) : elle pulse, un
+compté), multipliée entre runes. Au salon, une **jauge** l'affiche (×3,0 avec les 9) : elle pulse, un
 « +12 % » s'envole et la carte rebondit à chaque changement. Achat d'une rune : **confirmation** (Échap / B annule).
 
 Les runes n'apportent aucun bonus (ni or, ni XP, ni éclats) : c'est un défi. Les neuf ensemble : **partie hardcore**, signalée au salon et sur l'écran de fin. Icônes : `Resources/MenuUI`

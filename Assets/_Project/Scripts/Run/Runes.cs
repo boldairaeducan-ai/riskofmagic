@@ -31,7 +31,7 @@ namespace RiskOfMagic.Run
             public readonly int price;
             /// <summary>
             /// Estimated difficulty added by the malus alone (0.1 = +10 %), solo / coop (Balance Simulator model:
-            /// sqrt(offense × defense) over stages 1-6). Coop differs where knock-downs, wave counts or scaling weigh more.
+            /// sqrt(offense × defense) over stages 1-6, every chest of the map bought: extra kill gold buys nothing).
             /// </summary>
             public readonly float difficultySolo, difficultyCoop;
 
@@ -56,10 +56,10 @@ namespace RiskOfMagic.Run
             new("Rune de Sang", "Dégâts des ennemis +20 %.", 15, 0.10f, 0.10f),
             new("Rune de Guerre", "Des chefs de guerre apparaissent (+20 % PV) : les ennemis proches gagnent +30 % de vitesse, de cadence et de dégâts.", 15, 0.10f, 0.10f),
             new("Rune de Pestilence", "Soins et régénération −50 %.", 15, 0.07f, 0.07f),
-            new("Rune de la Couronne", "Vagues d'élites deux fois plus fréquentes, et les élites coûtent deux fois moins cher au directeur (plus nombreuses).", 20, 0.00f, 0.24f),
-            new("Rune du Sablier", "La difficulté monte 25 % plus vite.", 20, 0.10f, 0.19f),
+            new("Rune de la Couronne", "Vagues d'élites deux fois plus fréquentes, et les élites coûtent deux fois moins cher au directeur (plus nombreuses).", 20, 0.24f, 0.24f),
+            new("Rune du Sablier", "La difficulté monte 25 % plus vite.", 20, 0.19f, 0.19f),
             new("Rune de Famine", "PV max des joueurs −20 %.", 25, 0.12f, 0.12f),
-            new("Rune de la Traque", "Les vagues ne s'essoufflent plus, détection des ennemis +50 %.", 25, 0.00f, 0.13f),
+            new("Rune de la Traque", "Les vagues ne s'essoufflent plus, détection des ennemis +50 %.", 25, 0.13f, 0.13f),
             new("Rune du Cheval pâle", "Un ennemi tué peut invoquer une faucheuse : lente, elle traverse les murs vers vous et tue au contact.", 35, 0.12f, 0.12f)
         };
 
