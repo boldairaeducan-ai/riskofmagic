@@ -112,61 +112,12 @@ namespace RiskOfMagic.Meta
             }
         }
 
-        // ---------------------------------------------------------------- Sanctuary unlocks
+        // ---------------------------------------------------------------- Rune menu
 
-        /// <summary>Shard price to unlock this challenge's reward in the Sanctuary (0 = cannot be bought).</summary>
-        public static int UnlockPrice(ChallengeDefinition challenge)
-        {
-            if (challenge == null || challenge.unlocksHardMode || challenge.stat == ChallengeStat.ArcaneAltar)
-                return 0;
-            return challenge.reward switch
-            {
-                CharacterDefinition => 40,
-                ItemDefinition => 15,
-                RiskOfMagic.Skills.SkillDefinition => 20,
-                _ => 0
-            };
-        }
+        /// <summary>Runs needed before the lobby rune grid opens.</summary>
+        public const int RunesRequiredRuns = 10;
 
-        /// <summary>Completes the challenge in exchange for shards (Sanctuary).</summary>
-        public static bool TryBuyUnlock(ChallengeDefinition challenge)
-        {
-            int price = UnlockPrice(challenge);
-            if (price <= 0 || IsCompleted(challenge) || !TrySpendShards(price))
-                return false;
-            Complete(challenge);
-            return true;
-        }
-
-        // ---------------------------------------------------------------- Counters
-
-        private static string Key(ChallengeStat stat, CharacterDefinition character)
-            => character != null ? $"{stat}@{character.name}" : stat.ToString();
-
-        public static long GetStat(ChallengeStat stat, CharacterDefinition character = null) => Profile.Get(Profile.counters, Key(stat, character));
-
-        /// <summary>Adds to the global counter and to the character's.</summary>
-        public static void Add(ChallengeStat stat, long amount, CharacterDefinition character)
-        {
-            if (amount <= 0)
-                return;
-            var p = Profile;
-            p.Set(p.counters, Key(stat, null), p.Get(p.counters, Key(stat, null)) + amount);
-            if (character != null)
-                p.Set(p.counters, Key(stat, character), p.Get(p.counters, Key(stat, character)) + amount);
-            CheckChallenges(stat);
-        }
-
-        /// <summary>Keeps the highest value (records such as the max stage).</summary>
-        public static void Max(ChallengeStat stat, long value, CharacterDefinition character)
-        {
-            var p = Profile;
-            if (value > p.Get(p.counters, Key(stat, null)))
-                p.Set(p.counters, Key(stat, null), value);
-            if (character != null && value > p.Get(p.counters, Key(stat, character)))
-                p.Set(p.counters, Key(stat, character), value);
-            CheckChallenges(stat);
-        }
+        public static bool RunesUnlocked => DebugUnlockAll || GetStat(ChallengeStat.Runs) >= RunesRequiredRuns;
 
         // ---------------------------------------------------------------- Challenges & unlocks
 

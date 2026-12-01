@@ -357,9 +357,10 @@ Monnaie méta, propre à chaque joueur, gagnée **même en cas de défaite** (to
 
 Compteur à côté de l'or en jeu (« +N » à chaque gain), détail sur l'écran de fin, solde sur l'accueil.
 
-**Sanctuaire** (menu principal) : on y dépense les éclats.
-- **Runes** (achat définitif) : un malus contre plus d'or sur les ennemis (bonus additionnés, pas de bonus d'éclats).
-  L'hôte coche au salon celles qui s'appliquent (parmi les siennes, mémorisées) ; les invités voient la sélection.
+**Runes** (salon, avant la partie) : grille 3×3 (icône + nom), détails en infobulle au survol / à la sélection manette.
+Verrouillée avant **10 parties** (infobulle explicative). Chaque joueur achète ses runes avec ses éclats (clic sur une
+rune non acquise, achat définitif) ; l'hôte active au clic celles qu'il possède (choix mémorisé), les invités voient la
+sélection. Chaque rune ajoute un malus contre plus d'or sur les ennemis (bonus additionnés, pas de bonus d'éclats).
 
 | Rune | Malus | Or | Prix |
 | --- | --- | --- | --- |
@@ -373,9 +374,8 @@ Compteur à côté de l'or en jeu (« +N » à chaque gain), détail sur l'écra
 | Traque | Plus d'essoufflement des vagues, détection +50 % | +15 % | 25 |
 | Trépas | Plus de mise à terre en coop, chutes mortelles | +20 % | 35 |
 
-  Les neuf ensemble (+128 % d'or) : **partie hardcore**, signalée au salon et sur l'écran de fin.
-- **Déblocages** : acheter le contenu d'un défi sans le réussir (le défi est marqué accompli) : objet 15, compétence
-  alternative 20, classe 40. Ni le mode Difficile, ni l'Arcaniste.
+Les neuf ensemble (+128 % d'or) : **partie hardcore**, signalée au salon et sur l'écran de fin. Icônes : `Resources/MenuUI`
+→ *Rune Icons* (ordre du tableau).
 
 **Autel arcanique** : à partir de l'étape 2, sur une cachette de la carte (emplacement de fragment secret libre, sinon
 d'autel secret, sinon au hasard). Payer 25 éclats (profil du joueur qui interagit) débloque l'Arcaniste pour de bon.

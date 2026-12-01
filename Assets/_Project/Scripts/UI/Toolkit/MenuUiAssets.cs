@@ -32,6 +32,10 @@ namespace RiskOfMagic.UI
         public VisualTreeAsset infoStat;
         public VisualTreeAsset infoPlayerRow;
 
+        [Header("Art")]
+        [Tooltip("Lobby rune icons, in RuneType order (Fer, Sang, Hâte, Famine, Couronne, Sablier, Verre, Traque, Trépas). Empty = colored initial.")]
+        public Sprite[] runeIcons = new Sprite[9];
+
         private static MenuUiAssets instance;
 
         public static MenuUiAssets Instance => instance != null ? instance : instance = Resources.Load<MenuUiAssets>(ResourcePath);

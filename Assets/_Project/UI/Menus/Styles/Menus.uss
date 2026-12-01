@@ -892,58 +892,63 @@
     margin-left: var(--space-xs);
 }
 
-/* ================================================================== Sanctuary (soul shards) + lobby runes */
+/* ================================================================== Lobby runes (soul shards) */
 
-.sanctuary-balance {
-    font-size: var(--font-large);
-    color: var(--color-soul);
-    margin-bottom: var(--space-sm);
-}
-
-.sanctuary-row {
-    flex-direction: row;
+.rune-panel__header {
+    justify-content: space-between;
     align-items: center;
-    padding: var(--space-sm) var(--space-md);
-    margin-bottom: var(--space-xs);
-    border-left-width: 3px;
-    border-left-color: var(--color-frame-dim);
-    background-color: var(--color-row-hover);
 }
 
-.sanctuary-row--owned {
-    border-left-color: var(--color-success);
-}
-
-.sanctuary-row__text {
-    flex-grow: 1;
-    flex-shrink: 1;
-    white-space: normal;
+.rune-shards {
+    color: var(--color-soul);
     font-size: var(--font-body);
 }
 
-.sanctuary-row__buy {
-    width: 220px;
-    height: 48px;
-    margin-left: var(--space-md);
-    flex-shrink: 0;
+.card--rune {
+    width: 32.5%;
+    height: 54px;
 }
 
-.sanctuary-row--owned > .sanctuary-row__buy {
-    color: var(--color-success);
+.card--rune > .card__icon {
+    width: 40px;
+    height: 40px;
 }
 
-.rune-toggles {
-    flex-direction: row;
-    flex-wrap: wrap;
-    margin-bottom: var(--space-xs);
+.card--rune .card__body {
+    display: none;
 }
 
-.rune-toggle {
-    width: 50%;
-    margin: 2px 0;
+/* Not bought yet: the name stays readable, the price is a small badge. */
+.card--rune.card--locked > .card__lock {
+    left: auto;
+    top: auto;
+    right: 2px;
+    bottom: 2px;
+    padding: 0 var(--space-xs);
+    border-radius: var(--radius);
+    background-color: rgba(60, 35, 95, 0.9);
+}
+
+.card--rune .card__lock-label {
+    font-size: 12px;
+    color: var(--color-soul);
+}
+
+.rune-panel--locked > .rune-grid {
+    opacity: 0.35;
+}
+
+.rune-tooltip {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    padding: var(--space-sm) var(--space-md);
+    background-color: var(--color-panel-strong);
+    border-width: 1px;
+    border-color: var(--color-soul);
+    border-radius: var(--radius);
+    white-space: normal;
     font-size: var(--font-small);
-}
-
-.rune-toggle--hardcore > .unity-toggle__input > .unity-toggle__checkmark {
-    border-color: var(--color-danger);
+    color: var(--color-text);
 }

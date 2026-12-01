@@ -31,7 +31,7 @@ namespace RiskOfMagic.Meta
         /// <summary>Soul shards (meta currency, earned even on defeat).</summary>
         public int soulShards;
         public long soulShardsEarned;
-        /// <summary>Runes bought in the Sanctuary (bit per RuneType).</summary>
+        /// <summary>Runes bought in the lobby (bit per RuneType).</summary>
         public int ownedRunes;
         /// <summary>Runes the player last enabled in the lobby (host: applied to the run).</summary>
         public int enabledRunes;

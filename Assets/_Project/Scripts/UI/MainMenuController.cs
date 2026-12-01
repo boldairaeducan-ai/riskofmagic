@@ -30,7 +30,7 @@ namespace RiskOfMagic.UI
 
         // Home
         private VisualElement home;
-        private Button soloButton, multiplayerButton, hostButton, joinButton, optionsButton, journalButton, sanctuaryButton, quitButton;
+        private Button soloButton, multiplayerButton, hostButton, joinButton, optionsButton, journalButton, quitButton;
         private VisualElement multiplayerPanel;
         private TextField joinCodeField;
         private Label statusLabel, profileLabel;
@@ -45,10 +45,10 @@ namespace RiskOfMagic.UI
 
         private OptionsScreen options;
         private JournalScreen journal;
-        private SanctuaryScreen sanctuary;
-        private VisualElement runeToggles;
-        private Label runeSummary;
-        private readonly Toggle[] runeToggleViews = new Toggle[Runes.Count];
+        private VisualElement runePanel, runeGrid;
+        private Label runeSummary, runeShards, runeTooltip;
+        private readonly LobbyCardView[] runeCards = new LobbyCardView[Runes.Count];
+        private int hoveredRune = -1; // -1 none, -2 locked panel
 
         private readonly List<LobbyCardView> characterCards = new();
         private readonly List<LobbyCardView> skillCards = new(); // index = slot * 2 + (alternative ? 1 : 0)
@@ -103,7 +103,6 @@ namespace RiskOfMagic.UI
             soloButton = Listen(root, "soloButton", StartSolo);
             multiplayerButton = Listen(root, "multiplayerButton", ToggleMultiplayer);
             journalButton = Listen(root, "journalButton", OpenJournal);
-            sanctuaryButton = Listen(root, "sanctuaryButton", OpenSanctuary);
             optionsButton = Listen(root, "optionsButton", OpenOptions);
             quitButton = Listen(root, "quitButton", Application.Quit);
             multiplayerPanel = MenuUi.Require<VisualElement>(root, "multiplayerPanel");
@@ -129,10 +128,12 @@ namespace RiskOfMagic.UI
 
             options = new OptionsScreen(MenuUi.Require<VisualElement>(root, "options"), assets);
             journal = new JournalScreen(MenuUi.Require<VisualElement>(root, "journal"));
-            sanctuary = new SanctuaryScreen(MenuUi.Require<VisualElement>(root, "sanctuary"));
-            runeToggles = MenuUi.Require<VisualElement>(root, "runeToggles");
+            runePanel = MenuUi.Require<VisualElement>(root, "runePanel");
+            runeGrid = MenuUi.Require<VisualElement>(root, "runeGrid");
             runeSummary = MenuUi.Require<Label>(root, "runeSummary");
-            BuildRuneToggles();
+            runeShards = MenuUi.Require<Label>(root, "runeShards");
+            runeTooltip = MenuUi.Require<Label>(root, "runeTooltip");
+            BuildRuneCards();
 
             normalCard = NewCard(difficultyCards, "card--difficulty", () => SetDifficulty(DifficultyLevel.Normal));
             hardCard = NewCard(difficultyCards, "card--difficulty", () => SetDifficulty(DifficultyLevel.Hard));
@@ -269,70 +270,140 @@ namespace RiskOfMagic.UI
             journal.Open(() => ShowHome(true, journalButton));
         }
 
-        private void OpenSanctuary()
-        {
-            ShowHome(false);
-            sanctuary.Open(() => ShowHome(true, sanctuaryButton));
-        }
+        // ---------------------------------------------------------------- Runes (lobby, 3x3 grid)
 
-        /// <summary>One toggle per rune; the host sees the runes they own, guests see the active ones (read-only).</summary>
-        private void BuildRuneToggles()
+        private static readonly Color[] RuneColors =
         {
-            if (runeToggles == null)
+            new(0.55f, 0.58f, 0.62f), new(0.75f, 0.15f, 0.18f), new(0.95f, 0.75f, 0.25f),
+            new(0.45f, 0.55f, 0.25f), new(0.9f, 0.7f, 0.2f), new(0.75f, 0.6f, 0.4f),
+            new(0.6f, 0.85f, 0.95f), new(0.35f, 0.25f, 0.45f), new(0.25f, 0.25f, 0.28f)
+        };
+
+        /// <summary>
+        /// One card per rune (icon + name). Click: buy it (own profile) or, for the host, toggle it for the run.
+        /// Details in a tooltip on hover / gamepad selection. Locked until MetaProgression.RunesRequiredRuns runs.
+        /// </summary>
+        private void BuildRuneCards()
+        {
+            if (runeGrid == null)
                 return;
             for (int i = 0; i < Runes.Count; i++)
             {
-                var rune = (RuneType)i;
-                var toggle = new Toggle(Runes.Name(rune)) { tooltip = Runes.Get(rune).malus };
-                toggle.AddToClassList("rune-toggle");
-                toggle.RegisterValueChangedCallback(evt => OnRuneToggled(rune, evt.newValue));
-                runeToggles.Add(toggle);
-                runeToggleViews[i] = toggle;
+                int index = i;
+                var card = NewCard(runeGrid, "card--rune", () => OnRuneClicked((RuneType)index));
+                runeCards[i] = card;
+                if (card?.Root == null)
+                    continue;
+                card.Root.RegisterCallback<PointerEnterEvent>(_ => ShowRuneTooltip(index));
+                card.Root.RegisterCallback<FocusInEvent>(_ => ShowRuneTooltip(index));
+                card.Root.RegisterCallback<PointerLeaveEvent>(_ => HideRuneTooltip(index));
+                card.Root.RegisterCallback<FocusOutEvent>(_ => HideRuneTooltip(index));
+            }
+            if (runePanel != null)
+            {
+                // Locked grid (disabled cards get no events): the panel itself explains why.
+                runePanel.RegisterCallback<PointerEnterEvent>(_ =>
+                {
+                    if (!MetaProgression.RunesUnlocked)
+                        ShowRuneTooltip(-2);
+                });
+                runePanel.RegisterCallback<PointerLeaveEvent>(_ => HideRuneTooltip(-2));
             }
         }
 
-        private void OnRuneToggled(RuneType rune, bool on)
+        private void OnRuneClicked(RuneType rune)
         {
             var lobby = LobbyState.Instance;
-            if (lobby == null || !lobby.IsServer)
+            if (lobby == null || !MetaProgression.RunesUnlocked)
                 return;
-            int bit = 1 << (int)rune;
-            int mask = on ? lobby.RuneMask | bit : lobby.RuneMask & ~bit;
-            if (mask != lobby.RuneMask)
-                lobby.SetRunes(mask);
+            if (!MetaProgression.OwnsRune(rune))
+            {
+                if (!MetaProgression.TryBuyRune(rune))
+                    return;
+            }
+            else if (lobby.IsServer)
+            {
+                int bit = 1 << (int)rune;
+                lobby.SetRunes(lobby.RuneMask ^ bit);
+            }
+            RefreshLobby();
+        }
+
+        private void ShowRuneTooltip(int index)
+        {
+            hoveredRune = index;
+            UpdateRuneTooltip();
+        }
+
+        private void HideRuneTooltip(int index)
+        {
+            if (hoveredRune != index)
+                return;
+            hoveredRune = -1;
+            UpdateRuneTooltip();
+        }
+
+        private void UpdateRuneTooltip()
+        {
+            var lobby = LobbyState.Instance;
+            string text = null;
+            if (hoveredRune == -2 && !MetaProgression.RunesUnlocked)
+            {
+                long runs = MetaProgression.GetStat(ChallengeStat.Runs);
+                text = $"<b>Runes verrouillées</b>\nSe débloquent après {MetaProgression.RunesRequiredRuns} parties ({runs}/{MetaProgression.RunesRequiredRuns}).\n" +
+                       "<alpha=#B0>Une rune ajoute un malus à la partie et augmente l'or gagné sur les ennemis. Elles s'achètent avec les éclats d'âme.";
+            }
+            else if (hoveredRune >= 0 && lobby != null)
+            {
+                var rune = (RuneType)hoveredRune;
+                var info = Runes.Get(rune);
+                bool owned = MetaProgression.OwnsRune(rune);
+                bool active = (lobby.RuneMask & (1 << hoveredRune)) != 0;
+                string state;
+                if (!owned)
+                    state = MetaProgression.Shards >= info.price
+                        ? $"<color=#B88CFF>Prix : {info.price} éclats d'âme</color> (vous en avez {MetaProgression.Shards}). Clic : acheter."
+                        : $"<color=#B88CFF>Prix : {info.price} éclats d'âme</color> (vous en avez {MetaProgression.Shards}).";
+                else if (lobby.IsServer)
+                    state = active ? "Active pour cette partie. Clic : désactiver." : "Acquise. Clic : activer pour cette partie.";
+                else
+                    state = active ? "Activée par l'hôte." : "Acquise (seul l'hôte choisit les runes de la partie).";
+                text = $"<b>{info.name}</b>\nMalus : {info.malus}\nOr des ennemis : <color=#E8C060>+{info.goldBonus * 100f:0} %</color>\n<alpha=#C0>{state}";
+            }
+            MenuUi.SetText(runeTooltip, text);
+            MenuUi.SetShown(runeTooltip, !string.IsNullOrEmpty(text));
         }
 
         private void RefreshRunes(LobbyState lobby)
         {
-            bool isServer = lobby.IsServer;
+            bool unlocked = MetaProgression.RunesUnlocked;
             int active = lobby.RuneMask;
-            int visible = 0;
-            for (int i = 0; i < runeToggleViews.Length; i++)
+            var icons = assets != null ? assets.runeIcons : null;
+            runePanel?.EnableInClassList("rune-panel--locked", !unlocked);
+            runeGrid?.SetEnabled(unlocked);
+            for (int i = 0; i < runeCards.Length; i++)
             {
-                var toggle = runeToggleViews[i];
-                if (toggle == null)
+                var card = runeCards[i];
+                if (card == null)
                     continue;
-                bool on = (active & (1 << i)) != 0;
-                bool show = isServer ? MetaProgression.OwnsRune((RuneType)i) : on;
-                MenuUi.SetShown(toggle, show);
-                toggle.SetEnabled(isServer);
-                toggle.SetValueWithoutNotify(on);
-                toggle.EnableInClassList("rune-toggle--hardcore", Runes.CountActive(active) == Runes.Count);
-                if (show)
-                    visible++;
+                var rune = (RuneType)i;
+                bool owned = MetaProgression.OwnsRune(rune);
+                var icon = icons != null && i < icons.Length ? icons[i] : null;
+                string name = Runes.Name(rune).Replace("Rune de la ", string.Empty).Replace("Rune du ", string.Empty).Replace("Rune de ", string.Empty);
+                card.Set(name, string.Empty, icon, RuneColors[i], (active & (1 << i)) != 0, owned ? null : $"{Runes.Get(rune).price} éclats");
             }
-            string summary;
-            if (active == 0)
-                summary = visible == 0 && isServer
-                    ? "Aucune rune : achetez-en au Sanctuaire avec vos éclats d'âme."
-                    : "Aucune rune active.";
-            else if (Runes.CountActive(active) == Runes.Count)
-                summary = $"<color=#E65046><b>Partie hardcore</b></color> : les 9 runes.   Or des ennemis +{(Runes.GoldMultiplier(active) - 1f) * 100f:0} %.";
-            else
-                summary = $"{Runes.CountActive(active)} rune(s) active(s).   Or des ennemis +{(Runes.GoldMultiplier(active) - 1f) * 100f:0} %.";
-            if (!isServer)
+            MenuUi.SetText(runeShards, $"Éclats d'âme : {MetaProgression.Shards}");
+
+            string gold = $"Or des ennemis +{(Runes.GoldMultiplier(active) - 1f) * 100f:0} %.";
+            string summary = active == 0 ? "Aucune rune active."
+                : Runes.CountActive(active) == Runes.Count ? $"<color=#E65046><b>Partie hardcore</b></color> : les 9 runes.   {gold}"
+                : $"{Runes.CountActive(active)} rune(s) active(s).   {gold}";
+            if (!unlocked)
+                summary = $"Se débloquent après {MetaProgression.RunesRequiredRuns} parties.";
+            else if (!lobby.IsServer)
                 summary += "\n<i>Choisies par l'hôte.</i>";
             MenuUi.SetText(runeSummary, summary);
+            UpdateRuneTooltip();
         }
 
         private void ToggleMultiplayer()
@@ -491,14 +562,12 @@ namespace RiskOfMagic.UI
             if (LobbyState.Instance != subscribedLobby)
                 Subscribe(LobbyState.Instance);
 
-            bool screenOpen = options.IsOpen || journal.IsOpen || sanctuary.IsOpen;
+            bool screenOpen = options.IsOpen || journal.IsOpen;
             options.Tick(handleBack: true);
             if (!screenOpen)
                 HandleBack();
             else if (journal.IsOpen && MenuUi.BackPressed())
                 journal.Close();
-            else if (sanctuary.IsOpen && MenuUi.BackPressed())
-                sanctuary.Close();
 
             // Host left / connection lost while in the lobby.
             bool listening = NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening;
@@ -655,8 +724,6 @@ namespace RiskOfMagic.UI
                 options.Close();
             if (journal.IsOpen)
                 journal.Close();
-            if (sanctuary.IsOpen)
-                sanctuary.Close();
             ShowHome(!lobby);
             MenuUi.SetShown(lobbyScreen, lobby, animate: true);
             if (characterPreview != null)
