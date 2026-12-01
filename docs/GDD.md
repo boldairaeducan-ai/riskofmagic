@@ -304,6 +304,14 @@ L'or achète les objets et nourrit l'expérience ; les défis débloquent classe
 - Expérience = 0,6 par or gagné ; niveau 2 à 35 XP, puis ×1,65 par niveau ; +15 % de dégâts de base par niveau.
 - Budget d'objets par carte : 220 crédits en Normal (+25 %/étape), 140 en Difficile (+20 %/étape), +30 % par joueur supplémentaire.
 
+**Obtenir un objet : toujours un choix.**
+- Un coffre ouvert fait jaillir un **objet à choix** de la rareté tirée. En marchant dessus, le joueur choisit entre
+  **2 objets** de cette rareté (menu compact d'icônes, le jeu continue). Refermé, l'objet reste au sol.
+- Le **coffre à choix** propose **tous** les objets débloqués de la rareté tirée.
+- Les récompenses d'événements (boss du téléporteur, tombe, autel de défi, gardien secret) **tombent sur la carte** à
+  l'endroit de l'événement (là où le boss meurt) : un objet à choix **par joueur, visible et utilisable par lui seul**.
+- Menu : souris (clic), manette (croix/stick + A), touches 1-9 ; Échap / B ou s'éloigner le referme.
+
 | Interactif | Coût en crédits | Poids de tirage |
 | --- | --- | --- |
 | Petit coffre | 15 | 6 |

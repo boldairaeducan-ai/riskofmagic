@@ -9,8 +9,11 @@ using UnityEngine;
 namespace RiskOfMagic.Items
 {
     /// <summary>
-    /// Floating pickup. Items are taken by the first living player walking into them;
-    /// equipment requires an interaction (E) and swaps with the current one.
+    /// Floating pickup.
+    /// Choice pickups (chests, event rewards) carry a rarity: walking into one offers its player a choice between two
+    /// items of that rarity (ChoiceMenu), rolled once; closing the menu leaves it on the ground (walk in again to reopen).
+    /// A choice pickup can be reserved for one player: it only exists on that client and only they can take it.
+    /// Fixed-item pickups are taken by the first living player walking into them; equipment requires an interaction (E).
     /// </summary>
     public class ItemPickup : NetworkBehaviour, IInteractable
     {
@@ -28,6 +31,14 @@ namespace RiskOfMagic.Items
         private readonly NetworkVariable<int> itemIndex = new(-1);
         private readonly NetworkVariable<int> equipmentIndex = new(-1);
         private readonly NetworkVariable<Vector3> launchFrom = new();
+        private readonly NetworkVariable<int> choiceRarity = new(-1);
+        private readonly NetworkVariable<ulong> reservedFor = new(ulong.MaxValue);
+        private const int ChoiceCount = 2;
+        private int[] offer;                                   // server: rolled at the first touch, kept until taken
+        private readonly HashSet<ulong> inside = new();        // server: players inside the radius (re-entering reopens)
+
+        /// <summary>Raised on the chooser's machine: (pickup, offered item indices in the GameCatalog).</summary>
+        public static event System.Action<ItemPickup, int[]> LocalChoiceOffered;
         private MaterialPropertyBlock propertyBlock;
         private float spawnTime;
         private Transform beam;
@@ -40,12 +51,67 @@ namespace RiskOfMagic.Items
 
         public ItemDefinition Item => GameCatalog.Instance != null ? GameCatalog.Instance.GetItem(itemIndex.Value) : null;
         public EquipmentDefinition Equipment => GameCatalog.Instance != null ? GameCatalog.Instance.GetEquipment(equipmentIndex.Value) : null;
-        public string DisplayName => Item != null ? Item.displayName : Equipment != null ? Equipment.displayName : string.Empty;
-        public Color DisplayColor => Item != null ? ItemDefinition.GetRarityColor(Item.rarity) : EquipmentDefinition.DisplayColor;
+        public bool IsChoice => choiceRarity.Value >= 0;
+        public ItemRarity ChoiceRarity => (ItemRarity)Mathf.Max(0, choiceRarity.Value);
+        /// <summary>Reserved pickups only show for their player (the host holds every copy but hides the others').</summary>
+        public bool IsVisibleToLocal => reservedFor.Value == ulong.MaxValue || NetworkManager == null || NetworkManager.LocalClientId == reservedFor.Value;
+        public string DisplayName => !IsVisibleToLocal ? string.Empty
+            : IsChoice ? $"Objet {ItemDefinition.GetRarityName(ChoiceRarity).ToLowerInvariant()}"
+            : Item != null ? Item.displayName : Equipment != null ? Equipment.displayName : string.Empty;
+        public Color DisplayColor => IsChoice ? ItemDefinition.GetRarityColor(ChoiceRarity)
+            : Item != null ? ItemDefinition.GetRarityColor(Item.rarity) : EquipmentDefinition.DisplayColor;
         public Vector3 VisualPosition => transform.position + Vector3.up * floatHeight;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => active.Clear();
+        private static void ResetStatics()
+        {
+            active.Clear();
+            LocalChoiceOffered = null;
+        }
+
+        /// <summary>
+        /// Server only: a choice pickup of <paramref name="rarity"/>. <paramref name="reservedClient"/> = only this player
+        /// sees and takes it (ulong.MaxValue = anyone). <paramref name="launchFrom"/>: flies from there (chest opening).
+        /// </summary>
+        public static ItemPickup SpawnChoice(ItemRarity rarity, Vector3 position, ulong reservedClient = ulong.MaxValue, Vector3? launchFrom = null)
+        {
+            var prefab = GameCatalog.Instance != null ? GameCatalog.Instance.PickupPrefab : null;
+            if (prefab == null)
+            {
+                Debug.LogError("[ItemPickup] GameCatalog has no pickup prefab.");
+                return null;
+            }
+            var pickup = Instantiate(prefab, position, Quaternion.identity);
+            pickup.choiceRarity.Value = (int)rarity;
+            pickup.reservedFor.Value = reservedClient;
+            if (launchFrom.HasValue)
+                pickup.launchFrom.Value = launchFrom.Value;
+            if (reservedClient != ulong.MaxValue)
+                pickup.NetworkObject.CheckObjectVisibility = client => client == reservedClient; // other clients never get it
+            pickup.NetworkObject.Spawn(true);
+            return pickup;
+        }
+
+        /// <summary>
+        /// Server only: one reserved choice pickup per player around <paramref name="center"/> (event rewards: boss, tomb,
+        /// altars). <paramref name="rollRarity"/> is called once per player.
+        /// </summary>
+        public static void SpawnRewardForEachPlayer(System.Func<ItemRarity> rollRarity, Vector3 center)
+        {
+            var players = PlayerAvatar.All;
+            for (int i = 0; i < players.Count; i++)
+            {
+                var player = players[i];
+                if (player == null)
+                    continue;
+                float angle = i * Mathf.PI * 2f / Mathf.Max(1, players.Count);
+                Vector3 offset = players.Count > 1 ? new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * 1.5f : Vector3.zero;
+                Vector3 position = center + offset;
+                if (UnityEngine.AI.NavMesh.SamplePosition(position, out var hit, 3f, UnityEngine.AI.NavMesh.AllAreas))
+                    position = hit.position;
+                SpawnChoice(rollRarity(), position, player.OwnerClientId, center + Vector3.up * 1.5f);
+            }
+        }
 
         /// <summary>Server only, uses GameCatalog.PickupPrefab.</summary>
         public static ItemPickup SpawnItem(ItemDefinition item, Vector3 position) => Spawn(position, p => p.Initialize(item));
@@ -82,6 +148,7 @@ namespace RiskOfMagic.Items
             spawnTime = Time.time;
             itemIndex.OnValueChanged += OnContentChanged;
             equipmentIndex.OnValueChanged += OnContentChanged;
+            choiceRarity.OnValueChanged += OnContentChanged;
             landed = launchFrom.Value == Vector3.zero;
             if (floatingVisual != null)
                 visualScale = floatingVisual.localScale;
@@ -91,7 +158,7 @@ namespace RiskOfMagic.Items
         public override void OnNetworkDespawn()
         {
             // Picked up (or cleared): a flash in the rarity color.
-            if (Item != null || Equipment != null)
+            if ((Item != null || Equipment != null || IsChoice) && IsVisibleToLocal)
             {
                 var slot = ArtLibrary.Juice?.itemPickup;
                 if (slot != null && slot.IsSet)
@@ -102,6 +169,67 @@ namespace RiskOfMagic.Items
             active.Remove(this);
             itemIndex.OnValueChanged -= OnContentChanged;
             equipmentIndex.OnValueChanged -= OnContentChanged;
+            choiceRarity.OnValueChanged -= OnContentChanged;
+        }
+
+        // ---------------------------------------------------------------- Choice (server)
+
+        private bool MayTake(PlayerAvatar player)
+            => player != null && player.IsAlive && (reservedFor.Value == ulong.MaxValue || player.OwnerClientId == reservedFor.Value);
+
+        /// <summary>Server: walking into the pickup offers the choice; leaving and coming back offers it again.</summary>
+        private void UpdateChoiceTouches()
+        {
+            foreach (var player in PlayerAvatar.All)
+            {
+                if (!MayTake(player))
+                    continue;
+                Vector3 offset = player.transform.position + Vector3.up * 0.9f - VisualPosition;
+                bool touching = offset.sqrMagnitude <= pickupRadius * pickupRadius;
+                if (touching && inside.Add(player.OwnerClientId))
+                    SendOffer(player);
+                else if (!touching && offset.sqrMagnitude > (pickupRadius + 1f) * (pickupRadius + 1f))
+                    inside.Remove(player.OwnerClientId);
+            }
+        }
+
+        private void SendOffer(PlayerAvatar player)
+        {
+            if (offer == null)
+            {
+                var catalog = GameCatalog.Instance;
+                var items = catalog.RollDistinctItems(ChoiceRarity, ChoiceCount);
+                if (items.Count == 0)
+                {
+                    NetworkObject.Despawn();
+                    return;
+                }
+                offer = new int[items.Count];
+                for (int i = 0; i < items.Count; i++)
+                    offer[i] = catalog.IndexOf(items[i]);
+            }
+            OfferRpc(offer, RpcTarget.Single(player.OwnerClientId, RpcTargetUse.Temp));
+        }
+
+        [Rpc(SendTo.SpecifiedInParams)]
+        private void OfferRpc(int[] itemIndices, RpcParams rpcParams = default) => LocalChoiceOffered?.Invoke(this, itemIndices);
+
+        /// <summary>Called by the chooser's UI.</summary>
+        public void Choose(int choice) => ChooseRpc(choice);
+
+        [Rpc(SendTo.Server)]
+        private void ChooseRpc(int choice, RpcParams rpcParams = default)
+        {
+            var player = PlayerAvatar.FindByClient(rpcParams.Receive.SenderClientId);
+            if (!IsSpawned || offer == null || choice < 0 || choice >= offer.Length || !MayTake(player))
+                return;
+            if ((player.transform.position - transform.position).sqrMagnitude > 12f * 12f)
+                return; // walked away (the menu is closed client-side too)
+            var item = GameCatalog.Instance.GetItem(offer[choice]);
+            if (item == null)
+                return;
+            player.Inventory.AddItem(item);
+            NetworkObject.Despawn();
         }
 
         // ---------------------------------------------------------------- Equipment interaction
@@ -126,8 +254,15 @@ namespace RiskOfMagic.Items
 
         private void ApplyVisual()
         {
-            if (floatingVisual == null || (Item == null && Equipment == null))
+            if (floatingVisual == null || (Item == null && Equipment == null && !IsChoice))
                 return;
+            if (!IsVisibleToLocal)
+            {
+                // Someone else's reward (host only: other clients don't even have it).
+                foreach (var r in GetComponentsInChildren<Renderer>(true))
+                    r.enabled = false;
+                return;
+            }
             var color = DisplayColor;
             propertyBlock ??= new MaterialPropertyBlock();
             foreach (var r in floatingVisual.GetComponentsInChildren<Renderer>())
@@ -144,7 +279,7 @@ namespace RiskOfMagic.Items
         private void EnsureBeam(Color color)
         {
             var config = RiskOfMagic.Feedback.HitFeedbackConfig.Instance;
-            var art = Item != null ? ArtLibrary.FindRarity(Item.rarity) : null;
+            var art = Item != null ? ArtLibrary.FindRarity(Item.rarity) : IsChoice ? ArtLibrary.FindRarity(ChoiceRarity) : null;
             if (art != null && art.beam != null)
             {
                 // Plugged beam for this rarity: used as is (child of the pickup, not scaled or tinted).
@@ -169,7 +304,8 @@ namespace RiskOfMagic.Items
                 renderer.receiveShadows = false;
                 beam = go.transform;
             }
-            float height = Item == null ? 3f : Item.rarity switch
+            ItemRarity? beamRarity = Item != null ? Item.rarity : IsChoice ? (ItemRarity?)ChoiceRarity : null;
+            float height = beamRarity == null ? 3f : beamRarity.Value switch
             {
                 ItemRarity.Common => 2.5f,
                 ItemRarity.Uncommon => 4f,
@@ -224,6 +360,11 @@ namespace RiskOfMagic.Items
 
             if (!IsServer || !IsSpawned || Time.time < spawnTime + pickupDelay)
                 return;
+            if (IsChoice)
+            {
+                UpdateChoiceTouches();
+                return;
+            }
             var item = Item;
             if (item == null)
                 return;

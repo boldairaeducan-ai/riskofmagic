@@ -279,18 +279,16 @@ namespace RiskOfMagic.Run
             }
         }
 
+        /// <summary>Server: one choice pickup per player, reserved for them, where the last boss died.</summary>
         private void GiveBossRewards()
         {
             bossRewardGiven = true;
-            var catalog = GameCatalog.Instance;
-            foreach (var player in PlayerAvatar.All)
-            {
-                var rarity = Random.value < bossItemChance ? ItemRarity.Boss : bossRewardWeights.Roll();
-                var item = catalog.RollItem(rarity);
-                if (item != null)
-                    player.Inventory.AddItem(item);
-            }
+            Vector3 drop = hasBossPosition ? lastBossPosition : transform.position + transform.forward * 4f;
+            ItemPickup.SpawnRewardForEachPlayer(() => Random.value < bossItemChance ? ItemRarity.Boss : bossRewardWeights.Roll(), drop);
         }
+
+        private Vector3 lastBossPosition;
+        private bool hasBossPosition;
 
         public bool AnyLivingPlayerInside()
         {
@@ -304,7 +302,11 @@ namespace RiskOfMagic.Run
         {
             foreach (var boss in bosses)
                 if (boss != null && boss.IsSpawned && boss.Health.IsAlive)
+                {
+                    lastBossPosition = boss.transform.position; // the rewards drop where the last one died
+                    hasBossPosition = true;
                     return true;
+                }
             return false;
         }
 

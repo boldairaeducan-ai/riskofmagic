@@ -30,7 +30,7 @@ namespace RiskOfMagic.UI
             pool.Begin();
             foreach (var pickup in ItemPickup.Active)
             {
-                string text = pickup.DisplayName;
+                string text = pickup.DisplayName; // empty for someone else's reserved reward
                 if (string.IsNullOrEmpty(text) || !ScreenProjection.TryProject(cam, space, pickup.VisualPosition + Vector3.up * heightOffset, maxDistance, out var position))
                     continue;
                 var label = pool.Next();

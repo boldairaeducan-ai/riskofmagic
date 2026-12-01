@@ -18,30 +18,12 @@ namespace RiskOfMagic.Interaction
 
         protected override bool SealedDuringBossFight => true;
 
+        /// <summary>Drops a choice pickup of the rolled rarity: the player picks one of two items when walking into it.</summary>
         protected override void OnPurchased(PlayerAvatar buyer)
         {
-            var item = GameCatalog.Instance.RollItem(rarityWeights.Roll());
-            if (item == null)
-            {
-                Debug.LogWarning($"[ChestInteractable] {name}: no item to drop.", this);
-                return;
-            }
-
+            var rarity = rarityWeights.Roll();
             Vector3 launch = transform.position + Vector3.up * 1.2f; // the item pops out of the chest
-            if (pickupPrefab == null)
-            {
-                var prefab = GameCatalog.Instance != null ? GameCatalog.Instance.PickupPrefab : null;
-                if (prefab == null)
-                {
-                    ItemPickup.SpawnItem(item, transform.TransformPoint(dropOffset));
-                    return;
-                }
-                pickupPrefab = prefab;
-            }
-            var pickup = Instantiate(pickupPrefab, transform.TransformPoint(dropOffset), Quaternion.identity);
-            pickup.Initialize(item);
-            pickup.SetLaunchOrigin(launch);
-            pickup.NetworkObject.Spawn(true);
+            ItemPickup.SpawnChoice(rarity, transform.TransformPoint(dropOffset), ulong.MaxValue, launch);
         }
 
         protected override void OnAvailabilityChanged(bool available)

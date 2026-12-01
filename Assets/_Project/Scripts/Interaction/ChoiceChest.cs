@@ -8,12 +8,11 @@ using UnityEngine;
 namespace RiskOfMagic.Interaction
 {
     /// <summary>
-    /// Special chest: the buyer chooses one of several items of the same rarity in a menu (the game keeps running).
+    /// Special chest: the buyer chooses among every unlocked item of the rolled rarity in a menu (the game keeps running).
     /// Closing the menu keeps the offer: interacting again reopens it.
     /// </summary>
     public class ChoiceChest : ChestInteractable
     {
-        [SerializeField, Min(1)] private int choiceCount = 3;
 
         private readonly NetworkVariable<ulong> buyerClient = new(ulong.MaxValue);
         private int[] offered;
@@ -52,7 +51,7 @@ namespace RiskOfMagic.Interaction
         protected override void OnPurchased(PlayerAvatar buyer)
         {
             var catalog = GameCatalog.Instance;
-            var items = catalog.RollDistinctItems(rarityWeights.Roll(), choiceCount);
+            var items = catalog.RollDistinctItems(rarityWeights.Roll(), int.MaxValue); // the whole rarity
             if (items.Count == 0)
                 return;
 

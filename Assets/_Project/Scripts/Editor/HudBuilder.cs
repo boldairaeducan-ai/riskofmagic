@@ -487,23 +487,76 @@ namespace RiskOfMagic.Editor
             return group;
         }
 
+        /// <summary>Compact choice menu: a row (or grid) of icon buttons, the focused item's name/description, a hint.</summary>
         private static void BuildChoiceMenu(RectTransform parent)
         {
-            var group = MenuRoot(parent, "ChoiceMenu", new Vector2(820f, 520f), out var panel);
-            Text(Rect("Title", panel, TopCenter, TopCenter, new Vector2(0f, -16f), new Vector2(780f, 44f)), null,
-                "Choisissez un objet", 32f, HudFont.Title, HudColor.Accent, TextAlignmentOptions.Center);
-            var row = CardRow(panel, new Vector2(0f, 0f), new Vector2(780f, 360f));
-            var template = OfferCard(row, "CardTemplate");
-            var later = Button(panel, "LaterButton", "Plus tard", 0f);
-            PlaceButton(later, new Vector2(0f, 14f));
+            var group = MenuRoot(parent, "ChoiceMenu", new Vector2(420f, 220f), out var panel);
+            panel.anchoredPosition = new Vector2(0f, -140f); // below the crosshair: the fight stays visible
+            var layout = panel.gameObject.AddComponent<UnityEngine.UI.VerticalLayoutGroup>();
+            layout.padding = new RectOffset(18, 18, 14, 12);
+            layout.spacing = 8f;
+            layout.childAlignment = TextAnchor.UpperCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+            var fitter = panel.gameObject.AddComponent<UnityEngine.UI.ContentSizeFitter>();
+            fitter.horizontalFit = UnityEngine.UI.ContentSizeFitter.FitMode.PreferredSize;
+            fitter.verticalFit = UnityEngine.UI.ContentSizeFitter.FitMode.PreferredSize;
+
+            var gridRect = Rect("Icons", panel, Center, Center, Vector2.zero, Vector2.zero);
+            var grid = gridRect.gameObject.AddComponent<UnityEngine.UI.GridLayoutGroup>();
+            grid.cellSize = new Vector2(84f, 84f);
+            grid.spacing = new Vector2(10f, 10f);
+            grid.constraint = UnityEngine.UI.GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraintCount = 2;
+            grid.childAlignment = TextAnchor.MiddleCenter;
+
+            // Icon button template: rarity-colored frame (the button graphic) + the item icon inside.
+            var template = Rect("IconTemplate", gridRect, Center, Center, Vector2.zero, new Vector2(84f, 84f));
+            var frame = template.gameObject.AddComponent<UnityEngine.UI.Image>();
+            var themeFrame = theme != null ? theme.slotFrame : null;
+            frame.sprite = themeFrame;
+            frame.type = themeFrame != null && themeFrame.border != Vector4.zero ? UnityEngine.UI.Image.Type.Sliced : UnityEngine.UI.Image.Type.Simple;
+            var button = template.gameObject.AddComponent<UnityEngine.UI.Button>();
+            button.targetGraphic = frame;
+            var colors = button.colors;
+            colors.normalColor = new Color(1f, 1f, 1f, 0.55f);
+            colors.pressedColor = Color.white;
+            colors.fadeDuration = 0.05f;
+            button.colors = colors;
+            var iconRect = Rect("Icon", template, Center, Center, Vector2.zero, new Vector2(66f, 66f));
+            PlainImage(iconRect);
+
+            var name = Text(Rect("Name", panel, Center, Center, Vector2.zero, new Vector2(380f, 28f)), null,
+                string.Empty, 22f, HudFont.Title, HudColor.Text, TextAlignmentOptions.Center);
+            AddLayoutSize(name.rectTransform, 380f, 28f);
+            var description = Text(Rect("Description", panel, Center, Center, Vector2.zero, new Vector2(380f, 46f)), null,
+                string.Empty, 15f, HudFont.Body, HudColor.TextMuted, TextAlignmentOptions.Top);
+            description.enableAutoSizing = true;
+            description.fontSizeMin = 11f;
+            description.fontSizeMax = 15f;
+            AddLayoutSize(description.rectTransform, 380f, 46f);
+            var hint = Text(Rect("Hint", panel, Center, Center, Vector2.zero, new Vector2(380f, 20f)), null,
+                "Clic / A : prendre    1-9 : choix direct    Échap / B : plus tard", 13f, HudFont.Body, HudColor.TextMuted, TextAlignmentOptions.Center);
+            AddLayoutSize(hint.rectTransform, 380f, 20f);
 
             var widget = panel.parent.gameObject.AddComponent<ChoiceMenu>();
             Props(widget, so =>
             {
                 so.FindProperty("group").objectReferenceValue = group;
-                so.FindProperty("cardTemplate").objectReferenceValue = template;
-                so.FindProperty("laterButton").objectReferenceValue = later;
+                so.FindProperty("iconTemplate").objectReferenceValue = button;
+                so.FindProperty("grid").objectReferenceValue = grid;
+                so.FindProperty("nameLabel").objectReferenceValue = name;
+                so.FindProperty("descriptionLabel").objectReferenceValue = description;
             });
+        }
+
+        private static void AddLayoutSize(RectTransform rect, float width, float height)
+        {
+            var element = rect.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
+            element.preferredWidth = width;
+            element.preferredHeight = height;
         }
 
         private static void BuildMerchantMenu(RectTransform parent)

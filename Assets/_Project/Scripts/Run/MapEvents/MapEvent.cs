@@ -68,19 +68,9 @@ namespace RiskOfMagic.Run.MapEvents
             return null;
         }
 
-        /// <summary>Server. One item per player, straight into the inventory.</summary>
-        protected static void GiveItemToEveryone(RarityWeights weights)
-        {
-            var catalog = GameCatalog.Instance;
-            if (catalog == null)
-                return;
-            foreach (var player in PlayerAvatar.All)
-            {
-                var item = catalog.RollItem(weights.Roll());
-                if (item != null)
-                    player.Inventory.AddItem(item);
-            }
-        }
+        /// <summary>Server. One reward per player, dropped at the event (a choice pickup reserved for that player).</summary>
+        protected void GiveItemToEveryone(RarityWeights weights)
+            => ItemPickup.SpawnRewardForEachPlayer(weights.Roll, transform.position);
 
         protected static PlayerAvatar NearestStandingPlayer(Vector3 position)
         {

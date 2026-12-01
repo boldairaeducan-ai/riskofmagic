@@ -163,24 +163,13 @@ namespace RiskOfMagic.Run.Secrets
             if (enemy != boss || state.Value != AltarState.BossFight)
                 return;
             boss = null;
-            GiveEach(ItemRarity.Rare);
-            GiveEach(ItemRarity.Boss);
+            // Dropped where the guardian died: one rare and one boss choice pickup per player.
+            Vector3 drop = enemy.transform.position;
+            ItemPickup.SpawnRewardForEachPlayer(() => ItemRarity.Rare, drop + Vector3.right * 1.2f);
+            ItemPickup.SpawnRewardForEachPlayer(() => ItemRarity.Boss, drop - Vector3.right * 1.2f);
             AnnounceRpc("Gardien vaincu", "Chaque joueur reçoit un objet rare et un objet de boss.");
             state.Value = AltarState.Done;
             Solved?.Invoke(this);
-        }
-
-        private static void GiveEach(ItemRarity rarity)
-        {
-            var catalog = GameCatalog.Instance;
-            if (catalog == null)
-                return;
-            foreach (var player in PlayerAvatar.All)
-            {
-                var item = catalog.RollItem(rarity);
-                if (item != null)
-                    player.Inventory.AddItem(item);
-            }
         }
 
         [Rpc(SendTo.Everyone)]
