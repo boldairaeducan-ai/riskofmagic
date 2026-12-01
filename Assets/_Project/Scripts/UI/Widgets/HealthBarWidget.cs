@@ -36,10 +36,22 @@ namespace RiskOfMagic.UI
             UpdateLabel(current, max);
         }
 
+        private int lastCurrent = -1, lastMax = -1, lastBarrier = -1, lastShield = -1;
+
         private void UpdateLabel(float current, float max)
         {
             if (label == null)
                 return;
+            // Rebuild the text only when a shown number changes (it was rebuilt every frame).
+            int c = Mathf.CeilToInt(current), m = Mathf.CeilToInt(max);
+            int b = Player != null ? Mathf.CeilToInt(Player.Health.Barrier) : 0;
+            int sh = Player != null && Player.Health.IsShielded ? Mathf.CeilToInt(Player.Health.ShieldTimeRemaining * 10f) : -1;
+            if (c == lastCurrent && m == lastMax && b == lastBarrier && sh == lastShield)
+                return;
+            lastCurrent = c;
+            lastMax = m;
+            lastBarrier = b;
+            lastShield = sh;
             string text = $"{Mathf.CeilToInt(current)} / {Mathf.CeilToInt(max)}";
             if (Player != null && Player.Health.Barrier > 0f)
                 text += $"  <color=#FFB833>+{Mathf.CeilToInt(Player.Health.Barrier)}</color>";

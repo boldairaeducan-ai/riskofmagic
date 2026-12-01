@@ -18,9 +18,22 @@ namespace RiskOfMagic.Enemies
 
         private void Awake() => actor = GetComponent<EnemyActor>();
 
-        private void Update()
+        // Event instead of a per-frame check: reacts when the health changes.
+        public override void OnNetworkSpawn()
         {
-            if (!IsServer || !IsSpawned || enraged || !actor.Health.IsAlive || actor.Health.Normalized > healthThreshold)
+            if (IsServer)
+                actor.Health.HealthChanged += OnHealthChanged;
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            if (IsServer)
+                actor.Health.HealthChanged -= OnHealthChanged;
+        }
+
+        private void OnHealthChanged(float current, float max)
+        {
+            if (!IsServer || !IsSpawned || enraged || current <= 0f || max <= 0f || current / max > healthThreshold)
                 return;
             enraged = true;
             foreach (var attack in GetComponents<EnemyAttack>())

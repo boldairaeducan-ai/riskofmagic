@@ -66,7 +66,7 @@ namespace RiskOfMagic.UI
                     SetFill(cooldownOverlay, 1f - equipment.CooldownProgress, vertical: true);
             }
             if (cooldownLabel != null)
-                cooldownLabel.text = ready ? string.Empty : Mathf.CeilToInt(remaining).ToString();
+                cooldownLabel.text = ready ? string.Empty : HudText.Int(Mathf.CeilToInt(remaining));
         }
     }
 }

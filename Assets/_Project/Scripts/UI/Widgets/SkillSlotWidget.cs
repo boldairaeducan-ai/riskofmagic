@@ -88,9 +88,9 @@ namespace RiskOfMagic.UI
                     HudFill(cooldownOverlay, 1f - state.GetRechargeProgress(multiplier));
             }
             if (cooldownLabel != null)
-                cooldownLabel.text = ready ? string.Empty : remaining >= 1f ? Mathf.CeilToInt(remaining).ToString() : remaining.ToString("0.0");
+                cooldownLabel.text = ready ? string.Empty : remaining >= 1f ? HudText.Int(Mathf.CeilToInt(remaining)) : HudText.Tenths(remaining);
             if (stockLabel != null)
-                stockLabel.text = state.MaxStock > 1 ? state.Stock.ToString() : string.Empty;
+                stockLabel.text = state.MaxStock > 1 ? HudText.Int(state.Stock) : string.Empty;
         }
 
         private static void HudFill(RectTransform rect, float ratio)

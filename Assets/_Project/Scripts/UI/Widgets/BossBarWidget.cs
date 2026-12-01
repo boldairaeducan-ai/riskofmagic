@@ -17,6 +17,8 @@ namespace RiskOfMagic.UI
         private RectTransform cursedSection;
 
         private EnemyActor boss;
+        private EnemyActor labelBoss;
+        private int labelLevel = -1;
         private float trailRatio;
 
         protected override void OnUnbind() => SetVisible(false);
@@ -38,11 +40,11 @@ namespace RiskOfMagic.UI
             UpdateCursedSection(debuff / total);
             trailRatio = trailRatio > ratio ? Mathf.MoveTowards(trailRatio, ratio, trailSpeed * Time.deltaTime) : ratio;
             SetFill(trail, trailRatio);
-            if (nameLabel != null)
+            if (nameLabel != null && (boss != labelBoss || boss.Level != labelLevel))
             {
-                string text = $"{boss.DisplayName}  <size=70%>niv. {boss.Level}</size>";
-                if (nameLabel.text != text)
-                    nameLabel.text = text;
+                labelBoss = boss;
+                labelLevel = boss.Level;
+                nameLabel.text = $"{boss.DisplayName}  <size=70%>niv. {boss.Level}</size>";
             }
         }
 

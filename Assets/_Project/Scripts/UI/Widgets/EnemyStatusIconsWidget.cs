@@ -36,6 +36,7 @@ namespace RiskOfMagic.UI
 
         private readonly Dictionary<RectTransform, Row> rows = new();
         private readonly Dictionary<EnemyActor, float> heights = new();
+        private readonly Dictionary<EnemyActor, (bool occluded, float until)> occlusion = new();
         private readonly List<EnemyActor> stale = new();
         private TemplatePool<RectTransform> pool;
         private RectTransform space;
@@ -73,7 +74,7 @@ namespace RiskOfMagic.UI
                 Vector3 head = enemy.transform.position + Vector3.up * Height(enemy);
                 if (!ScreenProjection.TryProject(cam, space, head, maxDistance, out var position))
                     continue;
-                if (cam != null && IsOccluded(cam.transform.position, head))
+                if (cam != null && IsOccludedCached(enemy, cam.transform.position, head))
                     continue;
 
                 var row = GetRow(pool.Next());
@@ -108,6 +109,16 @@ namespace RiskOfMagic.UI
             }
             pool.End();
             Cleanup();
+        }
+
+        /// <summary>Occlusion raycast at most every 0.1 s per enemy (was every frame).</summary>
+        private bool IsOccludedCached(EnemyActor enemy, Vector3 from, Vector3 to)
+        {
+            if (occlusion.TryGetValue(enemy, out var cached) && Time.time < cached.until)
+                return cached.occluded;
+            bool occluded = IsOccluded(from, to);
+            occlusion[enemy] = (occluded, Time.time + 0.1f + Random.value * 0.05f); // jitter: spread the raycasts
+            return occluded;
         }
 
         /// <summary>Something that isn't a character (level, props) between the camera and the point.</summary>
@@ -188,14 +199,20 @@ namespace RiskOfMagic.UI
 
         private void Cleanup()
         {
-            if (heights.Count < 64)
+            if (heights.Count < 64 && occlusion.Count < 64)
                 return;
             stale.Clear();
             foreach (var enemy in heights.Keys)
                 if (enemy == null || !enemy.Health.IsAlive)
                     stale.Add(enemy);
+            foreach (var enemy in occlusion.Keys)
+                if ((enemy == null || !enemy.Health.IsAlive) && !stale.Contains(enemy))
+                    stale.Add(enemy);
             foreach (var enemy in stale)
+            {
                 heights.Remove(enemy);
+                occlusion.Remove(enemy);
+            }
         }
 
         private Row GetRow(RectTransform root)

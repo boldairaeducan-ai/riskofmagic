@@ -11,8 +11,17 @@ namespace RiskOfMagic.UI
         [SerializeField] private CanvasGroup chargeGroup;
         [SerializeField] private RectTransform chargeFill;
 
+        private float nextRefresh;
+
         protected override void Tick()
         {
+            var charging = Teleporter.Instance;
+            if (charging != null && (charging.State == TeleporterState.Charging || charging.State == TeleporterState.Charged))
+                SetFill(chargeFill, charging.Charge01); // smooth bar every frame
+            // The objective text (teleporter %, map events) only needs a few refreshes per second.
+            if (Time.unscaledTime < nextRefresh)
+                return;
+            nextRefresh = Time.unscaledTime + 0.2f;
             var teleporter = Teleporter.Instance;
             string text = string.Empty;
             bool showCharge = false;

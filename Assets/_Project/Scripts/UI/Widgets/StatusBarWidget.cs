@@ -94,6 +94,18 @@ namespace RiskOfMagic.UI
                 timings.Remove(type);
         }
 
+        private static readonly Dictionary<StatusType, string> letters = new();
+
+        /// <summary>First letter of the status name, cached (shown when it has no icon).</summary>
+        private static string Letter(ArtLibrary.StatusArt art, StatusType type)
+        {
+            if (letters.TryGetValue(type, out var letter))
+                return letter;
+            string name = art != null && !string.IsNullOrEmpty(art.name) ? art.name : HudText.Name(type);
+            letters[type] = letter = name.Length > 0 ? name.Substring(0, 1) : "?";
+            return letter;
+        }
+
         private void Fill(Slot slot, StatusEntry entry, ArtLibrary.StatusArt art, double now, double start)
         {
             slot.Root.gameObject.SetActive(true);
@@ -108,12 +120,9 @@ namespace RiskOfMagic.UI
                 slot.Icon.color = sprite != null ? Color.white : new Color(color.r, color.g, color.b, 0.25f);
             }
             if (slot.Letter != null)
-            {
-                string name = art != null && !string.IsNullOrEmpty(art.name) ? art.name : entry.Type.ToString();
-                slot.Letter.text = sprite != null ? string.Empty : name.Substring(0, 1);
-            }
+                slot.Letter.text = sprite != null ? string.Empty : Letter(art, entry.Type);
             if (slot.Stacks != null)
-                slot.Stacks.text = entry.Stacks > 1 ? entry.Stacks.ToString() : string.Empty;
+                slot.Stacks.text = entry.Stacks > 1 ? HudText.Int(entry.Stacks) : string.Empty;
             if (slot.Timer != null)
             {
                 bool timed = entry.Until < double.MaxValue * 0.5;
