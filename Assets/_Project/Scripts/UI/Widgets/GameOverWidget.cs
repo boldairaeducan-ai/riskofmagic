@@ -104,7 +104,7 @@ namespace RiskOfMagic.UI
                 if (runeMask != 0)
                     statsLabel.text += Runes.IsHardcore
                         ? "\n<size=80%><color=#E05050>Partie hardcore : les 9 runes</color></size>"
-                        : $"\n<size=80%><color=#B08CFF>Runes : {Runes.CountActive(runeMask)}   ·   Or +{(Runes.GoldMultiplier(runeMask) - 1f) * 100f:0} %</color></size>";
+                        : $"\n<size=80%><color=#B08CFF>Runes : {Runes.CountActive(runeMask)}   ·   difficulté ×{Runes.DifficultyMultiplier(runeMask, Mathf.Max(1, PlayerAvatar.All.Count)):0.00}</color></size>";
                 statsLabel.text += $"\n<color=#B88CFF>Éclats d'âme : +{MetaProgression.TotalShardsThisRun}</color>" +
                                    $"<size=80%><color=#B88CFF>   (étapes {MetaProgression.ShardsThisRun(ShardSource.Stages)}" +
                                    $"   ·   victoire {MetaProgression.ShardsThisRun(ShardSource.Victory)}" +

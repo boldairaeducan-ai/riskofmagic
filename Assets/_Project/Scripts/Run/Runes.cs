@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace RiskOfMagic.Run
 {
-    /// <summary>Run modifiers bought with soul shards: a handicap for more gold. All nine = hardcore run.</summary>
+    /// <summary>Run modifiers bought with soul shards: pure handicaps (no reward). All nine = hardcore run.</summary>
     public enum RuneType : byte
     {
         // Bit index = saved in profiles: never reorder, only rename or append.
@@ -28,8 +28,6 @@ namespace RiskOfMagic.Run
         {
             public readonly string name;
             public readonly string malus;
-            /// <summary>Kill gold bonus (0.1 = +10%).</summary>
-            public readonly float goldBonus;
             public readonly int price;
             /// <summary>
             /// Estimated difficulty added by the malus alone (0.1 = +10 %), solo / coop (Balance Simulator model:
@@ -37,11 +35,10 @@ namespace RiskOfMagic.Run
             /// </summary>
             public readonly float difficultySolo, difficultyCoop;
 
-            public Info(string name, string malus, float goldBonus, int price, float difficultySolo, float difficultyCoop)
+            public Info(string name, string malus, int price, float difficultySolo, float difficultyCoop)
             {
                 this.name = name;
                 this.malus = malus;
-                this.goldBonus = goldBonus;
                 this.price = price;
                 this.difficultySolo = difficultySolo;
                 this.difficultyCoop = difficultyCoop;
@@ -55,15 +52,15 @@ namespace RiskOfMagic.Run
 
         private static readonly Info[] table =
         {
-            new("Rune de Fer", "PV des ennemis +20 %.", 0.05f, 10, 0.10f, 0.10f),
-            new("Rune de Sang", "Dégâts des ennemis +20 %.", 0.06f, 15, 0.10f, 0.10f),
-            new("Rune de Guerre", "Des chefs de guerre apparaissent (+20 % PV) : les ennemis proches gagnent +30 % de vitesse, de cadence et de dégâts.", 0.06f, 15, 0.10f, 0.10f),
-            new("Rune de Pestilence", "Soins et régénération −50 %.", 0.06f, 15, 0.07f, 0.07f),
-            new("Rune de la Couronne", "Vagues d'élites deux fois plus fréquentes, et les élites coûtent deux fois moins cher au directeur (plus nombreuses).", 0.075f, 20, 0.03f, 0.20f),
-            new("Rune du Sablier", "La difficulté monte 25 % plus vite.", 0.075f, 20, 0.10f, 0.19f),
-            new("Rune de Famine", "PV max des joueurs −20 %.", 0.075f, 25, 0.12f, 0.12f),
-            new("Rune de la Traque", "Les vagues ne s'essoufflent plus, détection des ennemis +50 %.", 0.075f, 25, 0.02f, 0.13f),
-            new("Rune du Cheval pâle", "Un ennemi tué peut invoquer une faucheuse : lente, elle traverse les murs vers vous et tue au contact.", 0.10f, 35, 0.12f, 0.12f)
+            new("Rune de Fer", "PV des ennemis +20 %.", 10, 0.10f, 0.10f),
+            new("Rune de Sang", "Dégâts des ennemis +20 %.", 15, 0.10f, 0.10f),
+            new("Rune de Guerre", "Des chefs de guerre apparaissent (+20 % PV) : les ennemis proches gagnent +30 % de vitesse, de cadence et de dégâts.", 15, 0.10f, 0.10f),
+            new("Rune de Pestilence", "Soins et régénération −50 %.", 15, 0.07f, 0.07f),
+            new("Rune de la Couronne", "Vagues d'élites deux fois plus fréquentes, et les élites coûtent deux fois moins cher au directeur (plus nombreuses).", 20, 0.00f, 0.24f),
+            new("Rune du Sablier", "La difficulté monte 25 % plus vite.", 20, 0.10f, 0.19f),
+            new("Rune de Famine", "PV max des joueurs −20 %.", 25, 0.12f, 0.12f),
+            new("Rune de la Traque", "Les vagues ne s'essoufflent plus, détection des ennemis +50 %.", 25, 0.00f, 0.13f),
+            new("Rune du Cheval pâle", "Un ennemi tué peut invoquer une faucheuse : lente, elle traverse les murs vers vous et tue au contact.", 35, 0.12f, 0.12f)
         };
 
         public const float IronEnemyHealth = 1.2f;
@@ -102,22 +99,8 @@ namespace RiskOfMagic.Run
             return count;
         }
 
-        /// <summary>Kill gold multiplier of a rune set (bonuses add up).</summary>
-        public static float GoldMultiplier(int mask)
-        {
-            float bonus = 0f;
-            for (int i = 0; i < Count; i++)
-                if ((mask & (1 << i)) != 0)
-                    bonus += table[i].goldBonus;
-            return 1f + bonus;
-        }
 
-        public static float CurrentGoldMultiplier => GoldMultiplier(ActiveMask);
-
-        /// <summary>Kill experience gets half of the gold bonus (+64 % gold → +32 % XP).</summary>
-        public static float CurrentExperienceMultiplier => 1f + (CurrentGoldMultiplier - 1f) * 0.5f;
-
-        /// <summary>Estimated difficulty multiplier of a rune set (maluses multiply), gold not counted.</summary>
+        /// <summary>Estimated difficulty multiplier of a rune set (maluses multiply).</summary>
         public static float DifficultyMultiplier(int mask, int players)
         {
             float multiplier = 1f;

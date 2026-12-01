@@ -42,9 +42,8 @@ namespace RiskOfMagic.Economy
         private void OnEnemyKilled(EnemyActor enemy, DamageInfo killingBlow)
         {
             uint amount = enemy.GoldReward;
-            float multiplier = RiskOfMagic.Run.Runes.CurrentGoldMultiplier * (BonusActive ? bonusMultiplier : 1f);
-            if (multiplier != 1f)
-                amount = (uint)Mathf.RoundToInt(amount * multiplier);
+            if (BonusActive)
+                amount = (uint)Mathf.RoundToInt(amount * bonusMultiplier);
             if (amount == 0)
                 return;
 
