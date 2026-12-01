@@ -240,10 +240,13 @@ namespace RiskOfMagic.Combat
             return amount;
         }
 
-        public void Heal(float amount)
+        /// <param name="ignoreModifiers">Full heals of the run itself (new stage, revive): not reduced by the Famine rune.</param>
+        public void Heal(float amount, bool ignoreModifiers = false)
         {
             if (!AssertServer() || !IsAlive || amount <= 0f)
                 return;
+            if (!ignoreModifiers && team == Team.Player)
+                amount *= RiskOfMagic.Run.Runes.PlayerHealingMultiplier;
             current.Value = Mathf.Min(max.Value, current.Value + amount);
         }
 

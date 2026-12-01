@@ -318,6 +318,28 @@ namespace RiskOfMagic.Editor
                 so.FindProperty("theme").objectReferenceValue = theme;
                 so.FindProperty("label").objectReferenceValue = goldLabel;
             });
+
+            // Soul shards (meta currency), right of the gold
+            var shardColor = new Color(0.72f, 0.55f, 1f);
+            var shards = Rect("SoulShards", panel, BottomLeft, BottomLeft, new Vector2(330f, 12f), new Vector2(140f, 30f));
+            var shardIcon = Rect("Icon", shards, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(18f, 18f));
+            shardIcon.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            shardIcon.gameObject.AddComponent<UnityEngine.UI.Image>().color = shardColor;
+            var shardLabel = Text(Rect("Amount", shards, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(26f, 0f), new Vector2(60f, 30f)), null,
+                "0", 20f, HudFont.Numbers, HudColor.Text, TextAlignmentOptions.Left);
+            Props(shardLabel.GetComponent<ThemedText>(), so => so.FindProperty("applyColor").boolValue = false);
+            shardLabel.color = shardColor;
+            var shardGain = Text(Rect("Gain", shards, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(26f, 26f), new Vector2(60f, 24f)), null,
+                "+1", 16f, HudFont.Numbers, HudColor.Text, TextAlignmentOptions.Left);
+            Props(shardGain.GetComponent<ThemedText>(), so => so.FindProperty("applyColor").boolValue = false);
+            shardGain.color = shardColor;
+            var shardWidget = shards.gameObject.AddComponent<SoulShardWidget>();
+            Props(shardWidget, so =>
+            {
+                so.FindProperty("theme").objectReferenceValue = theme;
+                so.FindProperty("label").objectReferenceValue = shardLabel;
+                so.FindProperty("gainLabel").objectReferenceValue = shardGain;
+            });
         }
 
         private static void BuildSkillBar(RectTransform parent)

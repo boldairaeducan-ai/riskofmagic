@@ -1,0 +1,20 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="Styles/Menus.uss" />
+    <ui:VisualElement name="sanctuaryScreen" class="modal-screen overlay">
+        <ui:VisualElement class="panel journal-panel">
+            <ui:Label text="Sanctuaire" class="panel__title" />
+            <ui:Label name="balanceLabel" class="sanctuary-balance" />
+            <ui:VisualElement class="tabs">
+                <ui:Button name="runesTab" text="Runes" class="tab" />
+                <ui:Button name="unlocksTab" text="Déblocages" class="tab" />
+            </ui:VisualElement>
+            <ui:Label name="hintLabel" class="muted small wrap" />
+            <ui:ScrollView name="scroll" class="journal-scroll" horizontal-scroller-visibility="Hidden">
+                <ui:VisualElement name="list" />
+            </ui:ScrollView>
+            <ui:VisualElement class="journal-footer">
+                <ui:Button name="backButton" text="Retour" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -25,7 +25,19 @@ namespace RiskOfMagic.Meta
         Freezes,
         PoisonedEnemies,
         DamageDealt,
-        GoldEarned
+        GoldEarned,
+        /// <summary>Soul shards paid at the arcane altar (only way to unlock the Arcanist).</summary>
+        ArcaneAltar
+    }
+
+    /// <summary>Where soul shards come from (end screen breakdown).</summary>
+    public enum ShardSource : byte
+    {
+        Elites,
+        Bosses,
+        Stages,
+        Victory,
+        Spent
     }
 
     /// <summary>

@@ -40,6 +40,8 @@ namespace RiskOfMagic.Run.Secrets
         private readonly NetworkVariable<int> fragments = new();
         private readonly NetworkVariable<int> required = new(3);
         private readonly NetworkVariable<FixedString64Bytes> bossName = new();
+        /// <summary>NetworkObjectId of the summoned guardian (kept after its death, so every peer can recognise it).</summary>
+        private readonly NetworkVariable<ulong> guardianId = new(ulong.MaxValue);
         private MaterialPropertyBlock block;
         private EnemyActor boss;
 
@@ -56,6 +58,10 @@ namespace RiskOfMagic.Run.Secrets
         }
 
         private bool Complete => fragments.Value >= required.Value;
+
+        /// <summary>Every peer: this enemy is the map's secret guardian.</summary>
+        public static bool IsGuardian(EnemyActor enemy)
+            => enemy != null && Instance != null && Instance.IsSpawned && enemy.IsSpawned && Instance.guardianId.Value == enemy.NetworkObjectId;
 
         /// <summary>Server, before Spawn().</summary>
         public void Setup(int fragmentCount) => required.Value = Mathf.Max(1, fragmentCount);
@@ -151,6 +157,7 @@ namespace RiskOfMagic.Run.Secrets
             if (boss == null)
                 return false;
             boss.Health.SetMaxHealth(boss.Health.Max * secret.bossHealthMultiplier, keepRatio: true);
+            guardianId.Value = boss.NetworkObjectId;
             string title = string.IsNullOrEmpty(secret.bossTitle) ? boss.DisplayName : secret.bossTitle;
             bossName.Value = new FixedString64Bytes(title);
             state.Value = AltarState.BossFight;

@@ -208,7 +208,7 @@ namespace RiskOfMagic.Run
                 if (!player.IsAlive)
                     player.Health.Revive(1f);
                 else if (fullHeal)
-                    player.Health.Heal(player.Health.Max);
+                    player.Health.Heal(player.Health.Max, ignoreModifiers: true);
                 player.TeleportToSpawnRpc();
             }
 

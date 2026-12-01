@@ -326,7 +326,7 @@ L'or achète les objets et nourrit l'expérience ; les défis débloquent classe
 | Déblocage | Condition |
 | --- | --- |
 | Archer, Guerrier | Dès le départ |
-| Arcaniste | Atteindre l'étape 3 |
+| Arcaniste | Payer 25 éclats d'âme à l'autel arcanique (seul moyen) |
 | Druide | Vaincre 3 boss de téléporteur |
 | Paladin | Atteindre l'étape 5 |
 | Ombre | Tuer 1 000 ennemis |
@@ -340,6 +340,45 @@ L'or achète les objets et nourrit l'expérience ; les défis débloquent classe
 | Orbe de tempête | Tuer 50 élites |
 
 Le journal (menu principal) suit les statistiques, les défis, les objets découverts et le bestiaire.
+
+### Éclats d'âme : récompenser l'échec
+
+Monnaie méta, propre à chaque joueur, gagnée **même en cas de défaite** (toute l'équipe gagne la même chose) :
+
+| Source | Éclats |
+| --- | --- |
+| Élite tuée (par n'importe qui) | 1, 10 % de chance |
+| Boss du téléporteur | 2 |
+| Gardien secret | 4 |
+| Avatar du chaos | 8 |
+| Fin de partie | 2 × étape atteinte (boucles comprises) |
+| Victoire | × 2 sur la part « fin de partie » |
+
+Compteur à côté de l'or en jeu (« +N » à chaque gain), détail sur l'écran de fin, solde sur l'accueil.
+
+**Sanctuaire** (menu principal) : on y dépense les éclats.
+- **Runes** (achat définitif) : un malus contre plus d'or sur les ennemis (bonus additionnés, pas de bonus d'éclats).
+  L'hôte coche au salon celles qui s'appliquent (parmi les siennes, mémorisées) ; les invités voient la sélection.
+
+| Rune | Malus | Or | Prix |
+| --- | --- | --- | --- |
+| Fer | PV des ennemis +20 % | +10 % | 10 |
+| Sang | Dégâts des ennemis +20 % | +12 % | 15 |
+| Hâte | Vitesse de déplacement et d'attaque des ennemis +15 % | +12 % | 15 |
+| Famine | Soins et régénération des joueurs −50 % (hors soin de nouvelle étape et relève) | +12 % | 15 |
+| Couronne | Chance de vague d'élites × 2 | +15 % | 20 |
+| Sablier | Montée de la difficulté +25 % | +15 % | 20 |
+| Verre | PV max des joueurs −20 % | +15 % | 25 |
+| Traque | Plus d'essoufflement des vagues, détection +50 % | +15 % | 25 |
+| Trépas | Plus de mise à terre en coop, chutes mortelles | +20 % | 35 |
+
+  Les neuf ensemble (+128 % d'or) : **partie hardcore**, signalée au salon et sur l'écran de fin.
+- **Déblocages** : acheter le contenu d'un défi sans le réussir (le défi est marqué accompli) : objet 15, compétence
+  alternative 20, classe 40. Ni le mode Difficile, ni l'Arcaniste.
+
+**Autel arcanique** : à partir de l'étape 2, sur une cachette de la carte (emplacement de fragment secret libre, sinon
+d'autel secret, sinon au hasard). Payer 25 éclats (profil du joueur qui interagit) débloque l'Arcaniste pour de bon.
+L'autel disparaît pour les joueurs qui l'ont déjà débloqué.
 
 ## Cartes, événements et multijoueur
 

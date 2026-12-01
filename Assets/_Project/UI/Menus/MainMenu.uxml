@@ -1,6 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <ui:Template name="Journal" src="project://database/Assets/_Project/UI/Menus/Journal.uxml?fileID=9197481963319205126&amp;guid=cac09d15352286e48a0c0d0fe26b7aa1&amp;type=3#Journal"/>
     <ui:Template name="Options" src="project://database/Assets/_Project/UI/Menus/Options.uxml?fileID=9197481963319205126&amp;guid=1f1c004b3ec0040488507e8d39753fb1&amp;type=3#Options"/>
+    <ui:Template name="Sanctuary" src="Sanctuary.uxml"/>
     <Style src="project://database/Assets/_Project/UI/Menus/Styles/Menus.uss?fileID=7433441132597879392&amp;guid=2bc82a553e4c88f4ba3f663361f86dcb&amp;type=3#Menus"/>
     <ui:VisualElement name="mainMenu" picking-mode="Ignore" class="screen">
         <ui:VisualElement name="background" picking-mode="Ignore" class="menu-background hidden"/>
@@ -14,6 +15,7 @@
                     <ui:VisualElement name="homeMenu" class="home-menu">
                         <ui:Button name="soloButton" text="Solo" class="menu-entry menu-entry--large"/>
                         <ui:Button name="multiplayerButton" text="Multijoueur" class="menu-entry menu-entry--large"/>
+                        <ui:Button name="sanctuaryButton" text="Sanctuaire" class="menu-entry menu-entry--large"/>
                         <ui:Button name="journalButton" text="Journal" class="menu-entry menu-entry--large"/>
                         <ui:Button name="optionsButton" text="Options" class="menu-entry menu-entry--large"/>
                         <ui:Button name="quitButton" text="Quitter" class="menu-entry menu-entry--large"/>
@@ -50,6 +52,11 @@
                         <ui:VisualElement name="difficultyCards"/>
                         <ui:Label name="difficultyDescription" class="muted small wrap"/>
                     </ui:VisualElement>
+                    <ui:VisualElement class="panel">
+                        <ui:Label text="Runes" class="panel__title"/>
+                        <ui:VisualElement name="runeToggles" class="rune-toggles"/>
+                        <ui:Label name="runeSummary" class="muted small wrap"/>
+                    </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement class="panel preview-panel">
                     <ui:Label text="Aperçu" class="panel__title"/>
@@ -71,5 +78,6 @@
         </ui:VisualElement>
         <ui:Instance template="Options" name="options" class="screen hidden"/>
         <ui:Instance template="Journal" name="journal" class="screen hidden"/>
+        <ui:Instance template="Sanctuary" name="sanctuary" class="screen hidden"/>
     </ui:VisualElement>
 </ui:UXML>

@@ -64,7 +64,7 @@ namespace RiskOfMagic.Run
         {
             get
             {
-                if (EventActive)
+                if (EventActive || Runes.NoWaveFade)
                     return 1f;
                 float elapsed = Time.time - stageStartTime;
                 float start = Balance.waveDecayStartSeconds, end = Mathf.Max(start + 1f, Balance.waveDecayEndSeconds);
@@ -247,7 +247,7 @@ namespace RiskOfMagic.Run
             // Elite wave: same card, cost multiplied by the affix.
             EliteAffix elite = null;
             float cost = card.cost;
-            if (progress >= eliteMinProgress && Random.value < eliteWaveChance && GameCatalog.Instance != null)
+            if (progress >= eliteMinProgress && Random.value < eliteWaveChance * Runes.EliteChanceMultiplier && GameCatalog.Instance != null)
             {
                 var affix = GameCatalog.Instance.RollElite();
                 if (affix != null && credits >= card.cost * affix.costMultiplier)

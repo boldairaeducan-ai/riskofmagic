@@ -19,6 +19,7 @@
     --color-button-hover: rgba(82, 70, 48, 0.98);
     --color-button-selected: rgb(140, 102, 38);
     --color-danger: rgb(230, 80, 70);
+    --color-soul: rgb(184, 140, 255);
     --color-success: rgb(112, 208, 112);
     --color-overlay: rgba(8, 5, 12, 0.72);
     --color-track: rgba(0, 0, 0, 0.6);

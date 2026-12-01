@@ -52,7 +52,7 @@ namespace RiskOfMagic.Player
         public bool TryPreventDeath(Health self, in DamageInfo info, out float healthFraction)
         {
             healthFraction = 0f; // Health keeps 1 HP
-            if (IsDowned || bleedingOut || !AnyOtherStandingPlayer())
+            if (IsDowned || bleedingOut || !AnyOtherStandingPlayer() || RiskOfMagic.Run.Runes.NoKnockDown)
                 return false;
 
             revivers.Clear();
@@ -123,7 +123,7 @@ namespace RiskOfMagic.Player
             revivers.Clear();
             reviveProgress.Value = 0f;
             downed.Value = false;
-            avatar.Health.Heal(avatar.Health.Max * Mathf.Clamp01(healthFraction));
+            avatar.Health.Heal(avatar.Health.Max * Mathf.Clamp01(healthFraction), ignoreModifiers: true);
         }
 
         private void Revive()
@@ -131,7 +131,7 @@ namespace RiskOfMagic.Player
             revivers.Clear();
             reviveProgress.Value = 0f;
             downed.Value = false;
-            avatar.Health.Heal(avatar.Health.Max * reviveHealthFraction);
+            avatar.Health.Heal(avatar.Health.Max * reviveHealthFraction, ignoreModifiers: true);
         }
 
         private void BleedOut()

@@ -4,6 +4,7 @@ using RiskOfMagic.Characters;
 using RiskOfMagic.Core;
 using RiskOfMagic.Enemies;
 using RiskOfMagic.Items;
+using RiskOfMagic.Run;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -32,11 +33,110 @@ namespace RiskOfMagic.Meta
         {
             profile = null;
             ChallengeCompleted = null;
+            ShardsChanged = null;
             completedThisRun.Clear();
+            Array.Clear(shardsThisRun, 0, shardsThisRun.Length);
         }
 
         public static void Save() => Profile.Save();
-        public static void ClearRunLog() => completedThisRun.Clear();
+
+        public static void ClearRunLog()
+        {
+            completedThisRun.Clear();
+            Array.Clear(shardsThisRun, 0, shardsThisRun.Length);
+        }
+
+        // ---------------------------------------------------------------- Soul shards
+
+        private static readonly int[] shardsThisRun = new int[Enum.GetValues(typeof(ShardSource)).Length];
+
+        /// <summary>(new balance, delta, source). Local.</summary>
+        public static event Action<int, int, ShardSource> ShardsChanged;
+
+        public static int Shards => Profile.soulShards;
+        public static int ShardsThisRun(ShardSource source) => shardsThisRun[(int)source];
+
+        public static int TotalShardsThisRun
+        {
+            get
+            {
+                int total = 0;
+                foreach (int amount in shardsThisRun)
+                    total += amount;
+                return total;
+            }
+        }
+
+        public static void AddShards(int amount, ShardSource source)
+        {
+            if (amount <= 0)
+                return;
+            Profile.soulShards += amount;
+            Profile.soulShardsEarned += amount;
+            shardsThisRun[(int)source] += amount;
+            Save();
+            ShardsChanged?.Invoke(Profile.soulShards, amount, source);
+        }
+
+        public static bool TrySpendShards(int amount)
+        {
+            if (amount < 0 || Profile.soulShards < amount)
+                return false;
+            Profile.soulShards -= amount;
+            Save();
+            ShardsChanged?.Invoke(Profile.soulShards, -amount, ShardSource.Spent);
+            return true;
+        }
+
+        // ---------------------------------------------------------------- Runes
+
+        public static bool OwnsRune(RuneType rune) => (Profile.ownedRunes & (1 << (int)rune)) != 0;
+
+        public static bool TryBuyRune(RuneType rune)
+        {
+            if (OwnsRune(rune) || !TrySpendShards(Runes.Get(rune).price))
+                return false;
+            Profile.ownedRunes |= 1 << (int)rune;
+            Save();
+            return true;
+        }
+
+        /// <summary>Runes last enabled in the lobby, limited to the owned ones.</summary>
+        public static int EnabledRunes
+        {
+            get => Profile.enabledRunes & Profile.ownedRunes;
+            set
+            {
+                Profile.enabledRunes = value & Profile.ownedRunes;
+                Save();
+            }
+        }
+
+        // ---------------------------------------------------------------- Sanctuary unlocks
+
+        /// <summary>Shard price to unlock this challenge's reward in the Sanctuary (0 = cannot be bought).</summary>
+        public static int UnlockPrice(ChallengeDefinition challenge)
+        {
+            if (challenge == null || challenge.unlocksHardMode || challenge.stat == ChallengeStat.ArcaneAltar)
+                return 0;
+            return challenge.reward switch
+            {
+                CharacterDefinition => 40,
+                ItemDefinition => 15,
+                RiskOfMagic.Skills.SkillDefinition => 20,
+                _ => 0
+            };
+        }
+
+        /// <summary>Completes the challenge in exchange for shards (Sanctuary).</summary>
+        public static bool TryBuyUnlock(ChallengeDefinition challenge)
+        {
+            int price = UnlockPrice(challenge);
+            if (price <= 0 || IsCompleted(challenge) || !TrySpendShards(price))
+                return false;
+            Complete(challenge);
+            return true;
+        }
 
         // ---------------------------------------------------------------- Counters
 
@@ -83,12 +183,17 @@ namespace RiskOfMagic.Meta
                     continue;
                 if (GetStat(stat, challenge.character) < challenge.target)
                     continue;
-                Profile.completedChallenges.Add(challenge.Id);
-                completedThisRun.Add(challenge);
-                Save();
-                Debug.Log($"[Meta] Challenge completed: {challenge.displayName} → {challenge.RewardName}");
-                ChallengeCompleted?.Invoke(challenge);
+                Complete(challenge);
             }
+        }
+
+        private static void Complete(ChallengeDefinition challenge)
+        {
+            Profile.completedChallenges.Add(challenge.Id);
+            completedThisRun.Add(challenge);
+            Save();
+            Debug.Log($"[Meta] Challenge completed: {challenge.displayName} → {challenge.RewardName}");
+            ChallengeCompleted?.Invoke(challenge);
         }
 
         private const string UnlockAllKey = "RiskOfMagic.Debug.UnlockAll";

@@ -75,7 +75,8 @@ namespace RiskOfMagic.Characters
             CritChance = Mathf.Clamp01(definition.critChance + crit);
             CooldownMultiplier = cooldown;
             MoveSpeedMultiplier = (1f + moveBonus) * statusMove;
-            MaxHealth = (definition.maxHealth * (1f + definition.healthPerLevel * levelsAboveOne) + healthFlat) * (1f + healthPercent) * (status != null ? status.MaxHealthMultiplier : 1f);
+            MaxHealth = (definition.maxHealth * (1f + definition.healthPerLevel * levelsAboveOne) + healthFlat) * (1f + healthPercent) * (status != null ? status.MaxHealthMultiplier : 1f)
+                        * RiskOfMagic.Run.Runes.PlayerHealthMultiplier;
             HealthRegen = definition.healthRegen * (1f + definition.regenPerLevel * levelsAboveOne) + regen;
             ExtraJumps = jumps;
             FlatDamageReduction = flatReduction;

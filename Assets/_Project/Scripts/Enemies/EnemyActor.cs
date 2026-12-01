@@ -158,10 +158,11 @@ namespace RiskOfMagic.Enemies
                                          * EliteDamageMultiplier
                                          * (IsIllusion ? IllusionDamageMultiplier : 1f)
                                          * (Status != null ? Status.DamageDealtMultiplier : 1f)
+                                         * Runes.EnemyDamageMultiplier
                                          * (IsBoss ? RiskOfMagic.Core.GameBalance.Instance.enemies.bossDamageMultiplier
                                              : RiskOfMagic.Core.GameBalance.Instance.enemies.regularDamageMultiplier);
-        public float MoveSpeedMultiplier => Status != null ? Status.MoveSpeedMultiplier : 1f;
-        public float AttackSpeedMultiplier => Status != null ? Status.AttackSpeedMultiplier : 1f;
+        public float MoveSpeedMultiplier => (Status != null ? Status.MoveSpeedMultiplier : 1f) * Runes.EnemySpeedMultiplier;
+        public float AttackSpeedMultiplier => (Status != null ? Status.AttackSpeedMultiplier : 1f) * Runes.EnemySpeedMultiplier;
 
         public uint GoldReward => definition != null && !IsIllusion
             ? (uint)Mathf.Max(0, Mathf.RoundToInt(definition.goldReward * EliteGoldMultiplier * RunDifficulty.CurrentCoefficient
@@ -201,7 +202,8 @@ namespace RiskOfMagic.Enemies
             if (pendingIllusion)
                 Health.SetBaseMaxHealth(illusionMaxHealth);
             else if (definition != null)
-                Health.SetBaseMaxHealth(definition.maxHealth * (1f + definition.healthPerLevel * (pendingLevel - 1)) * EliteHealthMultiplier * BossPlayerHealthMultiplier);
+                Health.SetBaseMaxHealth(definition.maxHealth * (1f + definition.healthPerLevel * (pendingLevel - 1)) * EliteHealthMultiplier * BossPlayerHealthMultiplier
+                                       * Runes.EnemyHealthMultiplier);
         }
 
         public override void OnNetworkSpawn()

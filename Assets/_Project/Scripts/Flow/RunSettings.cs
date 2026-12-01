@@ -13,12 +13,16 @@ namespace RiskOfMagic.Flow
         /// <summary>Null = use the scene's default (direct play from the game scene).</summary>
         public static DifficultyLevel? Difficulty { get; set; }
 
+        /// <summary>Active runes (bit per RuneType), chosen by the host in the lobby. None when playing the game scene directly.</summary>
+        public static int Runes { get; set; }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void Reset()
         {
             characters.Clear();
             loadouts.Clear();
             Difficulty = null;
+            Runes = 0;
         }
 
         public static void SetCharacter(ulong clientId, int characterIndex) => characters[clientId] = characterIndex;

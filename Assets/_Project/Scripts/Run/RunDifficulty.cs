@@ -34,11 +34,15 @@ namespace RiskOfMagic.Run
         private readonly NetworkVariable<double> pausedAt = new();
         private readonly NetworkVariable<int> stagesCompleted = new();
         private readonly NetworkVariable<DifficultyLevel> difficulty = new(DifficultyLevel.Normal);
+        /// <summary>Active runes (bit per RuneType), chosen by the host in the lobby.</summary>
+        private readonly NetworkVariable<int> runes = new();
+
+        public int RuneMask => runes.Value;
 
         public static RunDifficulty Instance { get; private set; }
         public static float CurrentCoefficient => Instance != null && Instance.IsSpawned ? Instance.Coefficient : 1f;
         public static float CurrentDirectorCreditMultiplier => IsHard ? Instance.hardDirectorCreditMultiplier : 1f;
-        public static float CurrentDetectionMultiplier => IsHard ? Instance.hardDetectionMultiplier : 1f;
+        public static float CurrentDetectionMultiplier => (IsHard ? Instance.hardDetectionMultiplier : 1f) * Runes.DetectionMultiplier;
         public static float CurrentUnlockMultiplier => IsHard ? Instance.hardUnlockMultiplier : 1f;
         public static bool IsHard => Instance != null && Instance.IsSpawned && Instance.difficulty.Value == DifficultyLevel.Hard;
 
@@ -71,7 +75,7 @@ namespace RiskOfMagic.Run
             get
             {
                 float playerFactor = PlayerFactor;
-                float timeFactor = scalingPerMinute * (int)difficulty.Value * Mathf.Pow(playerFactor, 0.2f);
+                float timeFactor = scalingPerMinute * (int)difficulty.Value * Mathf.Pow(playerFactor, 0.2f) * Runes.ScalingMultiplier;
                 float stageFactor = Mathf.Pow(stageMultiplier, stagesCompleted.Value);
                 return (playerFactor * startingCoefficient + ElapsedSeconds / 60f * timeFactor) * stageFactor;
             }
@@ -86,17 +90,25 @@ namespace RiskOfMagic.Run
         public override void OnNetworkSpawn()
         {
             Instance = this;
-            if (!IsServer)
-                return;
-            runStartTime.Value = NetworkManager.ServerTime.Time;
-            difficulty.Value = RiskOfMagic.Flow.RunSettings.Difficulty ?? startingDifficulty;
+            runes.OnValueChanged += OnRunesChanged;
+            if (IsServer)
+            {
+                runStartTime.Value = NetworkManager.ServerTime.Time;
+                difficulty.Value = RiskOfMagic.Flow.RunSettings.Difficulty ?? startingDifficulty;
+                runes.Value = RiskOfMagic.Flow.RunSettings.Runes & Runes.AllMask;
+            }
+            Runes.RaiseChanged();
         }
 
         public override void OnNetworkDespawn()
         {
+            runes.OnValueChanged -= OnRunesChanged;
             if (Instance == this)
                 Instance = null;
+            Runes.RaiseChanged();
         }
+
+        private void OnRunesChanged(int previous, int current) => Runes.RaiseChanged();
 
         /// <summary>Server only: restarts the run clock and stage count.</summary>
         public void ResetRun()

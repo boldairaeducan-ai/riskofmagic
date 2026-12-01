@@ -28,6 +28,8 @@ namespace RiskOfMagic.Flow
     {
         private NetworkList<LobbyPlayer> players;
         private readonly NetworkVariable<DifficultyLevel> difficulty = new(DifficultyLevel.Normal);
+        /// <summary>Runes of the run (bit per RuneType), from the host's profile.</summary>
+        private readonly NetworkVariable<int> runes = new();
 
         public const string LastCharacterKey = "RiskOfMagic.LastCharacter";
 
@@ -39,6 +41,7 @@ namespace RiskOfMagic.Flow
         public int PlayerCount => players.Count;
         public LobbyPlayer GetPlayer(int index) => players[index];
         public DifficultyLevel Difficulty => difficulty.Value;
+        public int RuneMask => runes.Value;
 
         /// <summary>Every guest is ready (the host starts the game, which counts as ready).</summary>
         public bool AllGuestsReady
@@ -72,9 +75,11 @@ namespace RiskOfMagic.Flow
             Instance = this;
             players.OnListChanged += OnPlayersChanged;
             difficulty.OnValueChanged += OnDifficultyChanged;
+            runes.OnValueChanged += OnRunesChanged;
 
             if (IsServer)
             {
+                runes.Value = RiskOfMagic.Meta.MetaProgression.EnabledRunes; // the host's last choice
                 foreach (ulong clientId in NetworkManager.ConnectedClientsIds)
                     AddPlayer(clientId);
                 NetworkManager.OnClientConnectedCallback += AddPlayer;
@@ -87,6 +92,7 @@ namespace RiskOfMagic.Flow
         {
             players.OnListChanged -= OnPlayersChanged;
             difficulty.OnValueChanged -= OnDifficultyChanged;
+            runes.OnValueChanged -= OnRunesChanged;
             if (IsServer && NetworkManager != null)
             {
                 NetworkManager.OnClientConnectedCallback -= AddPlayer;
@@ -122,12 +128,22 @@ namespace RiskOfMagic.Flow
                 difficulty.Value = level;
         }
 
+        /// <summary>Host only: runes owned in the host's profile (remembered for the next lobby).</summary>
+        public void SetRunes(int mask)
+        {
+            if (!IsServer)
+                return;
+            RiskOfMagic.Meta.MetaProgression.EnabledRunes = mask;
+            runes.Value = RiskOfMagic.Meta.MetaProgression.EnabledRunes;
+        }
+
         /// <summary>Host only: copies the choices to RunSettings and loads the game scene for everyone.</summary>
         public bool TryStartGame()
         {
             if (!IsServer || !AllGuestsReady)
                 return false;
             RunSettings.Difficulty = difficulty.Value;
+            RunSettings.Runes = runes.Value;
             foreach (var player in players)
             {
                 RunSettings.SetCharacter(player.ClientId, player.Character);
@@ -183,5 +199,6 @@ namespace RiskOfMagic.Flow
 
         private void OnPlayersChanged(NetworkListEvent<LobbyPlayer> change) => Changed?.Invoke();
         private void OnDifficultyChanged(DifficultyLevel previous, DifficultyLevel current) => Changed?.Invoke();
+        private void OnRunesChanged(int previous, int current) => Changed?.Invoke();
     }
 }

@@ -35,6 +35,9 @@ namespace RiskOfMagic.Run
         [Header("Map secret (needs a MapSecret + SecretAltar/SecretFragment SpawnSpots in the map)")]
         [SerializeField] private NetworkObject secretAltarPrefab;
         [SerializeField] private NetworkObject secretFragmentPrefab;
+        [Header("Arcane altar (soul shards → Arcanist), hidden from this stage on")]
+        [SerializeField] private NetworkObject arcaneAltarPrefab;
+        [SerializeField, Min(1)] private int arcaneAltarFromStage = 2;
         [SerializeField, Min(0f)] private float minSpacing = 5f;
         [SerializeField, Min(0f)] private float playerSpawnClearance = 8f;
         [SerializeField, Tooltip("Off when a StageManager drives the stages.")] private bool spawnOnStart;
@@ -79,6 +82,28 @@ namespace RiskOfMagic.Run
             SpawnInteractables(bounds);
             SpawnMapEvents(bounds);
             SpawnSecret();
+            SpawnArcaneAltar(bounds);
+        }
+
+        /// <summary>
+        /// On a free SecretFragment spot (hiding places), else a free SecretAltar spot, else anywhere. Spawned for everyone:
+        /// each player hides it locally once the Arcanist is unlocked.
+        /// </summary>
+        private void SpawnArcaneAltar(StageBounds bounds)
+        {
+            var stages = StageManager.Instance;
+            if (arcaneAltarPrefab == null || (stages != null && stages.StageNumber < arcaneAltarFromStage))
+                return;
+            bool Free(Vector3 p) => StageBounds.IsFarFrom(p, placed, minSpacing) && spawned.TrueForAll(o => o == null || (o.transform.position - p).sqrMagnitude > 4f);
+            if (SpawnSpot.TryPick(SpawnSpotType.SecretFragment, out var pose, Free) || SpawnSpot.TryPick(SpawnSpotType.SecretAltar, out pose, Free))
+            {
+                placed.Add(pose.position);
+                var instance = Instantiate(arcaneAltarPrefab, pose.position, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
+                instance.Spawn(true);
+                spawned.Add(instance);
+                return;
+            }
+            TrySpawn(arcaneAltarPrefab, false, SpawnSpotType.Interactable, bounds);
         }
 
         /// <summary>Altar on a random SecretAltar spot + fragments on distinct random SecretFragment spots.</summary>

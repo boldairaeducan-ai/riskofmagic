@@ -20,6 +20,13 @@ namespace RiskOfMagic.Meta
         private const float FastStageSeconds = 300f;
         private const float FreezeAttributionWindow = 1f;
 
+        // Soul shards (validated design): earned by everyone in the team, even on defeat.
+        private const float EliteShardChance = 0.1f;
+        private const int TeleporterBossShards = 2;
+        private const int SecretBossShards = 4;
+        private const int FinalBossShards = 8;
+        private const int ShardsPerStage = 2;
+
         private readonly Dictionary<Health, float> lastLocalHit = new();
         private readonly HashSet<Health> poisoned = new();
         private PlayerAvatar boundPlayer;
@@ -139,12 +146,19 @@ namespace RiskOfMagic.Meta
             }
             if (!runActive)
                 return;
-            if (boundStage != null && boundStage.IsVictory)
+            bool victory = boundStage != null && boundStage.IsVictory;
+            if (victory)
             {
                 CompleteStage();
                 MetaProgression.Add(ChallengeStat.Victories, 1, Character);
                 MetaProgression.RecordVictoryTime(boundStage.FinalTime);
             }
+            // End of run: 2 shards per stage reached (loops included), doubled on victory.
+            int stageShards = ShardsPerStage * Mathf.Max(1, boundStage != null ? boundStage.StageNumber : currentStage);
+            MetaProgression.AddShards(stageShards, ShardSource.Stages);
+            if (victory)
+                MetaProgression.AddShards(stageShards, ShardSource.Victory);
+            runActive = false; // counted once; a restart begins a new run
             MetaProgression.Save();
         }
 
@@ -184,13 +198,19 @@ namespace RiskOfMagic.Meta
             if (!victim.TryGetComponent(out EnemyActor enemy) || enemy.IsIllusion)
                 return;
 
-            // Shared with the whole team: bosses.
+            // Shared with the whole team: bosses, soul shards.
             if (enemy.Definition != null && enemy.Definition.isBoss)
             {
                 MetaProgression.Add(ChallengeStat.BossKills, 1, Character);
-                if (enemy.TryGetComponent(out ChaosAvatar _))
+                bool final = enemy.TryGetComponent(out ChaosAvatar _);
+                if (final)
                     MetaProgression.Add(ChallengeStat.AvatarKills, 1, Character);
+                if (boundStage != null) // not runActive: the final boss may die after the game-over flag replicated
+                    MetaProgression.AddShards(final ? FinalBossShards : RiskOfMagic.Run.Secrets.SecretAltar.IsGuardian(enemy) ? SecretBossShards : TeleporterBossShards,
+                        ShardSource.Bosses);
             }
+            else if (enemy.IsElite && boundStage != null && Random.value < EliteShardChance)
+                MetaProgression.AddShards(1, ShardSource.Elites);
 
             if (!info.HasSource || info.SourceId != local.NetworkObjectId)
                 return;

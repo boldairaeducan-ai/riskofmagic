@@ -134,6 +134,7 @@ namespace RiskOfMagic.Player
             characterIndex.OnValueChanged += OnCharacterIndexChanged;
             loadout.OnValueChanged += OnLoadoutChanged;
             Inventory.ItemsChanged += RecalculateStats;
+            RiskOfMagic.Run.Runes.Changed += RecalculateStats;
             if (Downed != null)
                 Downed.Changed += UpdateControl;
             if (Status != null)
@@ -174,6 +175,7 @@ namespace RiskOfMagic.Player
             characterIndex.OnValueChanged -= OnCharacterIndexChanged;
             loadout.OnValueChanged -= OnLoadoutChanged;
             Inventory.ItemsChanged -= RecalculateStats;
+            RiskOfMagic.Run.Runes.Changed -= RecalculateStats;
             if (Downed != null)
                 Downed.Changed -= UpdateControl;
             if (Status != null)
@@ -248,7 +250,10 @@ namespace RiskOfMagic.Player
                 return; // invulnerable (Envol de corbeaux, shields...)
             speed = Mathf.Min(speed, 60f); // sanity cap (the client reports it)
             float fraction = Mathf.Min(balance.fallDamageMax, (speed - balance.fallDamageMinSpeed) * balance.fallDamagePerSpeed);
-            float amount = Mathf.Min(Health.Max * fraction, Health.Current - 1f); // never lethal
+            bool lethal = RiskOfMagic.Run.Runes.LethalFalls;
+            if (lethal)
+                fraction = (speed - balance.fallDamageMinSpeed) * balance.fallDamagePerSpeed; // no cap
+            float amount = lethal ? Health.Max * fraction : Mathf.Min(Health.Max * fraction, Health.Current - 1f); // never lethal without Trépas
             if (amount < 1f)
                 return;
             Health.ApplyDamage(new DamageInfo

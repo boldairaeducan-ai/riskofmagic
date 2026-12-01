@@ -891,3 +891,59 @@
 .info-ping-label {
     margin-left: var(--space-xs);
 }
+
+/* ================================================================== Sanctuary (soul shards) + lobby runes */
+
+.sanctuary-balance {
+    font-size: var(--font-large);
+    color: var(--color-soul);
+    margin-bottom: var(--space-sm);
+}
+
+.sanctuary-row {
+    flex-direction: row;
+    align-items: center;
+    padding: var(--space-sm) var(--space-md);
+    margin-bottom: var(--space-xs);
+    border-left-width: 3px;
+    border-left-color: var(--color-frame-dim);
+    background-color: var(--color-row-hover);
+}
+
+.sanctuary-row--owned {
+    border-left-color: var(--color-success);
+}
+
+.sanctuary-row__text {
+    flex-grow: 1;
+    flex-shrink: 1;
+    white-space: normal;
+    font-size: var(--font-body);
+}
+
+.sanctuary-row__buy {
+    width: 220px;
+    height: 48px;
+    margin-left: var(--space-md);
+    flex-shrink: 0;
+}
+
+.sanctuary-row--owned > .sanctuary-row__buy {
+    color: var(--color-success);
+}
+
+.rune-toggles {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-bottom: var(--space-xs);
+}
+
+.rune-toggle {
+    width: 50%;
+    margin: 2px 0;
+    font-size: var(--font-small);
+}
+
+.rune-toggle--hardcore > .unity-toggle__input > .unity-toggle__checkmark {
+    border-color: var(--color-danger);
+}

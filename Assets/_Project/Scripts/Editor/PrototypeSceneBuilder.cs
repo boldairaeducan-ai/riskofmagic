@@ -224,11 +224,13 @@ namespace RiskOfMagic.Editor
             var secretFragment = BuildSecretFragmentPrefab();
             prefabList.Add(new NetworkPrefab { Prefab = secretAltar });
             prefabList.Add(new NetworkPrefab { Prefab = secretFragment });
+            var arcaneAltar = BuildArcaneAltarPrefab();
+            prefabList.Add(new NetworkPrefab { Prefab = arcaneAltar });
 
             var gameSystems = BuildGameSystemsPrefab(cards, new[]
             {
                 (smallChest, 12), (largeChest, 3), (choiceChest, 3), (barrel, 3), (shrine, 2), (merchant, 1)
-            }, teleporter, mapEvents, secretAltar, secretFragment);
+            }, teleporter, mapEvents, secretAltar, secretFragment, arcaneAltar);
             prefabList.Add(new NetworkPrefab { Prefab = gameSystems });
             EditorUtility.SetDirty(prefabList);
 
@@ -1013,7 +1015,8 @@ namespace RiskOfMagic.Editor
 
             var list = new List<ChallengeDefinition>
             {
-                Challenge("Unlock_Arcanist", "Apprenti mage", "Atteindre l'étape 3.", ChallengeStat.MaxStage, 3, null, arcanist),
+                Challenge("Unlock_Arcanist", "Pacte arcanique", "Payer 25 éclats d'âme à l'autel arcanique (caché sur la carte à partir de l'étape 2).",
+                    ChallengeStat.ArcaneAltar, 1, null, arcanist),
                 Challenge("Unlock_Druid", "Tueur de géants", "Vaincre 3 boss du téléporteur (cumulé).", ChallengeStat.BossKills, 3, null, druid),
                 Challenge("Unlock_HardMode", "Vainqueur", "Remporter une victoire.", ChallengeStat.Victories, 1, null, null, hardMode: true),
                 Challenge("Unlock_PhoenixFeather", "Increvable", "Être mis à terre 10 fois (cumulé).", ChallengeStat.Downs, 10, null, Find("Item_PhoenixFeather")),
@@ -2500,6 +2503,44 @@ namespace RiskOfMagic.Editor
             return SavePrefab(root, Prefabs + "/Secret_Altar.prefab");
         }
 
+        /// <summary>Placeholder: dark plinth + floating violet crystal (soul shards → Arcanist).</summary>
+        private static GameObject BuildArcaneAltarPrefab()
+        {
+            var root = new GameObject("ArcaneAltar");
+            var stone = Mat("M_ArcaneAltar", new Color(0.16f, 0.12f, 0.22f));
+            var plinth = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            plinth.name = "Plinth";
+            plinth.transform.SetParent(root.transform, false);
+            plinth.transform.localPosition = new Vector3(0f, 0.5f, 0f);
+            plinth.transform.localScale = new Vector3(1.1f, 0.5f, 1.1f);
+            plinth.GetComponent<Renderer>().sharedMaterial = stone;
+            Object.DestroyImmediate(plinth.GetComponent<Collider>());
+            var box = root.AddComponent<BoxCollider>(); // interaction target + obstacle
+            box.center = new Vector3(0f, 0.75f, 0f);
+            box.size = new Vector3(1.1f, 1.5f, 1.1f);
+
+            var crystal = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            crystal.name = "Crystal";
+            Object.DestroyImmediate(crystal.GetComponent<Collider>());
+            crystal.transform.SetParent(root.transform, false);
+            crystal.transform.localPosition = new Vector3(0f, 1.55f, 0f);
+            crystal.transform.localRotation = Quaternion.Euler(45f, 0f, 45f);
+            crystal.transform.localScale = Vector3.one * 0.35f;
+            var crystalRenderer = crystal.GetComponent<Renderer>();
+            crystalRenderer.sharedMaterial = Mat("M_ArcaneCrystal", new Color(0.65f, 0.45f, 1f), unlit: true);
+            crystalRenderer.shadowCastingMode = ShadowCastingMode.Off;
+
+            root.AddComponent<NetworkObject>();
+            var altar = root.AddComponent<RiskOfMagic.Run.Secrets.ArcaneAltar>();
+            SetProperties(altar, so =>
+            {
+                var list = so.FindProperty("glowRenderers");
+                list.arraySize = 1;
+                list.GetArrayElementAtIndex(0).objectReferenceValue = crystalRenderer;
+            });
+            return SavePrefab(root, Prefabs + "/Secret_ArcaneAltar.prefab");
+        }
+
         private static GameObject BuildSecretFragmentPrefab()
         {
             var root = new GameObject("SecretFragment");
@@ -2549,7 +2590,7 @@ namespace RiskOfMagic.Editor
         }
 
         private static GameObject BuildGameSystemsPrefab(List<SpawnCard> cards, (GameObject prefab, int count)[] entries, GameObject teleporter,
-            (MapEventType type, GameObject prefab)[] mapEvents, GameObject secretAltar, GameObject secretFragment)
+            (MapEventType type, GameObject prefab)[] mapEvents, GameObject secretAltar, GameObject secretFragment, GameObject arcaneAltar)
         {
             var root = new GameObject("GameSystems");
             root.AddComponent<NetworkObject>();
@@ -2583,6 +2624,7 @@ namespace RiskOfMagic.Editor
                 }
                 so.FindProperty("secretAltarPrefab").objectReferenceValue = secretAltar.GetComponent<NetworkObject>();
                 so.FindProperty("secretFragmentPrefab").objectReferenceValue = secretFragment.GetComponent<NetworkObject>();
+                so.FindProperty("arcaneAltarPrefab").objectReferenceValue = arcaneAltar.GetComponent<NetworkObject>();
                 var events = so.FindProperty("mapEvents");
                 events.arraySize = mapEvents.Length;
                 for (int i = 0; i < mapEvents.Length; i++)

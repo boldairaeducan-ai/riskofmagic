@@ -43,6 +43,7 @@ namespace RiskOfMagic.UI
 
         protected override void OnUnbind()
         {
+            MetaProgression.ShardsChanged -= OnShardsChanged;
             shown = false;
             if (group != null)
                 group.alpha = 0f;
@@ -79,6 +80,12 @@ namespace RiskOfMagic.UI
                     titleLabel.color = theme.GetColor(stages.IsVictory ? HudColor.Gold : HudColor.Danger);
             }
 
+            RefreshStats(stages);
+            BuildRows();
+        }
+
+        private void RefreshStats(StageManager stages)
+        {
             if (statsLabel != null)
             {
                 int seconds = Mathf.FloorToInt(stages.FinalTime);
@@ -93,10 +100,26 @@ namespace RiskOfMagic.UI
                         names.Add(challenge.displayName);
                     statsLabel.text += $"\n<size=80%><color=#E8C060>Défis accomplis : {string.Join(", ", names)}</color></size>";
                 }
+                int runeMask = Runes.ActiveMask;
+                if (runeMask != 0)
+                    statsLabel.text += Runes.IsHardcore
+                        ? "\n<size=80%><color=#E05050>Partie hardcore : les 9 runes</color></size>"
+                        : $"\n<size=80%><color=#B08CFF>Runes : {Runes.CountActive(runeMask)}   ·   Or +{(Runes.GoldMultiplier(runeMask) - 1f) * 100f:0} %</color></size>";
+                statsLabel.text += $"\n<color=#B88CFF>Éclats d'âme : +{MetaProgression.TotalShardsThisRun}</color>" +
+                                   $"<size=80%><color=#B88CFF>   (étapes {MetaProgression.ShardsThisRun(ShardSource.Stages)}" +
+                                   $"   ·   victoire {MetaProgression.ShardsThisRun(ShardSource.Victory)}" +
+                                   $"   ·   boss {MetaProgression.ShardsThisRun(ShardSource.Bosses)}" +
+                                   $"   ·   élites {MetaProgression.ShardsThisRun(ShardSource.Elites)})   ·   total {MetaProgression.Shards}</color></size>";
             }
-
-            BuildRows();
         }
+
+        private void OnShardsChanged(int balance, int delta, ShardSource source)
+        {
+            if (shown && StageManager.Instance != null)
+                RefreshStats(StageManager.Instance); // end-of-run shards may land after the screen opened
+        }
+
+        protected override void OnBind() => MetaProgression.ShardsChanged += OnShardsChanged;
 
         private void BuildRows()
         {

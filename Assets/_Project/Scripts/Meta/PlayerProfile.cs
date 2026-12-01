@@ -28,6 +28,13 @@ namespace RiskOfMagic.Meta
         /// <summary>key = character asset name, value = loadout mask (bit per skill slot, 1 = alternative).</summary>
         public List<Entry> loadouts = new();
         public float bestVictoryTime;
+        /// <summary>Soul shards (meta currency, earned even on defeat).</summary>
+        public int soulShards;
+        public long soulShardsEarned;
+        /// <summary>Runes bought in the Sanctuary (bit per RuneType).</summary>
+        public int ownedRunes;
+        /// <summary>Runes the player last enabled in the lobby (host: applied to the run).</summary>
+        public int enabledRunes;
 
         private const string FileName = "profile.json";
         public static string FilePath => Path.Combine(Application.persistentDataPath, FileName);
