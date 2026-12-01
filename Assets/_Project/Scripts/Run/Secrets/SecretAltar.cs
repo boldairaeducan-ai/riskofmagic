@@ -143,7 +143,7 @@ namespace RiskOfMagic.Run.Secrets
                     AnnounceRpc("Fièvre de l'or", $"Or des ennemis ×{goldMultiplier:0} pendant {goldDuration / 60f:0} minutes.");
                     break;
                 default:
-                    GiveEach(ItemRarity.Rare);
+                    ItemPickup.SpawnRewardForEachPlayer(() => ItemRarity.Rare, transform.position + transform.forward * 2f);
                     AnnounceRpc("Trésor oublié", "Chaque joueur reçoit un objet rare.");
                     break;
             }
@@ -170,11 +170,10 @@ namespace RiskOfMagic.Run.Secrets
             if (enemy != boss || state.Value != AltarState.BossFight)
                 return;
             boss = null;
-            // Dropped where the guardian died: one rare and one boss choice pickup per player.
-            Vector3 drop = enemy.transform.position;
-            ItemPickup.SpawnRewardForEachPlayer(() => ItemRarity.Rare, drop + Vector3.right * 1.2f);
-            ItemPickup.SpawnRewardForEachPlayer(() => ItemRarity.Boss, drop - Vector3.right * 1.2f);
-            AnnounceRpc("Gardien vaincu", "Chaque joueur reçoit un objet rare et un objet de boss.");
+            // Dropped where the guardian died: one choice pickup per player, Rare or (rarely) Boss.
+            float bossChance = MapSecret.Current != null ? MapSecret.Current.bossRewardChance : 0.15f;
+            ItemPickup.SpawnRewardForEachPlayer(() => Random.value < bossChance ? ItemRarity.Boss : ItemRarity.Rare, enemy.transform.position);
+            AnnounceRpc("Gardien vaincu", "Chaque joueur reçoit un objet rare, voire un objet de boss.");
             state.Value = AltarState.Done;
             Solved?.Invoke(this);
         }

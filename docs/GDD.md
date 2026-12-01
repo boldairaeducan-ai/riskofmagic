@@ -310,6 +310,7 @@ L'or achète les objets et nourrit l'expérience ; les défis débloquent classe
 - Le **coffre à choix** propose **tous** les objets débloqués de la rareté tirée.
 - Les récompenses d'événements (boss du téléporteur, tombe, autel de défi, gardien secret) **tombent sur la carte** à
   l'endroit de l'événement (là où le boss meurt) : un objet à choix **par joueur, visible et utilisable par lui seul**.
+- Gardien secret : un seul objet par joueur, **rare** ou **boss** (15 % par défaut, `MapSecret.bossRewardChance`).
 - Menu : souris (clic), manette (croix/stick + A), touches 1-9 ; Échap / B ou s'éloigner le referme.
 
 | Interactif | Coût en crédits | Poids de tirage |
