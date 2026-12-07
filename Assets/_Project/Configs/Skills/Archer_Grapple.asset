@@ -27,6 +27,8 @@ MonoBehaviour:
   castVfx: {fileID: 0}
   castVfxAnchor: 1
   castVfxScale: 1
+  castVfxFollowsCaster: 0
+  castVfxDuration: 0
   castSound: {fileID: 11400000, guid: eaa37d4f0a8c8d24d87eabbe54a0cb0d, type: 2}
   animatorTrigger: Cast
   ownerFovKick: 6
@@ -40,3 +42,4 @@ MonoBehaviour:
   arrivalLift: 6
   missLift: 15
   missForward: 5
+  ropeVfx: {fileID: 4625466565538656507, guid: e2c9dd5f98571aa47b5423f9b823466f, type: 3}

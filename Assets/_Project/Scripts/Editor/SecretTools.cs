@@ -20,7 +20,7 @@ namespace RiskOfMagic.Editor
         private static readonly Dictionary<string, (string card, string title)> DefaultBosses = new()
         {
             { "Map_GrimForest", ("SpawnCard_Secret_CorruptedSylvan", "") },
-            { "Map_Necropolis", ("SpawnCard_Secret_LichKing", "") },
+            // Map_Necropolis: no secret boss (bonuses only); its Lich King is summoned by the skull ritual (NecropolisMapGenerator).
             { "Map_MountainPeak", ("SpawnCard_Secret_FrostWyvern", "") },
             { "Map_VolcanoTomb", ("SpawnCard_Secret_TitanSmith", "") },
             { "Map_ChaosSanctum", ("SpawnCard_Secret_VoidWeaver", "") },

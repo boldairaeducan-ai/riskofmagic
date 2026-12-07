@@ -232,6 +232,10 @@ MonoBehaviour:
   frequency: 22
   traumaDecay: 1.6
   fovKickSharpness: 12
+  recoilRecovery: 14
+  dipRecovery: 9
+  flashColor: {r: 1, g: 0.85, b: 0.6, a: 1}
+  flashRange: 7
 --- !u!1 &4946730042150543661
 GameObject:
   m_ObjectHideFlags: 0
@@ -344,14 +348,14 @@ GameObject:
   - component: {fileID: 5999801138183389886}
   - component: {fileID: 723171588394201725}
   - component: {fileID: 7369269459454292258}
+  - component: {fileID: 8969690943964524554}
+  - component: {fileID: 8138736217551154035}
   - component: {fileID: 4892955854746476726}
   - component: {fileID: 5074790506438811546}
   - component: {fileID: 7843214900399712355}
   - component: {fileID: 6381010879871833403}
   - component: {fileID: 8885546784650388600}
-  - component: {fileID: 8969690943964524554}
   - component: {fileID: 7274623784837052463}
-  - component: {fileID: 8138736217551154035}
   - component: {fileID: 8580537785733039025}
   - component: {fileID: 7590443439228572208}
   m_Layer: 0
@@ -617,6 +621,44 @@ MonoBehaviour:
   traumaPerMaxHealth: 2
   minTrauma: 0.12
   maxTraumaPerHit: 0.6
+  minLandingSpeed: 6
+  sprintFov: 6
+--- !u!114 &8969690943964524554
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6260213830726793856}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b78ee3702cb751c4a99cb762f68f384c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Player.PlayerLook
+  input: {fileID: 0}
+  cameraPivot: {fileID: 9220011533673034425}
+  playerCamera: {fileID: 58100448809875732}
+  mouseSensitivity: 0.1
+  stickSensitivity: 200
+  invertY: 0
+  minPitch: -85
+  maxPitch: 85
+--- !u!114 &8138736217551154035
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6260213830726793856}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e043690fde7551a48af179a35de0ef28, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Player.PlayerAvatar
+  ShowTopMostFoldoutHeaderGroup: 1
+  bodyRenderers:
+  - {fileID: 5296053860271408617}
+  regenTickInterval: 0.25
 --- !u!114 &4892955854746476726
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -702,26 +744,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Player.PlayerExperience
   ShowTopMostFoldoutHeaderGroup: 1
---- !u!114 &8969690943964524554
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6260213830726793856}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b78ee3702cb751c4a99cb762f68f384c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Player.PlayerLook
-  input: {fileID: 0}
-  cameraPivot: {fileID: 9220011533673034425}
-  playerCamera: {fileID: 58100448809875732}
-  mouseSensitivity: 0.1
-  stickSensitivity: 200
-  invertY: 0
-  minPitch: -85
-  maxPitch: 85
 --- !u!114 &7274623784837052463
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -739,22 +761,6 @@ MonoBehaviour:
   popDuration: 0.15
   hitPulseScale: 0.15
   hitPulseDuration: 0.2
---- !u!114 &8138736217551154035
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6260213830726793856}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e043690fde7551a48af179a35de0ef28, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Player.PlayerAvatar
-  ShowTopMostFoldoutHeaderGroup: 1
-  bodyRenderers:
-  - {fileID: 5296053860271408617}
-  regenTickInterval: 0.25
 --- !u!114 &8580537785733039025
 MonoBehaviour:
   m_ObjectHideFlags: 0

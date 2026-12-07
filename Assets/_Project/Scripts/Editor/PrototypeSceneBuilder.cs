@@ -224,6 +224,11 @@ namespace RiskOfMagic.Editor
             var secretFragment = BuildSecretFragmentPrefab();
             prefabList.Add(new NetworkPrefab { Prefab = secretAltar });
             prefabList.Add(new NetworkPrefab { Prefab = secretFragment });
+            // Skull ritual: cursed skulls on RitualSkull spots, boss at the map's SkullRitual point.
+            var ritualEvent = BuildSkullRitualEventPrefab();
+            var ritualSkull = BuildRitualSkullPrefab();
+            prefabList.Add(new NetworkPrefab { Prefab = ritualEvent });
+            prefabList.Add(new NetworkPrefab { Prefab = ritualSkull });
             var arcaneAltar = BuildArcaneAltarPrefab();
             var reaper = BuildReaperPrefab();
             prefabList.Add(new NetworkPrefab { Prefab = reaper });
@@ -232,7 +237,7 @@ namespace RiskOfMagic.Editor
             var gameSystems = BuildGameSystemsPrefab(cards, new[]
             {
                 (smallChest, 12), (largeChest, 3), (choiceChest, 3), (barrel, 3), (shrine, 2), (merchant, 1)
-            }, teleporter, mapEvents, secretAltar, secretFragment, arcaneAltar, reaper);
+            }, teleporter, mapEvents, secretAltar, secretFragment, ritualEvent, ritualSkull, arcaneAltar, reaper);
             prefabList.Add(new NetworkPrefab { Prefab = gameSystems });
             EditorUtility.SetDirty(prefabList);
 
@@ -2638,7 +2643,8 @@ namespace RiskOfMagic.Editor
         }
 
         private static GameObject BuildGameSystemsPrefab(List<SpawnCard> cards, (GameObject prefab, int count)[] entries, GameObject teleporter,
-            (MapEventType type, GameObject prefab)[] mapEvents, GameObject secretAltar, GameObject secretFragment, GameObject arcaneAltar, GameObject reaper)
+            (MapEventType type, GameObject prefab)[] mapEvents, GameObject secretAltar, GameObject secretFragment,
+            GameObject ritualEvent, GameObject ritualSkull, GameObject arcaneAltar, GameObject reaper)
         {
             var root = new GameObject("GameSystems");
             root.AddComponent<NetworkObject>();
@@ -2673,6 +2679,8 @@ namespace RiskOfMagic.Editor
                 }
                 so.FindProperty("secretAltarPrefab").objectReferenceValue = secretAltar.GetComponent<NetworkObject>();
                 so.FindProperty("secretFragmentPrefab").objectReferenceValue = secretFragment.GetComponent<NetworkObject>();
+                so.FindProperty("ritualEventPrefab").objectReferenceValue = ritualEvent.GetComponent<NetworkObject>();
+                so.FindProperty("ritualSkullPrefab").objectReferenceValue = ritualSkull.GetComponent<NetworkObject>();
                 so.FindProperty("arcaneAltarPrefab").objectReferenceValue = arcaneAltar.GetComponent<NetworkObject>();
                 var events = so.FindProperty("mapEvents");
                 events.arraySize = mapEvents.Length;

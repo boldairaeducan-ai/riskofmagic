@@ -22,6 +22,7 @@ MonoBehaviour:
   maxRange: 0
   radius: 1
   homingTurnRate: 0
+  returnsToShooter: 0
   pierceCount: 0
   explosionRadius: 5
   explodeOnExpire: 1
@@ -32,3 +33,8 @@ MonoBehaviour:
   freezeDuration: 0
   backstabCritical: 0
   criticalMultiplier: 2
+  detonateSeals: 0
+  sealDamageCoefficient: 0.8
+  sealHealFraction: 0.05
+  sealHealRadius: 8
+  sealVfx: {fileID: 0}

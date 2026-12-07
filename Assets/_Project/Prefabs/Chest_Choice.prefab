@@ -89,7 +89,6 @@ MonoBehaviour:
   pickupPrefab: {fileID: 388672499120908948, guid: 5ad7226f07e18c8478a881ca391bc93e, type: 3}
   dropOffset: {x: 0, y: 0, z: 1.6800001}
   closedVisual: {fileID: 5246868511926726752}
-  choiceCount: 3
 --- !u!114 &3556941986476212773
 MonoBehaviour:
   m_ObjectHideFlags: 0

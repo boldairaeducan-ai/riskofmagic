@@ -26,6 +26,8 @@ MonoBehaviour:
   castVfx: {fileID: 8132036637947505890, guid: 9a3c07ec3c6d4374d879ac37782d7ce4, type: 3}
   castVfxAnchor: 1
   castVfxScale: 1
+  castVfxFollowsCaster: 0
+  castVfxDuration: 0
   castSound: {fileID: 11400000, guid: 3b8d763e0b52ff34ca161ccb9c097940, type: 2}
   animatorTrigger: Cast
   ownerFovKick: 10
@@ -43,5 +45,6 @@ MonoBehaviour:
   dot: {fileID: 0}
   contactKnockbackDistance: 0
   allyHealOnContact: 0
+  furyGain: 0
   startKnockbackRadius: 0
   startKnockbackDistance: 0

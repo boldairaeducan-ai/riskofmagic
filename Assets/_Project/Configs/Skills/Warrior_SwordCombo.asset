@@ -26,6 +26,8 @@ MonoBehaviour:
   castVfx: {fileID: 0}
   castVfxAnchor: 1
   castVfxScale: 1
+  castVfxFollowsCaster: 0
+  castVfxDuration: 0
   castSound: {fileID: 11400000, guid: 35fdde9fa1771f44aa5e40a1f20cfd3a, type: 2}
   animatorTrigger: Cast
   ownerFovKick: 0
@@ -60,4 +62,7 @@ MonoBehaviour:
   backstabCritical: 0
   healAlliesOnHit: 0
   healRadius: 10
+  sealsPerHit: 0
+  maxSeals: 3
+  sealDuration: 8
   swingVfx: {fileID: 7567192199689358438, guid: 8456f2fda818e0d458b34996233552c0, type: 3}

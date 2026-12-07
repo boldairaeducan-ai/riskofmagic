@@ -25,3 +25,13 @@ MonoBehaviour:
   infoItem: {fileID: 9197481963319205126, guid: a577835e3be324d4b95d5abb05f8e64c, type: 3}
   infoStat: {fileID: 9197481963319205126, guid: 88807ce6a49821d42aeee317fa45ee1f, type: 3}
   infoPlayerRow: {fileID: 9197481963319205126, guid: 074e20bbbdc61674fa1f3eda557f2542, type: 3}
+  runeIcons:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}

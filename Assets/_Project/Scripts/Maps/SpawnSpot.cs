@@ -14,7 +14,9 @@ namespace RiskOfMagic.Maps
         /// <summary>Hiding place of a secret's rune fragment (MapSecret). Not snapped to the NavMesh.</summary>
         SecretFragment,
         /// <summary>Candidate location of the secret's altar (MapSecret).</summary>
-        SecretAltar
+        SecretAltar,
+        /// <summary>Mount of a cursed skull to destroy (SkullRitual). Not snapped to the NavMesh.</summary>
+        RitualSkull
     }
 
     /// <summary>

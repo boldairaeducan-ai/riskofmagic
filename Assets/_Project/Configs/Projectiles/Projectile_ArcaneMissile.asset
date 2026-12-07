@@ -22,6 +22,7 @@ MonoBehaviour:
   maxRange: 60
   radius: 0.3
   homingTurnRate: 300
+  returnsToShooter: 0
   pierceCount: 0
   explosionRadius: 0
   explodeOnExpire: 0

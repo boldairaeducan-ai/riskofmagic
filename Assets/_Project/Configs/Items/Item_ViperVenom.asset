@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f1528752ac341b47af1187a8d50aeaf, type: 3}
+  m_Name: Item_ViperVenom
+  m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Items.Types.DamageBonusItem
+  displayName: "Venin de vip\xE8re"
+  description: "+20% (+20%) de d\xE9g\xE2ts contre un ennemi qui saigne, br\xFBle
+    ou est empoisonn\xE9."
+  rarity: 1
+  pickupSound: {fileID: 0}
+  icon: {fileID: 0}
+  modifiers: []
+  condition: 2
+  bonusFirstStack: 0.2
+  bonusPerExtraStack: 0.2
+  radius: 4

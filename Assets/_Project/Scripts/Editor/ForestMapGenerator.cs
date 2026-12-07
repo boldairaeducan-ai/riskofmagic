@@ -1,0 +1,875 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using RiskOfMagic.Maps;
+using RiskOfMagic.Run;
+using RiskOfMagic.Run.Secrets;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using Object = UnityEngine.Object;
+using Random = System.Random;
+
+namespace RiskOfMagic.Editor
+{
+    /// <summary>
+    /// Tools → Risk of Magic → Maps → Generate Forest Map: rebuilds Map_GrimForest with a sculpted terrain (rolling hills,
+    /// central hill, cliff plateau with ramps, ravine, rocky grotto, rock spire, mountain rim) dressed with the pack assets
+    /// (Supercyan forest, HQP rocks, LowPolyDungeons, camping props), layout variants, spawn spots and a map secret.
+    /// Deterministic (fixed seed). Overwrites the scene after confirmation.
+    /// </summary>
+    public static class ForestMapGenerator
+    {
+        public const string SceneName = "Map_GrimForest";
+        private const string TerrainFolder = "Assets/_Project/Scenes/Maps/Terrain";
+        private const string ForestPrefabs = "Assets/Supercyan Free Forest Sample/Prefabs/High Quality";
+        private const string HqpRocks = "Assets/HQP STUDIOS/Rocks and Terrains Pack - Low Poly/Prefabs/Rocks";
+
+        // Terrain: 220 m square centered on the origin, heights up to 60 m.
+        private const float TerrainSize = 220f;
+        private const float TerrainHeight = 60f;
+        private const int Resolution = 257;
+
+        // Points of interest (x, z).
+        private static readonly Vector2 Spawn = new(-70f, -70f);
+        private static readonly Vector2 Hill = new(0f, 5f);
+        private static readonly Vector2 Plateau = new(62f, 62f);
+        private static readonly Vector2 Grotto = new(68f, -66f);
+        private static readonly Vector2 Mushrooms = new(-60f, 58f);
+        private static readonly Vector2 Spire = new(-25f, 72f);
+        private static readonly Vector2 Merchant = new(18f, -12f);
+
+        private const float HillHeight = 9f, HillRadius = 30f;
+        private const float PlateauHeight = 12f, PlateauRadius = 26f;
+        private const float SpireHeight = 14f;
+        private const float RavineDepth = 5f;
+        private const float GrottoGapA = 135f, GrottoGapB = 20f; // entrance angles (degrees, from +x toward +z)
+        private static readonly float[] RampAngles = { 225f, 270f };
+
+        // Optional thickets closing a path (layout variants).
+        private static readonly Vector2[] ThicketCenters = { new(12f, 15f), new(-45f, 44f), new(30f, -28f) };
+
+        private static readonly Vector2[] Ravine =
+        {
+            new(-100f, 35f), new(-55f, 20f), new(-35f, -15f), new(-10f, -45f), new(30f, -52f), new(60f, -30f), new(100f, -10f)
+        };
+
+        private static readonly Vector2[][] Paths =
+        {
+            new[] { Spawn, new Vector2(-40f, -45f), new Vector2(-15f, -20f), Hill },
+            new[] { Hill, new Vector2(20f, 20f), Ramp(0).a },
+            new[] { Hill, new Vector2(35f, -5f), Ramp(1).a },
+            new[] { Hill, new Vector2(-30f, 30f), Mushrooms },
+            new[] { Hill, Merchant, new Vector2(35f, -35f), Grotto + Dir(GrottoGapA) * 26f },
+            new[] { Mushrooms, new Vector2(-40f, 70f), Spire },
+            new[] { Spawn, new Vector2(-85f, -30f), new Vector2(-75f, 10f), Mushrooms }
+        };
+
+        [MenuItem("Tools/Risk of Magic/Maps/Generate Forest Map (Grim Forest)")]
+        public static void Generate()
+        {
+            if (!MapTools.PrefabsReady(out _, out _, out _, out _))
+            {
+                EditorUtility.DisplayDialog("Forest map", "Run Tools → Risk of Magic → Build Prototype Scene first (prefabs missing).", "OK");
+                return;
+            }
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                return;
+            if (File.Exists(MapTools.ScenePathFor(SceneName)) && !EditorUtility.DisplayDialog("Forest map",
+                    $"{SceneName} existe déjà : la régénérer (le level design fait à la main dans cette scène sera perdu) ?", "Régénérer", "Annuler"))
+                return;
+            Directory.CreateDirectory(TerrainFolder);
+            MapTools.CreateMapScene(Spec());
+            EditorSceneManager.OpenScene(MapTools.ScenePathFor(SceneName));
+        }
+
+        internal static MapTools.MapSpec Spec()
+        {
+            var spec = new MapTools.MapSpec
+            {
+                SceneName = SceneName,
+                BoundsCenter = new Vector3(0f, 22f, 0f),
+                BoundsSize = new Vector3(196f, 70f, 196f),
+                PlayerSpawn = new Vector3(Spawn.x, 0f, Spawn.y),
+                PlayerSpawnYaw = 45f,
+                Atmosphere = _ => Atmosphere()
+            };
+            spec.BuildLevel = level =>
+            {
+                var terrain = BuildTerrain(level);
+                Dress(level, terrain);
+                spec.PlayerSpawn = OnGround(terrain, Spawn) + Vector3.up * 0.2f;
+            };
+            return spec;
+        }
+
+        // ================================================================ Height field
+
+        private static (Vector2 a, Vector2 b) Ramp(int index)
+        {
+            var dir = Dir(RampAngles[index]);
+            // Full height right at the cliff edge (the plateau falls off from PlateauRadius).
+            return (Plateau + dir * (PlateauRadius + 26f), Plateau + dir * (PlateauRadius + 1f));
+        }
+
+        /// <summary>Ground height (m) at world x, z.</summary>
+        private static float Height(float x, float z)
+        {
+            var p = new Vector2(x, z);
+            float h = 4f + 3f * Fbm(x * 0.022f + 13.1f, z * 0.022f + 7.7f) + 0.6f * Fbm(x * 0.09f + 3f, z * 0.09f + 41f);
+
+            // Central hill (smooth top: stone circle).
+            h += HillHeight * (1f - Smooth(0f, HillRadius, Vector2.Distance(p, Hill)));
+
+            // Cliff plateau, reached by two ramps.
+            float rPlateau = Vector2.Distance(p, Plateau);
+            float plateau = PlateauHeight * (1f - Smooth(PlateauRadius, PlateauRadius + 3f, rPlateau));
+            for (int i = 0; i < RampAngles.Length; i++)
+            {
+                var (a, b) = Ramp(i);
+                float t = Project(p, a, b, out float lateral);
+                if (t < 0f)
+                    continue;
+                t = Mathf.Min(t, 1f); // past the top the causeway stays level and merges with the plateau
+                float mask = 1f - Smooth(3f, 5f, lateral);
+                plateau = Mathf.Max(plateau, PlateauHeight * t * mask); // ~25° causeway
+            }
+            h += plateau;
+
+            // Rock spire (climbed with stepping stones).
+            h += SpireHeight * (1f - Smooth(2f, 6f, Vector2.Distance(p, Spire)));
+
+            // Grotto: ring of rock with two openings around a sunken floor.
+            float rGrotto = Vector2.Distance(p, Grotto);
+            float ring = 8f * Smooth(13f, 16f, rGrotto) * (1f - Smooth(21f, 25f, rGrotto));
+            float angle = Mathf.Atan2(p.y - Grotto.y, p.x - Grotto.x) * Mathf.Rad2Deg;
+            float gap = Mathf.Max(GapMask(angle, GrottoGapA), GapMask(angle, GrottoGapB));
+            h += ring * (1f - gap) - 2f * (1f - Smooth(10f, 15f, rGrotto));
+
+            // Ravine crossing the map (banks under ~35°).
+            h -= RavineDepth * (1f - Smooth(3f, 14f, DistanceToPolyline(p, Ravine)));
+
+            // Flat clearings.
+            h = Flatten(h, p, Spawn, 12f, 20f, 3.5f);
+            h = Flatten(h, p, Mushrooms, 10f, 18f, 4.5f);
+
+            // Mountain rim closing the map.
+            float edge = Mathf.Max(Mathf.Abs(x), Mathf.Abs(z));
+            h += 26f * Smooth(92f, 108f, edge);
+            return Mathf.Clamp(h, 0.5f, TerrainHeight - 1f);
+        }
+
+        private static float GapMask(float angle, float gapAngle) => 1f - Smooth(9f, 16f, Mathf.Abs(Mathf.DeltaAngle(angle, gapAngle)));
+
+        private static float Flatten(float h, Vector2 p, Vector2 center, float inner, float outer, float level)
+            => Mathf.Lerp(level, h, Smooth(inner, outer, Vector2.Distance(p, center)));
+
+        private static Terrain BuildTerrain(Transform level)
+        {
+            // Layer assets first: creating assets after the TerrainData would reload it from disk (flat).
+            var layers = new[]
+            {
+                Layer("Grass", new Color(0.24f, 0.36f, 0.16f), new Color(0.2f, 0.31f, 0.13f), 6f),
+                Layer("Moss", new Color(0.15f, 0.25f, 0.13f), new Color(0.12f, 0.2f, 0.1f), 5f),
+                Layer("Dirt", new Color(0.4f, 0.31f, 0.21f), new Color(0.33f, 0.25f, 0.17f), 4f),
+                Layer("Rock", new Color(0.42f, 0.42f, 0.4f), new Color(0.32f, 0.33f, 0.31f), 8f)
+            };
+
+            var data = new TerrainData { heightmapResolution = Resolution, size = new Vector3(TerrainSize, TerrainHeight, TerrainSize) };
+            // Saved before painting: the splat maps then live in the asset.
+            string dataPath = $"{TerrainFolder}/{SceneName}_TerrainData.asset";
+            AssetDatabase.DeleteAsset(dataPath);
+            AssetDatabase.CreateAsset(data, dataPath);
+            var heights = new float[Resolution, Resolution];
+            for (int zi = 0; zi < Resolution; zi++)
+                for (int xi = 0; xi < Resolution; xi++)
+                {
+                    float x = -TerrainSize * 0.5f + xi / (Resolution - 1f) * TerrainSize;
+                    float z = -TerrainSize * 0.5f + zi / (Resolution - 1f) * TerrainSize;
+                    heights[zi, xi] = Height(x, z) / TerrainHeight;
+                }
+            data.SetHeights(0, 0, heights);
+
+            data.terrainLayers = layers;
+            PaintSplat(data);
+            EditorUtility.SetDirty(data);
+            AssetDatabase.SaveAssets();
+
+            var go = Terrain.CreateTerrainGameObject(data);
+            go.name = "Terrain";
+            go.transform.SetParent(level, false);
+            go.transform.position = new Vector3(-TerrainSize * 0.5f, 0f, -TerrainSize * 0.5f);
+            var terrain = go.GetComponent<Terrain>();
+            terrain.heightmapPixelError = 3f;
+            terrain.basemapDistance = 250f;
+            terrain.Flush();
+            return terrain;
+        }
+
+        private static void PaintSplat(TerrainData data)
+        {
+            int res = data.alphamapResolution;
+            var maps = new float[res, res, 4];
+            for (int zi = 0; zi < res; zi++)
+                for (int xi = 0; xi < res; xi++)
+                {
+                    float u = xi / (res - 1f), v = zi / (res - 1f);
+                    var p = new Vector2(-TerrainSize * 0.5f + u * TerrainSize, -TerrainSize * 0.5f + v * TerrainSize);
+                    float steep = data.GetSteepness(u, v);
+                    float rock = Smooth(30f, 42f, steep);
+                    float path = Paths.Max(line => 1f - Smooth(1.5f, 3.5f, DistanceToPolyline(p, line)));
+                    float ravine = 1f - Smooth(2f, 6f, DistanceToPolyline(p, Ravine));
+                    float camp = 1f - Smooth(4f, 9f, Vector2.Distance(p, Spawn));
+                    float dirt = Mathf.Max(Mathf.Max(path, ravine * 0.8f), camp) * (1f - rock);
+                    float moss = Smooth(0.45f, 0.65f, Mathf.PerlinNoise(p.x * 0.05f + 91f, p.y * 0.05f + 17f)) * (1f - rock) * (1f - dirt);
+                    float grass = Mathf.Max(0f, 1f - rock - dirt - moss);
+                    float sum = grass + moss + dirt + rock;
+                    maps[zi, xi, 0] = grass / sum;
+                    maps[zi, xi, 1] = moss / sum;
+                    maps[zi, xi, 2] = dirt / sum;
+                    maps[zi, xi, 3] = rock / sum;
+                }
+            data.SetAlphamaps(0, 0, maps);
+        }
+
+        /// <summary>Noisy flat-color texture + terrain layer, recreated each generation.</summary>
+        private static TerrainLayer Layer(string name, Color a, Color b, float tile)
+        {
+            string texturePath = $"{TerrainFolder}/{SceneName}_{name}.asset";
+            string layerPath = $"{TerrainFolder}/{SceneName}_{name}.terrainlayer";
+            AssetDatabase.DeleteAsset(texturePath);
+            AssetDatabase.DeleteAsset(layerPath);
+            const int size = 64;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Repeat, name = name };
+            var rng = new Random(name.GetHashCode());
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float n = 0.65f * Mathf.PerlinNoise(x * 0.12f, y * 0.12f) + 0.35f * (float)rng.NextDouble();
+                    var color = Color.Lerp(a, b, n);
+                    color.a = 0f; // URP terrain reads the diffuse alpha as smoothness: keep it matte
+                    texture.SetPixel(x, y, color);
+                }
+            texture.Apply();
+            AssetDatabase.CreateAsset(texture, texturePath);
+            var layer = new TerrainLayer { diffuseTexture = texture, tileSize = new Vector2(tile, tile), smoothness = 0f };
+            AssetDatabase.CreateAsset(layer, layerPath);
+            return layer;
+        }
+
+        // ================================================================ Dressing
+
+        private sealed class Kit
+        {
+            public GameObject Fir, LeafTree, Stump, Grass1, Grass2, MushroomBlue, MushroomRed, StoneLarge, StoneMedium, Sign, Campfire, Column, DungeonRock;
+            public GameObject[] BlockRocks, FlatRocks, SharpRocks, SquareRocks, Stonehenges, Tiles;
+        }
+
+        private static Kit LoadKit()
+        {
+            GameObject P(string path)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (prefab == null)
+                    Debug.LogWarning($"[Forest map] Missing prefab {path}: skipped.");
+                return prefab;
+            }
+            GameObject[] Folder(string folder)
+            {
+                if (!AssetDatabase.IsValidFolder(folder))
+                {
+                    Debug.LogWarning($"[Forest map] Missing folder {folder}: skipped.");
+                    return Array.Empty<GameObject>();
+                }
+                return AssetDatabase.FindAssets("t:Prefab", new[] { folder })
+                    .Select(AssetDatabase.GUIDToAssetPath).OrderBy(p => p, StringComparer.Ordinal)
+                    .Select(AssetDatabase.LoadAssetAtPath<GameObject>).Where(p => p != null).ToArray();
+            }
+            var kit = new Kit
+            {
+                Fir = P($"{ForestPrefabs}/Tree/Fir/forestpack_tree_fir_tall.prefab"),
+                LeafTree = P($"{ForestPrefabs}/Tree/Leaf/Normal/forestpack_tree_1_leaf_1.prefab"),
+                Stump = P($"{ForestPrefabs}/Tree/Treestump/forestpack_tree_stump_1.prefab"),
+                Grass1 = P($"{ForestPrefabs}/Foliage/Grass/forestpack_foliage_grassPatch_small_1.prefab"),
+                Grass2 = P($"{ForestPrefabs}/Foliage/Grass/forestpack_foliage_grassPatch_small_2.prefab"),
+                MushroomBlue = P($"{ForestPrefabs}/Foliage/Mushroom/forestpack_foliage_mushroom_blue_big.prefab"),
+                MushroomRed = P($"{ForestPrefabs}/Foliage/Mushroom/forestpack_foliage_mushroom_red_small.prefab"),
+                StoneLarge = P($"{ForestPrefabs}/Stone/forestpack_stone_large_1.prefab"),
+                StoneMedium = P($"{ForestPrefabs}/Stone/forestpack_stone_medium_1.prefab"),
+                Sign = P($"{ForestPrefabs}/Sign/forestpack_roadSign_westEast_1.prefab"),
+                Campfire = P("Assets/URP GanzSe Free Camping Props/Prefabs/FCP_Campfire_Type1_Color1.prefab"),
+                Column = P("Assets/LowPolyDungeonsLite/Prefabs/Column_01.prefab"),
+                DungeonRock = P("Assets/LowPolyDungeonsLite/Prefabs/Rock_01.prefab"),
+                SharpRocks = Folder($"{HqpRocks}/Sharp Rocks/Moss Sharp Rocks"),
+                SquareRocks = Folder($"{HqpRocks}/Square Rocks/Moss Square Rocks"),
+                Stonehenges = Folder($"{HqpRocks}/Stonehenge Rocks/Moss_Stonehenges"),
+                Tiles = Folder($"{HqpRocks}/Tiles/Moss Tiles")
+            };
+            // Organic boulders (Supercyan + dungeon rock) match the cartoon trees better than the HQP slabs.
+            kit.BlockRocks = new[] { kit.StoneLarge, kit.StoneLarge, kit.DungeonRock, kit.StoneMedium }.Where(p => p != null).ToArray();
+            kit.FlatRocks = new[] { kit.StoneLarge }.Where(p => p != null).ToArray();
+            return kit;
+        }
+
+        private static void Dress(Transform level, Terrain terrain)
+        {
+            var kit = LoadKit();
+            var rng = new Random(4242);
+            var occupied = new List<(Vector2 p, float r)>();
+            bool Free(Vector2 p, float r) => occupied.All(o => (o.p - p).sqrMagnitude >= (o.r + r) * (o.r + r));
+            void Occupy(Vector2 p, float r) => occupied.Add((p, r));
+
+            // Points of interest first (they reserve their space).
+            Camp(Group(level, "Camp"), terrain, kit, rng, Occupy);
+            StoneCircle(level, terrain, kit, rng, Occupy);
+            PlateauRuins(level, terrain, kit, rng, Occupy);
+            GrottoRocks(level, terrain, kit, rng, Occupy);
+            MushroomGlade(Group(level, "MushroomGlade"), terrain, kit, rng, Occupy);
+            SpireSteps(Group(level, "Spire"), terrain, kit, Occupy);
+            RavineDressing(level, terrain, kit, rng, Occupy);
+            Thickets(level, terrain, kit, rng);
+            foreach (var (_, p) in SpotList())
+                Occupy(p, 3.5f); // room for chests, teleporters and the merchant
+
+            Forest(Group(level, "Forest"), terrain, kit, rng, Free, Occupy);
+            GroundCover(Group(level, "GroundCover"), terrain, kit, rng, Free);
+            Spots(Group(level, "SpawnSpots"), terrain);
+            Secret(level, terrain);
+        }
+
+        private static void Camp(Transform camp, Terrain terrain, Kit kit, Random rng, Action<Vector2, float> occupy)
+        {
+            occupy(Spawn, 14f);
+            var forward = Dir(45f);
+            Place(camp, kit.Campfire, terrain, Spawn + forward * 5f, 0f, height: 1f);
+            for (int i = 0; i < 4; i++)
+                Place(camp, kit.Stump, terrain, Spawn + forward * 5f + Dir(i * 90f + 20f) * 2.6f, Range(rng, 0f, 360f), height: 0.7f);
+            Place(camp, kit.Sign, terrain, Spawn + forward * 12f + Dir(135f) * 3f, 45f, height: 2.4f);
+            for (int i = 0; i < 6; i++)
+                Place(camp, Pick(rng, kit.BlockRocks), terrain, Spawn + Dir(160f + i * 25f) * Range(rng, 12f, 15f), Range(rng, 0f, 360f),
+                    height: Range(rng, 2f, 4f), sink: 0.25f);
+        }
+
+        private static void StoneCircle(Transform level, Terrain terrain, Kit kit, Random rng, Action<Vector2, float> occupy)
+        {
+            occupy(Hill, 14f);
+            int count = 9;
+            Variants(level, "StoneCircle", false,
+                option =>
+                {
+                    for (int i = 0; i < count; i++)
+                        Place(option, Pick(rng, kit.Stonehenges, i), terrain, Hill + Dir(i * 360f / count) * 10f, i * 360f / count + 90f, height: 5f, sink: 0.1f);
+                },
+                option =>
+                {
+                    for (int i = 0; i < count; i++)
+                    {
+                        var p = Hill + Dir(i * 360f / count) * 10f;
+                        var stone = Place(option, Pick(rng, kit.Stonehenges, i), terrain, p, i * 360f / count + 90f, height: 5f, sink: 0.1f);
+                        if (stone != null && i % 3 == 1)
+                        {
+                            // Fallen stone: lying on its side.
+                            stone.transform.rotation = Quaternion.Euler(0f, i * 40f, 0f) * Quaternion.Euler(80f, 0f, 0f);
+                            stone.transform.position = OnGround(terrain, p) + Vector3.up * 0.8f;
+                        }
+                    }
+                });
+        }
+
+        private static void PlateauRuins(Transform level, Terrain terrain, Kit kit, Random rng, Action<Vector2, float> occupy)
+        {
+            occupy(Plateau, 13f);
+            Variants(level, "PlateauRuins", false,
+                option => Columns(option, terrain, kit, rng, broken: false),
+                option => Columns(option, terrain, kit, rng, broken: true));
+
+            // Rocks along the cliff (skipping the ramps).
+            var cliff = Group(level, "PlateauCliff");
+            for (float a = 0f; a < 360f; a += 8f)
+            {
+                if (RampAngles.Any(r => Mathf.Abs(Mathf.DeltaAngle(a, r)) < 26f)) // boulders are ~1.4x wider than tall
+                    continue;
+                var p = Plateau + Dir(a + Range(rng, -2f, 2f)) * (PlateauRadius + Range(rng, 1.5f, 3.5f));
+                Place(cliff, Pick(rng, rng.NextDouble() < 0.6 ? kit.BlockRocks : kit.SharpRocks), terrain, p, Range(rng, 0f, 360f),
+                    height: Range(rng, 5f, 8f), sink: 0.3f);
+            }
+            // Ramp edges.
+            for (int i = 0; i < RampAngles.Length; i++)
+            {
+                var (a, b) = Ramp(i);
+                for (float t = 0f; t <= 1f; t += 0.1f)
+                    occupy(Vector2.Lerp(a, b, t), 4f); // keep trees off the ramp
+                var side = Perpendicular(b - a);
+                for (float t = 0.15f; t <= 0.85f; t += 0.23f)
+                    foreach (float s in new[] { -1f, 1f })
+                        Place(cliff, Pick(rng, kit.FlatRocks), terrain, Vector2.Lerp(a, b, t) + side * (5.5f * s), Range(rng, 0f, 360f),
+                            height: Range(rng, 1f, 2f), sink: 0.3f);
+            }
+        }
+
+        private static void Columns(Transform parent, Terrain terrain, Kit kit, Random rng, bool broken)
+        {
+            for (int i = 0; i < 8; i++)
+            {
+                var p = Plateau + Dir(i * 45f + 22.5f) * 9f;
+                float height = broken && i % 2 == 0 ? Range(rng, 1.5f, 3f) : 6f;
+                Place(parent, kit.Column, terrain, p, i * 45f, height: height, sink: 0.05f);
+            }
+            var walls = new[] { (Dir(0f) * 4f, 0f), (Dir(120f) * 4f, 120f), (Dir(240f) * 4f, 240f) };
+            foreach (var (offset, yaw) in walls.Take(broken ? 1 : 3))
+                Place(parent, Pick(rng, kit.SquareRocks), terrain, Plateau + offset * 1.6f, yaw, height: broken ? 1.5f : 3f, sink: 0.2f);
+            for (int i = 0; i < (broken ? 6 : 2); i++)
+                Place(parent, kit.DungeonRock, terrain, Plateau + Dir(Range(rng, 0f, 360f)) * Range(rng, 3f, 11f), Range(rng, 0f, 360f),
+                    height: Range(rng, 0.6f, 1.4f), sink: 0.2f);
+        }
+
+        private static void GrottoRocks(Transform level, Terrain terrain, Kit kit, Random rng, Action<Vector2, float> occupy)
+        {
+            occupy(Grotto, 24f);
+            var ring = Group(level, "Grotto");
+            for (float a = 0f; a < 360f; a += 13f)
+            {
+                if (Mathf.Abs(Mathf.DeltaAngle(a, GrottoGapA)) < 16f || Mathf.Abs(Mathf.DeltaAngle(a, GrottoGapB)) < 16f)
+                    continue;
+                Place(ring, Pick(rng, kit.SharpRocks), terrain, Grotto + Dir(a) * Range(rng, 17f, 21f), Range(rng, 0f, 360f),
+                    height: Range(rng, 7f, 12f), sink: 0.25f);
+            }
+            for (int i = 0; i < 6; i++)
+                Place(ring, kit.MushroomBlue, terrain, Grotto + Dir(Range(rng, 0f, 360f)) * Range(rng, 5f, 11f), Range(rng, 0f, 360f),
+                    height: Range(rng, 1.5f, 3f), colliders: false);
+
+            // One of the two entrances is blocked by a rockfall.
+            Variants(level, "GrottoEntrance", false,
+                option => Rockfall(option, terrain, kit, rng, GrottoGapB),
+                option => Rockfall(option, terrain, kit, rng, GrottoGapA));
+        }
+
+        private static void Rockfall(Transform parent, Terrain terrain, Kit kit, Random rng, float angle)
+        {
+            // A wall of boulders across the opening.
+            for (int i = -2; i <= 2; i++)
+                Place(parent, Pick(rng, kit.BlockRocks), terrain, Grotto + Dir(angle + i * 7f) * Range(rng, 18f, 20f), Range(rng, 0f, 360f),
+                    height: Range(rng, 5f, 7f), sink: 0.2f);
+        }
+
+        private static void MushroomGlade(Transform glade, Terrain terrain, Kit kit, Random rng, Action<Vector2, float> occupy)
+        {
+            occupy(Mushrooms, 12f);
+            for (int i = 0; i < 8; i++)
+                Place(glade, kit.MushroomBlue, terrain, Mushrooms + Dir(i * 45f + Range(rng, -10f, 10f)) * Range(rng, 9f, 13f), Range(rng, 0f, 360f),
+                    height: Range(rng, 4f, 7f));
+            for (int i = 0; i < 25; i++)
+                Place(glade, kit.MushroomRed, terrain, Mushrooms + Dir(Range(rng, 0f, 360f)) * Range(rng, 2f, 14f), Range(rng, 0f, 360f),
+                    height: Range(rng, 0.4f, 0.9f), colliders: false);
+            Place(glade, kit.StoneLarge, terrain, Mushrooms + new Vector2(2f, -1f), 30f, height: 1.2f, sink: 0.2f);
+        }
+
+        /// <summary>Spiral of stepping stones up the rock spire (1.6 m jumps).</summary>
+        private static void SpireSteps(Transform spire, Terrain terrain, Kit kit, Action<Vector2, float> occupy)
+        {
+            occupy(Spire, 9f);
+            if (kit.Tiles.Length == 0)
+                return;
+            float baseY = OnGround(terrain, Spire + Dir(0f) * 9f).y;
+            float top = OnGround(terrain, Spire).y;
+            int steps = Mathf.CeilToInt((top - baseY) / 1f);
+            for (int i = 0; i < steps; i++)
+            {
+                float angle = i * 38f;
+                var p = Spire + Dir(angle) * 5.6f;
+                var stone = Place(spire, kit.Tiles[i % kit.Tiles.Length], terrain, p, angle, height: 0.7f);
+                if (stone == null)
+                    continue;
+                Fit(stone, new Vector3(2.8f, 0.7f, 2.8f));
+                float stepTop = baseY + 1f + i * (top - baseY) / steps;
+                var position = stone.transform.position;
+                position.y = stepTop - LocalBounds(kit.Tiles[i % kit.Tiles.Length]).max.y * stone.transform.localScale.y;
+                stone.transform.position = position;
+            }
+        }
+
+        private static void RavineDressing(Transform level, Terrain terrain, Kit kit, Random rng, Action<Vector2, float> occupy)
+        {
+            var ravine = Group(level, "Ravine");
+            float length = PolylineLength(Ravine);
+            for (float d = 6f; d < length - 6f; d += 7f)
+            {
+                var p = PointOnPolyline(Ravine, d) + new Vector2(Range(rng, -2.5f, 2.5f), Range(rng, -2.5f, 2.5f));
+                Place(ravine, Pick(rng, kit.FlatRocks), terrain, p, Range(rng, 0f, 360f), height: Range(rng, 0.4f, 1f), sink: 0.3f);
+                if (rng.NextDouble() < 0.35)
+                    Place(ravine, Pick(rng, kit.BlockRocks), terrain, p + Perpendicular(Tangent(Ravine, d)) * Range(rng, 6f, 9f) * (rng.NextDouble() < 0.5 ? -1f : 1f),
+                        Range(rng, 0f, 360f), height: Range(rng, 2f, 4f), sink: 0.3f);
+            }
+            for (float d = 4f; d < length; d += 10f)
+                occupy(PointOnPolyline(Ravine, d), 3f);
+
+            // Sometimes a fallen fir bridges the ravine.
+            Variants(level, "FallenTree", true, option =>
+            {
+                float d = length * 0.42f;
+                var p = PointOnPolyline(Ravine, d);
+                var across = Perpendicular(Tangent(Ravine, d));
+                var log = Place(option, kit.Fir, terrain, p, 0f, height: 16f);
+                if (log == null)
+                    return;
+                float yaw = Mathf.Atan2(across.x, across.y) * Mathf.Rad2Deg;
+                log.transform.rotation = Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(88f, 0f, 0f);
+                log.transform.position = OnGround(terrain, p - across * 7f) + Vector3.up * 1.2f;
+            });
+        }
+
+        private static void Thickets(Transform level, Terrain terrain, Kit kit, Random rng)
+        {
+            var centers = ThicketCenters;
+            for (int t = 0; t < centers.Length; t++)
+            {
+                var center = centers[t];
+                Variants(level, $"Thicket_{t}", true, option =>
+                {
+                    for (int i = 0; i < 9; i++)
+                        Tree(option, terrain, kit, rng, center + new Vector2(Range(rng, -6f, 6f), Range(rng, -6f, 6f)));
+                });
+            }
+        }
+
+        private static void Forest(Transform forest, Terrain terrain, Kit kit, Random rng, Func<Vector2, float, bool> free, Action<Vector2, float> occupy)
+        {
+            int placed = 0;
+            for (int attempt = 0; attempt < 4000 && placed < 520; attempt++)
+            {
+                var p = new Vector2(Range(rng, -104f, 104f), Range(rng, -104f, 104f));
+                if (!free(p, 2.2f) || Steepness(terrain, p) > 33f)
+                    continue;
+                float onPath = Paths.Min(line => DistanceToPolyline(p, line));
+                if (onPath < 4f || DistanceToPolyline(p, Ravine) < 4f)
+                    continue;
+                // Denser in noisy patches: clearings form on their own.
+                if (Mathf.PerlinNoise(p.x * 0.04f + 5f, p.y * 0.04f + 9f) < 0.32f)
+                    continue;
+                Tree(forest, terrain, kit, rng, p);
+                occupy(p, 2.2f);
+                placed++;
+                if (rng.NextDouble() < 0.08)
+                    Place(forest, kit.Stump, terrain, p + Dir(Range(rng, 0f, 360f)) * 3f, Range(rng, 0f, 360f), height: Range(rng, 0.6f, 1.1f));
+            }
+        }
+
+        private static void Tree(Transform parent, Terrain terrain, Kit kit, Random rng, Vector2 p)
+        {
+            bool fir = rng.NextDouble() < 0.62;
+            var tree = Place(parent, fir ? kit.Fir : kit.LeafTree, terrain, p, Range(rng, 0f, 360f),
+                height: fir ? Range(rng, 11f, 18f) : Range(rng, 8f, 12f), sink: 0.02f);
+            if (tree == null)
+                return;
+            // Only the trunk blocks (the canopy mesh collider would bake NavMesh on top of the trees).
+            foreach (var collider in tree.GetComponentsInChildren<MeshCollider>(true))
+                collider.enabled = false;
+        }
+
+        private static void GroundCover(Transform cover, Terrain terrain, Kit kit, Random rng, Func<Vector2, float, bool> free)
+        {
+            for (int i = 0; i < 700; i++)
+            {
+                var p = new Vector2(Range(rng, -100f, 100f), Range(rng, -100f, 100f));
+                if (Steepness(terrain, p) > 30f)
+                    continue;
+                double roll = rng.NextDouble();
+                if (roll < 0.62)
+                    Place(cover, rng.NextDouble() < 0.5 ? kit.Grass1 : kit.Grass2, terrain, p, Range(rng, 0f, 360f), height: Range(rng, 0.4f, 0.8f),
+                        colliders: false, shadows: false);
+                else if (roll < 0.82)
+                    Place(cover, kit.MushroomRed, terrain, p, Range(rng, 0f, 360f), height: Range(rng, 0.3f, 0.7f), colliders: false, shadows: false);
+                else if (roll < 0.95 && free(p, 1f))
+                    Place(cover, kit.StoneMedium, terrain, p, Range(rng, 0f, 360f), height: Range(rng, 0.4f, 0.9f), sink: 0.3f);
+                else if (free(p, 2f))
+                    Place(cover, Pick(rng, kit.BlockRocks), terrain, p, Range(rng, 0f, 360f), height: Range(rng, 1.2f, 2.5f), sink: 0.3f);
+            }
+        }
+
+        // ================================================================ Gameplay spots
+
+        private static void Spots(Transform spots, Terrain terrain)
+        {
+            foreach (var (type, p) in SpotList())
+                MapTools.AddSpot(spots.gameObject, type, OnGround(terrain, p));
+        }
+
+        private static List<(SpawnSpotType type, Vector2 p)> SpotList()
+        {
+            var list = new List<(SpawnSpotType, Vector2)>();
+            void S(SpawnSpotType type, Vector2 p) => list.Add((type, p));
+
+            S(SpawnSpotType.Teleporter, Hill);
+            S(SpawnSpotType.Teleporter, Plateau);
+            S(SpawnSpotType.Teleporter, Grotto);
+            S(SpawnSpotType.Teleporter, Mushrooms);
+            S(SpawnSpotType.Merchant, Merchant);
+
+            foreach (float a in new[] { 30f, 150f, 270f })
+                S(SpawnSpotType.Interactable, Hill + Dir(a) * 14f);
+            foreach (float a in new[] { 0f, 90f, 180f, 315f })
+                S(SpawnSpotType.Interactable, Plateau + Dir(a) * 16f);
+            foreach (float a in new[] { 60f, 200f, 300f })
+                S(SpawnSpotType.Interactable, Grotto + Dir(a) * 8f);
+            foreach (float a in new[] { 0f, 120f, 240f })
+                S(SpawnSpotType.Interactable, Mushrooms + Dir(a) * 7f);
+            S(SpawnSpotType.Interactable, Spawn + Dir(45f) * 18f);
+            S(SpawnSpotType.Interactable, Spire + Dir(200f) * 10f);
+            S(SpawnSpotType.Interactable, Spire + Dir(330f) * 10f);
+            float length = PolylineLength(Ravine);
+            foreach (float f in new[] { 0.2f, 0.35f, 0.55f, 0.75f })
+                S(SpawnSpotType.Interactable, PointOnPolyline(Ravine, length * f));
+            foreach (var line in Paths)
+            {
+                float half = PolylineLength(line) * 0.5f;
+                var p = PointOnPolyline(line, half) + Perpendicular(Tangent(line, half)) * 4f;
+                if (ThicketCenters.All(c => Vector2.Distance(c, p) > 12f))
+                    S(SpawnSpotType.Interactable, p);
+            }
+            return list;
+        }
+
+        /// <summary>Corrupted Sylvan secret: altar candidates in remote places, fragments in hiding spots.</summary>
+        private static void Secret(Transform level, Terrain terrain)
+        {
+            var root = new GameObject("Secret");
+            root.transform.SetParent(level, false);
+            var secret = root.AddComponent<MapSecret>();
+            secret.bossCard = AssetDatabase.LoadAssetAtPath<SpawnCard>("Assets/_Project/Configs/Enemies/SpawnCard_Secret_CorruptedSylvan.asset");
+
+            void S(SpawnSpotType type, Vector3 position, string name)
+            {
+                var go = new GameObject(name);
+                go.transform.SetParent(root.transform, false);
+                go.transform.position = position;
+                var so = new SerializedObject(go.AddComponent<SpawnSpot>());
+                so.FindProperty("type").intValue = (int)type;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            S(SpawnSpotType.SecretAltar, OnGround(terrain, Grotto + Dir(250f) * 9f), "AltarSpot_Grotto");
+            S(SpawnSpotType.SecretAltar, OnGround(terrain, Plateau + Dir(45f) * 14f), "AltarSpot_Plateau");
+            S(SpawnSpotType.SecretAltar, OnGround(terrain, Mushrooms + Dir(160f) * 4f), "AltarSpot_Glade");
+
+            float length = PolylineLength(Ravine);
+            var fragments = new (Vector2 p, string name)[]
+            {
+                (Spire, "Spire_Top"),
+                (PointOnPolyline(Ravine, length * 0.42f + 4f), "Ravine_FallenTree"),
+                (PointOnPolyline(Ravine, length * 0.9f), "Ravine_East"),
+                (Hill + Dir(200f) * 11.5f, "StoneCircle_Behind"),
+                (Plateau + Dir(300f) * (PlateauRadius + 6f), "Plateau_CliffFoot"),
+                (Grotto + Dir(90f) * 12f, "Grotto_Back"),
+                (Spawn + Dir(250f) * 16f, "Camp_Rocks"),
+                (new Vector2(-88f, -10f), "WestRim"),
+                (new Vector2(30f, 86f), "NorthRim"),
+                (Mushrooms + Dir(300f) * 15f, "Glade_Edge")
+            };
+            foreach (var (p, name) in fragments)
+                S(SpawnSpotType.SecretFragment, OnGround(terrain, p) + Vector3.up * 0.5f, $"FragmentSpot_{name}");
+        }
+
+        private static void Atmosphere()
+        {
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogColor = new Color(0.36f, 0.43f, 0.38f);
+            RenderSettings.fogDensity = 0.012f;
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.45f, 0.52f, 0.5f);
+            RenderSettings.ambientEquatorColor = new Color(0.3f, 0.36f, 0.3f);
+            RenderSettings.ambientGroundColor = new Color(0.14f, 0.16f, 0.12f);
+            foreach (var light in Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude))
+            {
+                if (light.type != LightType.Directional)
+                    continue;
+                light.color = new Color(1f, 0.9f, 0.72f);
+                light.intensity = 1.1f;
+                light.shadows = LightShadows.Soft;
+                light.transform.rotation = Quaternion.Euler(38f, -40f, 0f);
+            }
+        }
+
+        // ================================================================ Placement helpers
+
+        private static readonly Dictionary<GameObject, Bounds> boundsCache = new();
+
+        private static GameObject Instantiate(Transform parent, GameObject prefab)
+        {
+            if (prefab == null)
+                return null;
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent.gameObject.scene);
+            go.transform.SetParent(parent, false);
+            return go;
+        }
+
+        /// <summary>Bounds of the prefab at identity (pivot-relative, unscaled).</summary>
+        private static Bounds LocalBounds(GameObject prefab)
+        {
+            if (boundsCache.TryGetValue(prefab, out var cached))
+                return cached;
+            var temp = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            temp.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            temp.transform.localScale = Vector3.one;
+            var renderers = temp.GetComponentsInChildren<Renderer>();
+            var bounds = renderers.Length > 0 ? renderers[0].bounds : new Bounds(Vector3.zero, Vector3.one);
+            foreach (var renderer in renderers)
+                bounds.Encapsulate(renderer.bounds);
+            Object.DestroyImmediate(temp);
+            if (bounds.size.y < 0.01f)
+                bounds.size = new Vector3(bounds.size.x, 1f, bounds.size.z);
+            boundsCache[prefab] = bounds;
+            return bounds;
+        }
+
+        /// <summary>Non-uniform fit to a box size (stepping stones).</summary>
+        private static void Fit(GameObject go, Vector3 size)
+        {
+            var prefab = PrefabUtility.GetCorrespondingObjectFromSource(go) ?? go;
+            var b = LocalBounds(prefab).size;
+            go.transform.localScale = new Vector3(size.x / Mathf.Max(0.01f, b.x), size.y / Mathf.Max(0.01f, b.y), size.z / Mathf.Max(0.01f, b.z));
+        }
+
+        /// <summary>Prefab standing on the terrain at p, scaled to a height; sink = share of the height buried.</summary>
+        private static GameObject Place(Transform parent, GameObject prefab, Terrain terrain, Vector2 p, float yaw, float height,
+            float sink = 0f, bool colliders = true, bool shadows = true)
+        {
+            var go = Instantiate(parent, prefab);
+            if (go == null)
+                return null;
+            var bounds = LocalBounds(prefab);
+            float scale = height / bounds.size.y;
+            go.transform.localScale = Vector3.one * scale;
+            go.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            go.transform.position = OnGround(terrain, p) + Vector3.up * (-bounds.min.y * scale - sink * height);
+            if (!colliders)
+                foreach (var collider in go.GetComponentsInChildren<Collider>(true))
+                    collider.enabled = false;
+            if (!shadows)
+                foreach (var renderer in go.GetComponentsInChildren<Renderer>(true))
+                    renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return go;
+        }
+
+        private static Vector3 OnGround(Terrain terrain, Vector2 p)
+        {
+            var position = new Vector3(p.x, 0f, p.y);
+            position.y = terrain.SampleHeight(position) + terrain.transform.position.y;
+            return position;
+        }
+
+        private static float Steepness(Terrain terrain, Vector2 p)
+        {
+            var local = new Vector2(p.x + TerrainSize * 0.5f, p.y + TerrainSize * 0.5f) / TerrainSize;
+            return terrain.terrainData.GetSteepness(Mathf.Clamp01(local.x), Mathf.Clamp01(local.y));
+        }
+
+        private static Transform Group(Transform parent, string name)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            return go.transform;
+        }
+
+        private static void Variants(Transform parent, string name, bool allowNone, params Action<Transform>[] options)
+        {
+            var group = Group(parent, name);
+            var variant = group.gameObject.AddComponent<LayoutVariantGroup>();
+            if (allowNone)
+            {
+                var so = new SerializedObject(variant);
+                so.FindProperty("allowNone").boolValue = true;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+            for (int i = 0; i < options.Length; i++)
+                options[i](Group(group, $"Option{(char)('A' + i)}"));
+        }
+
+        private static GameObject Pick(Random rng, GameObject[] options, int index = -1)
+        {
+            if (options == null || options.Length == 0)
+                return null;
+            return options[index >= 0 ? index % options.Length : rng.Next(options.Length)];
+        }
+
+        // ================================================================ Math
+
+        private static Vector2 Dir(float degrees) => new(Mathf.Cos(degrees * Mathf.Deg2Rad), Mathf.Sin(degrees * Mathf.Deg2Rad));
+
+        private static Vector2 Perpendicular(Vector2 v) => new Vector2(-v.y, v.x).normalized;
+
+        private static float Range(Random rng, float min, float max) => min + (float)rng.NextDouble() * (max - min);
+
+        /// <summary>0 below edge0, 1 above edge1, smooth in between.</summary>
+        private static float Smooth(float edge0, float edge1, float value)
+        {
+            float t = Mathf.Clamp01((value - edge0) / (edge1 - edge0));
+            return t * t * (3f - 2f * t);
+        }
+
+        private static float Fbm(float x, float z)
+        {
+            float sum = 0f, amplitude = 0.5f, frequency = 1f;
+            for (int i = 0; i < 4; i++)
+            {
+                sum += amplitude * (Mathf.PerlinNoise(x * frequency, z * frequency) * 2f - 1f);
+                amplitude *= 0.5f;
+                frequency *= 2f;
+            }
+            return sum;
+        }
+
+        /// <summary>Position of p along a → b (0..1, unclamped) and its distance to the line.</summary>
+        private static float Project(Vector2 p, Vector2 a, Vector2 b, out float lateral)
+        {
+            Vector2 ab = b - a;
+            float t = Vector2.Dot(p - a, ab) / ab.sqrMagnitude;
+            lateral = Vector2.Distance(p, a + ab * t);
+            return t;
+        }
+
+        private static float DistanceToPolyline(Vector2 p, Vector2[] line)
+        {
+            float best = float.MaxValue;
+            for (int i = 0; i < line.Length - 1; i++)
+            {
+                float t = Mathf.Clamp01(Project(p, line[i], line[i + 1], out _));
+                best = Mathf.Min(best, Vector2.Distance(p, Vector2.Lerp(line[i], line[i + 1], t)));
+            }
+            return best;
+        }
+
+        private static float PolylineLength(Vector2[] line)
+        {
+            float length = 0f;
+            for (int i = 0; i < line.Length - 1; i++)
+                length += Vector2.Distance(line[i], line[i + 1]);
+            return length;
+        }
+
+        private static Vector2 PointOnPolyline(Vector2[] line, float distance)
+        {
+            for (int i = 0; i < line.Length - 1; i++)
+            {
+                float segment = Vector2.Distance(line[i], line[i + 1]);
+                if (distance <= segment)
+                    return Vector2.Lerp(line[i], line[i + 1], distance / segment);
+                distance -= segment;
+            }
+            return line[^1];
+        }
+
+        private static Vector2 Tangent(Vector2[] line, float distance)
+        {
+            for (int i = 0; i < line.Length - 1; i++)
+            {
+                float segment = Vector2.Distance(line[i], line[i + 1]);
+                if (distance <= segment)
+                    return (line[i + 1] - line[i]).normalized;
+                distance -= segment;
+            }
+            return (line[^1] - line[^2]).normalized;
+        }
+    }
+}

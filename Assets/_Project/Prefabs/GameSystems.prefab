@@ -138,6 +138,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ae69e23cd95055d4a80db1384e1d90cf, type: 2}
   - {fileID: 11400000, guid: 0a7a968fcf320524ebb8aa8632576822, type: 2}
   - {fileID: 11400000, guid: d70e7606a620f0f4d9b0daf27038fbee, type: 2}
+  reaperPrefab: {fileID: 1067228115945484658, guid: 2da84cd23b4ec2448a1d80bfb58ade8d, type: 3}
   populateOnStart: 0
   navMeshSampleRadius: 6
   placementAttempts: 8
@@ -189,6 +190,10 @@ MonoBehaviour:
     prefab: {fileID: 6416417157256062603, guid: c29dd2599a1bcfa4b900bca3f156692c, type: 3}
   secretAltarPrefab: {fileID: 5004395649366162441, guid: b2e9e54ad47fb664b8d37592e9b87d29, type: 3}
   secretFragmentPrefab: {fileID: 9175876507067804456, guid: f6a8d0d77500e4b4da69f42d30737a59, type: 3}
+  ritualEventPrefab: {fileID: 658970500078015616, guid: 11e74ad620704f04d947e7d8cfe0de00, type: 3}
+  ritualSkullPrefab: {fileID: 561674564658129092, guid: 01231146ccad91b43afcc3f2c43a7ba6, type: 3}
+  arcaneAltarPrefab: {fileID: 6359114867547909351, guid: 8507d2175e6a7074bb0b1a824a61b2e5, type: 3}
+  arcaneAltarFromStage: 2
   minSpacing: 5
   playerSpawnClearance: 8
   spawnOnStart: 0

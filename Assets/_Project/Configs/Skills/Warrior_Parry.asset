@@ -13,7 +13,9 @@ MonoBehaviour:
   m_Name: Warrior_Parry
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Skills.Types.ParrySkill
   displayName: Parade
-  description: "Maintenir : bloque 100% des d\xE9g\xE2ts jusqu\x27\xE0 5 s ou 300% des PV max bloqu\xE9s, puis contre-attaque autour de soi (4 m) pour les d\xE9g\xE2ts bloqu\xE9s. Un blocage remplit la Fureur."
+  description: "Maintenir : bloque 100% des d\xE9g\xE2ts jusqu'\xE0 5 s ou 300% des
+    PV max bloqu\xE9s, puis contre-attaque autour de soi (4 m) pour les d\xE9g\xE2ts
+    bloqu\xE9s. Un blocage remplit la Fureur."
   icon: {fileID: 21300000, guid: cbd64a19ce7b824499a7d3c5033bda2a, type: 3}
   activationMode: 0
   cooldown: 8

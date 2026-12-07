@@ -137,22 +137,69 @@ MonoBehaviour:
     debuff: 1
     aboveEnemies: 1
     attachedEffect: {fileID: 0}
+  - name: Sceau
+    status: 17
+    icon: {fileID: 21300000, guid: 00039df8aadd46543af1d9c47816e167, type: 3}
+    visible: 1
+    debuff: 1
+    aboveEnemies: 1
+    attachedEffect: {fileID: 0}
+  - name: "Fr\xE9n\xE9sie"
+    status: 18
+    icon: {fileID: 21300000, guid: b6f1deaa2c18c6f4da21a089aecd69f7, type: 3}
+    visible: 1
+    debuff: 0
+    aboveEnemies: 0
+    attachedEffect: {fileID: 0}
+  - name: "Armure bris\xE9e"
+    status: 19
+    icon: {fileID: 21300000, guid: e71c2f0c5842c7f41a4975671d4c35fc, type: 3}
+    visible: 1
+    debuff: 1
+    aboveEnemies: 1
+    attachedEffect: {fileID: 0}
+  - name: Pacte sombre
+    status: 20
+    icon: {fileID: 0}
+    visible: 1
+    debuff: 0
+    aboveEnemies: 0
+    attachedEffect: {fileID: 0}
+  - name: Confusion
+    status: 21
+    icon: {fileID: 21300000, guid: 4d8312f5d237f4d46a4b969ab5e45c82, type: 3}
+    visible: 1
+    debuff: 1
+    aboveEnemies: 1
+    attachedEffect: {fileID: 0}
+  - name: Fureur
+    status: 22
+    icon: {fileID: 21300000, guid: 359b50ec9e0e0974a8bf4a3c7af90131, type: 3}
+    visible: 1
+    debuff: 0
+    aboveEnemies: 0
+    attachedEffect: {fileID: 0}
   rarities:
   - name: Commun
     rarity: 0
     icon: {fileID: 0}
+    beam: {fileID: 0}
   - name: Inhabituel
     rarity: 1
     icon: {fileID: 0}
+    beam: {fileID: 0}
   - name: Rare
     rarity: 2
     icon: {fileID: 0}
+    beam: {fileID: 0}
   - name: "L\xE9gendaire"
     rarity: 3
     icon: {fileID: 0}
+    beam: {fileID: 0}
   - name: Boss
     rarity: 4
     icon: {fileID: 0}
+    beam: {fileID: 0}
   elites:
   - name: "\xC9lite ardent"
     affix: {fileID: 11400000, guid: 56dc108941771ed4aae007bac6e0c10c, type: 2}
@@ -176,6 +223,40 @@ MonoBehaviour:
   - name: "Br\xFBlure"
     type: 1
     icon: {fileID: 21300000, guid: 85f6db0efa996b342ac40bb7aa6eb2f9, type: 3}
+  juice:
+    goldOrb:
+      prefab: {fileID: 0}
+      scale: 1
+      lifetime: 2
+    experienceOrb:
+      prefab: {fileID: 0}
+      scale: 1
+      lifetime: 2
+    itemPickup:
+      prefab: {fileID: 0}
+      scale: 1
+      lifetime: 2
+    itemLanding:
+      prefab: {fileID: 0}
+      scale: 1
+      lifetime: 2
+    chestOpen:
+      prefab: {fileID: 0}
+      scale: 1
+      lifetime: 2
+    landingDust:
+      prefab: {fileID: 0}
+      scale: 1
+      lifetime: 2
+    teleporterCharged:
+      prefab: {fileID: 0}
+      scale: 1
+      lifetime: 2
+    teleporterReady:
+      prefab: {fileID: 0}
+      scale: 1
+      lifetime: 2
+    teleporterPillar: {fileID: 0}
   vfx:
   - name: VFX_Impact
     model: {fileID: 8500920156052182585, guid: 830e92a3f95c4b04caf8edd648aed9bd, type: 3}
@@ -394,6 +475,20 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 4.5
+  - name: VFX_ArrowRain
+    model: {fileID: 0}
+    keepPlaceholder: 0
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: 1
+    lifetime: 0
+  - name: VFX_Grapple
+    model: {fileID: 0}
+    keepPlaceholder: 0
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: 1
+    lifetime: 0
   projectiles:
   - name: Projectile_Arrow
     model: {fileID: 7689144012477797116, guid: ad1ae1938a2039e4292dd5278d0b7781, type: 3}
@@ -684,6 +779,34 @@ MonoBehaviour:
     scale: 1
     lifetime: 0
   - name: Secret_Fragment
+    model: {fileID: 0}
+    keepPlaceholder: 0
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: 1
+    lifetime: 0
+  - name: Secret_SkullRitualEvent
+    model: {fileID: 0}
+    keepPlaceholder: 0
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: 1
+    lifetime: 0
+  - name: Secret_RitualSkull
+    model: {fileID: 0}
+    keepPlaceholder: 0
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: 1
+    lifetime: 0
+  - name: Secret_ArcaneAltar
+    model: {fileID: 0}
+    keepPlaceholder: 0
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: 1
+    lifetime: 0
+  - name: Reaper
     model: {fileID: 0}
     keepPlaceholder: 0
     offset: {x: 0, y: 0, z: 0}

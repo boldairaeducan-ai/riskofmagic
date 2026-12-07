@@ -12,8 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d26f1fe9ce9a422b85192cd9f271589a, type: 3}
   m_Name: Warrior_ExecutionLeap
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Skills.Types.LeapStrikeSkill
-  displayName: "Bond d\x27ex\xE9cution"
-  description: "Bondit sur l\x27ennemi vis\xE9 (20 m) : 400%, et 150% aux ennemis \xE0 3 m. Consomme la Fureur : +10% de d\xE9g\xE2ts par cumul."
+  displayName: "Bond d'ex\xE9cution"
+  description: "Bondit sur l'ennemi vis\xE9 (20 m) : 400%, et 150% aux ennemis \xE0
+    3 m. Consomme la Fureur : +10% de d\xE9g\xE2ts par cumul."
   icon: {fileID: 21300000, guid: aa017396a83df3347a6a0ddc4a1ec837, type: 3}
   activationMode: 0
   cooldown: 10
@@ -26,6 +27,8 @@ MonoBehaviour:
   castVfx: {fileID: 0}
   castVfxAnchor: 1
   castVfxScale: 1
+  castVfxFollowsCaster: 0
+  castVfxDuration: 0
   castSound: {fileID: 11400000, guid: 29f33f096f37f8e48befbe42b4843a73, type: 2}
   animatorTrigger: Cast
   ownerFovKick: 0

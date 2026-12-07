@@ -27,6 +27,8 @@ MonoBehaviour:
   castVfx: {fileID: 0}
   castVfxAnchor: 1
   castVfxScale: 1
+  castVfxFollowsCaster: 0
+  castVfxDuration: 0
   castSound: {fileID: 11400000, guid: 52d789d7fc366a1448a1dd11ea3984ac, type: 2}
   animatorTrigger: Cast
   ownerFovKick: 0

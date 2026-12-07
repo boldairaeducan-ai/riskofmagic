@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: Unlock_Arcanist
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Meta.ChallengeDefinition
   displayName: Pacte arcanique
-  description: "Payer 25 \xE9clats d'\xE2me \xE0 l'autel arcanique (cach\xE9 sur la carte \xE0 partir de l'\xE9tape 2)."
+  description: "Payer 25 \xE9clats d'\xE2me \xE0 l'autel arcanique (cach\xE9 sur
+    la carte \xE0 partir de l'\xE9tape 2)."
   stat: 18
   target: 1
   character: {fileID: 0}

@@ -35,6 +35,9 @@ namespace RiskOfMagic.Run
         [Header("Map secret (needs a MapSecret + SecretAltar/SecretFragment SpawnSpots in the map)")]
         [SerializeField] private NetworkObject secretAltarPrefab;
         [SerializeField] private NetworkObject secretFragmentPrefab;
+        [Header("Skull ritual (needs a SkullRitual + RitualSkull SpawnSpots in the map)")]
+        [SerializeField] private NetworkObject ritualEventPrefab;
+        [SerializeField] private NetworkObject ritualSkullPrefab;
         [Header("Arcane altar (soul shards → Arcanist), hidden from this stage on")]
         [SerializeField] private NetworkObject arcaneAltarPrefab;
         [SerializeField, Min(1)] private int arcaneAltarFromStage = 2;
@@ -82,6 +85,7 @@ namespace RiskOfMagic.Run
             SpawnInteractables(bounds);
             SpawnMapEvents(bounds);
             SpawnSecret();
+            SpawnSkullRitual();
             SpawnArcaneAltar(bounds);
         }
 
@@ -104,6 +108,41 @@ namespace RiskOfMagic.Run
                 return;
             }
             TrySpawn(arcaneAltarPrefab, false, SpawnSpotType.Interactable, bounds);
+        }
+
+        /// <summary>Ritual event at the SkullRitual point + skulls on distinct random RitualSkull spots.</summary>
+        private void SpawnSkullRitual()
+        {
+            var ritual = SkullRitual.Current;
+            if (ritual == null || ritualEventPrefab == null || ritualSkullPrefab == null || Random.value > ritual.activeChance)
+                return;
+            var poses = new List<Pose>();
+            for (int i = 0; i < ritual.skullCount; i++)
+            {
+                if (!SpawnSpot.TryPick(SpawnSpotType.RitualSkull, out var pose, p => poses.TrueForAll(s => (s.position - p).sqrMagnitude > 1f), snapToNavMesh: false))
+                    break;
+                poses.Add(pose);
+            }
+            if (poses.Count == 0)
+            {
+                Debug.LogWarning("[InteractableSpawner] SkullRitual without any RitualSkull spot.", this);
+                return;
+            }
+
+            var eventInstance = Instantiate(ritualEventPrefab, ritual.transform.position, ritual.transform.rotation);
+            if (eventInstance.TryGetComponent(out SkullRitualEvent ritualEvent))
+                ritualEvent.Setup(poses.Count);
+            eventInstance.Spawn(true);
+            spawned.Add(eventInstance);
+            float health = ritual.skullHealth * (1f + 0.25f * (RunDifficulty.CurrentEnemyLevel - 1));
+            foreach (var pose in poses)
+            {
+                var skull = Instantiate(ritualSkullPrefab, pose.position, pose.rotation);
+                if (skull.TryGetComponent(out RiskOfMagic.Combat.Health skullHealth))
+                    skullHealth.SetBaseMaxHealth(health);
+                skull.Spawn(true);
+                spawned.Add(skull);
+            }
         }
 
         /// <summary>Altar on a random SecretAltar spot + fragments on distinct random SecretFragment spots.</summary>
