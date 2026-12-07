@@ -50,7 +50,9 @@ namespace RiskOfMagic.Combat
         /// <summary>More damage dealt, hits heal (Tome sombre).</summary>
         DarkPact,
         /// <summary>Enemies stagger at random and don't attack (Crâne hurlant).</summary>
-        Confused
+        Confused,
+        /// <summary>Warrior resource: attack speed per stack, gained on hits, lost after a few seconds without hitting (Fury).</summary>
+        Fury
     }
 
     public struct StatusEntry : INetworkSerializeByMemcpy, IEquatable<StatusEntry>
@@ -119,7 +121,8 @@ namespace RiskOfMagic.Combat
         }
         public float AttackSpeedMultiplier => (Has(StatusType.Curse) ? curseSpeedMultiplier : 1f) * (1f + SpeedBonus)
                                               * (1f + GetStacks(StatusType.Adrenaline) / 100f)
-                                              * (1f + GetStacks(StatusType.Frenzy) * RiskOfMagic.Core.GameBalance.Instance.statuses.frenzyAttackSpeedPerStack);
+                                              * (1f + GetStacks(StatusType.Frenzy) * RiskOfMagic.Core.GameBalance.Instance.statuses.frenzyAttackSpeedPerStack)
+                                              * (1f + GetStacks(StatusType.Fury) * RiskOfMagic.Core.GameBalance.Instance.statuses.furyAttackSpeedPerStack);
 
         private float SpeedBonus => (Has(StatusType.Rally) ? rallyBonus : 0f) + GetStacks(StatusType.Warhorn) * warhornBonusPerStack;
 
@@ -213,13 +216,40 @@ namespace RiskOfMagic.Combat
             return false;
         }
 
-        /// <summary>Server: Tome sombre lifesteal on the damage this character deals.</summary>
+        /// <summary>Server: Tome sombre lifesteal and Fury gain on the damage this character deals.</summary>
         private void OnServerDamaged(Health victim, DamageInfo info)
         {
-            if (!info.HasSource || info.SourceId != NetworkObjectId || victim.gameObject == gameObject || !Has(StatusType.DarkPact))
+            if (!info.HasSource || info.SourceId != NetworkObjectId || victim.gameObject == gameObject)
+                return;
+            if (info.ProcCoefficient > 0f && victim.Team != info.SourceTeam && TryGetComponent(out RiskOfMagic.Player.PlayerAvatar avatar)
+                && avatar.Character != null && avatar.Character.usesFury)
+                AddFury(1);
+            if (!Has(StatusType.DarkPact))
                 return;
             if (TryGetComponent(out Health self) && self.IsAlive)
                 self.Heal(info.Amount * RiskOfMagic.Core.GameBalance.Instance.statuses.darkPactLifesteal);
+        }
+
+        // ---------------------------------------------------------------- Fury (Warrior)
+
+        public static int FuryMaxStacks => Mathf.Max(1, RiskOfMagic.Core.GameBalance.Instance.statuses.furyMaxStacks);
+
+        /// <summary>Server: adds Fury stacks (capped) and restarts the decay timer.</summary>
+        public void AddFury(int stacks)
+        {
+            if (stacks > 0)
+                Apply(StatusType.Fury, RiskOfMagic.Core.GameBalance.Instance.statuses.furyDuration, stacks, FuryMaxStacks);
+        }
+
+        /// <summary>Server: Fury to the max.</summary>
+        public void FillFury() => AddFury(FuryMaxStacks);
+
+        /// <summary>Server: removes every Fury stack and returns how many there were.</summary>
+        public int ConsumeFury()
+        {
+            int stacks = GetStacks(StatusType.Fury);
+            Clear(StatusType.Fury);
+            return stacks;
         }
 
         /// <summary>Server: the curse removes a share of an enemy's max health while it lasts.</summary>

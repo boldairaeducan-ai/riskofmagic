@@ -384,7 +384,8 @@ namespace RiskOfMagic.Editor
             set.FireArrow.maxRange = 45f;
             set.FrostArrow.maxRange = 50f;
             set.ExplosiveArrow.maxRange = 45f;
-            set.Axe.maxRange = 45f;
+            set.Axe.maxRange = 25f;
+            set.Axe.returnsToShooter = true;
             set.ArcaneShard.maxRange = 55f;
             set.ArcaneFrostOrb.maxRange = 45f;
             set.FrostArrow.freezeDuration = 1.5f;
@@ -497,39 +498,39 @@ namespace RiskOfMagic.Editor
                 new MeleeComboSkill.Step { damageCoefficient = 2f, radius = 2.2f, reach = 1.8f, hitDelay = 0.15f, lunge = 6f }
             };
 
-            var whirlwind = Skill<AreaSkill>("Warrior_Whirlwind", "Tourbillon", "3 coups circulaires. 120% chacun.",
-                SkillActivationMode.Press, cooldown: 7f, cast: 0.6f);
+            var whirlwind = Skill<AreaSkill>("Warrior_Whirlwind", "Tourbillon", "4 coups circulaires en se déplaçant : 100% chacun.",
+                SkillActivationMode.Press, cooldown: 6f, cast: 0.8f);
             whirlwind.center = AreaCenter.Caster;
             whirlwind.radius = 4f;
-            whirlwind.ticks = 3;
+            whirlwind.ticks = 4;
             whirlwind.tickInterval = 0.2f;
-            whirlwind.damageCoefficient = 1.2f;
+            whirlwind.damageCoefficient = 1f;
             whirlwind.tickVfx = vfx.Area;
             whirlwind.ownerCameraTrauma = 0.1f;
 
-            var charge = Skill<DashSkill>("Warrior_Charge", "Charge", "Fonce en avant, 200% aux ennemis percutés.",
-                SkillActivationMode.Press, cooldown: 8f, cast: 0.3f);
+            var charge = Skill<DashSkill>("Warrior_Charge", "Charge", "Fonce en avant, 300% aux ennemis percutés. +3 Fureur.",
+                SkillActivationMode.Press, cooldown: 7f, cast: 0.3f);
             charge.direction = DashDirection.AimFlat;
             charge.speed = 30f;
             charge.duration = 0.3f;
-            charge.damageCoefficient = 2f;
+            charge.damageCoefficient = 3f;
+            charge.furyGain = 3;
             charge.damageRadius = 1.8f;
             charge.castVfx = vfx.DashBurst;
             charge.ownerFovKick = 12f;
             charge.ownerFovKickDuration = 0.4f;
             charge.ownerCameraTrauma = 0.15f;
 
-            var slam = Skill<AreaSkill>("Warrior_SeismicSlam", "Frappe sismique", "Bond puis onde de choc. 600%.",
-                SkillActivationMode.Press, cooldown: 15f, cast: 0.5f);
-            slam.center = AreaCenter.Caster;
-            slam.radius = 7f;
-            slam.ticks = 1;
-            slam.initialDelay = 0.35f;
-            slam.damageCoefficient = 6f;
-            slam.hitOncePerTarget = true;
-            slam.casterUpwardVelocity = 6f;
-            slam.tickVfx = vfx.Area;
-            slam.ownerCameraTrauma = 0.45f;
+            var leap = Skill<LeapStrikeSkill>("Warrior_ExecutionLeap", "Bond d'exécution",
+                "Bondit sur l'ennemi visé (20 m) : 400%, et 150% aux ennemis à 3 m. Consomme la Fureur : +10% de dégâts par cumul.",
+                SkillActivationMode.Press, cooldown: 10f, cast: 0.5f);
+            leap.range = 20f;
+            leap.damageCoefficient = 4f;
+            leap.areaCoefficient = 1.5f;
+            leap.areaRadius = 3f;
+            leap.damageBonusPerFury = 0.1f;
+            leap.landingVfx = vfx.Area;
+            leap.ownerCameraTrauma = 0.45f;
 
             // Arcanist
             var volley = Skill<HomingVolleySkill>("Arcanist_ArcaneVolley", "Projectile magique",
@@ -633,7 +634,7 @@ namespace RiskOfMagic.Editor
             if (breath.icon == null)
                 breath.icon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/500FreeSkillIcons/Icons/skill_266.png");
 
-            foreach (var skill in new SkillDefinition[] { rapidShot, piercing, roll, rain, combo, whirlwind, charge, slam, volley, burst, shield, timeLock, vineWhip, lightning, ravens, breath })
+            foreach (var skill in new SkillDefinition[] { rapidShot, piercing, roll, rain, combo, whirlwind, charge, leap, volley, burst, shield, timeLock, vineWhip, lightning, ravens, breath })
                 EditorUtility.SetDirty(skill);
 
             var characters = new List<CharacterDefinition>
@@ -641,12 +642,17 @@ namespace RiskOfMagic.Editor
                 Character("Character_Archer", "Archer", "Agile, double saut, dégâts à distance.", new Color(0.3f, 0.75f, 0.35f),
                     80f, Movement("Movement_Archer", 6.375f, 2), rapidShot, piercing, roll, rain),
                 Character("Character_Warrior", "Guerrier", "Robuste, combat au corps à corps.", new Color(0.8f, 0.3f, 0.25f),
-                    130f, Movement("Movement_Warrior", 5.95f, 1), combo, whirlwind, charge, slam),
+                    130f, Movement("Movement_Warrior", 5.95f, 1), combo, whirlwind, charge, leap),
                 Character("Character_Arcanist", "Arcaniste", "Projectiles chercheurs, contrôle et protection.", new Color(0.6f, 0.35f, 0.95f),
                     90f, Movement("Movement_Arcanist", 5.95f, 1), volley, burst, shield, timeLock),
                 Character("Character_Druid", "Druide", "Maître de la nature, à distance : saignements, foudre et flammes. Kit poison en alternative.",
                     new Color(0.25f, 0.55f, 0.2f), 100f, Movement("Movement_Druid", 6.12f, 1), vineWhip, lightning, ravens, breath)
             };
+            var warrior = characters[1];
+            warrior.baseDamage = 11f;
+            warrior.usesFury = true;
+            ArtLibraryBuilder.ConfigureStatus(StatusType.Fury, null, aboveEnemies: false,
+                AssetDatabase.LoadAssetAtPath<Sprite>("Assets/500FreeSkillIcons/Icons/skill_220.png"));
             BuildPaladinAndShadow(characters, p, vfx);
             BuildAlternativeSkills(characters, p, vfx);
             return characters;
@@ -805,17 +811,21 @@ namespace RiskOfMagic.Editor
                 new MeleeComboSkill.Step { damageCoefficient = 2.5f, radius = 3f, reach = 2f, hitDelay = 0.25f, lunge = 4f }
             };
 
-            var axe = Skill<ProjectileSkill>("Warrior_ThrowingAxe", "Hache de jet", "Hache perforante : 300%.",
+            var axe = Skill<ProjectileSkill>("Warrior_ThrowingAxe", "Hache de jet", "Hache perforante qui revient : 350% à l'aller et au retour.",
                 SkillActivationMode.Press, cooldown: 6f, cast: 0.35f);
             axe.projectile = p.Axe;
-            axe.damageCoefficient = 3f;
+            axe.damageCoefficient = 3.5f;
 
-            var parry = Skill<ParrySkill>("Warrior_Parry", "Parade", "Bloque 100% des dégâts pendant 1 s, puis contre-attaque : 200% autour de soi.",
-                SkillActivationMode.Press, cooldown: 8f, cast: 0.2f);
+            var parry = Skill<ParrySkill>("Warrior_Parry", "Parade",
+                "Maintenir : bloque 100% des dégâts jusqu'à 5 s ou 300% des PV max bloqués, puis contre-attaque autour de soi (4 m) pour les dégâts bloqués. Un blocage remplit la Fureur.",
+                SkillActivationMode.Press, cooldown: 8f, cast: 5f);
             parry.damageReduction = 1f;
-            parry.duration = 1f;
+            parry.maxDuration = 5f;
+            parry.minDuration = 0.3f;
+            parry.maxAbsorbedHealthFraction = 3f;
             parry.radius = 4f;
-            parry.damageCoefficient = 2f;
+            parry.counterMultiplier = 1f;
+            parry.fillFuryOnBlock = true;
             parry.knockbackDistance = 3f;
             parry.counterVfx = vfx.Shockwave;
             parry.castVfx = vfx.ShieldPulse;
@@ -824,8 +834,9 @@ namespace RiskOfMagic.Editor
             parry.canCastWhileBusy = true;
 
             var warCry = Skill<WarCrySkill>("Warrior_WarCry", "Cri de guerre",
-                "Alliés à 15 m : +40% vitesse d'attaque et de déplacement pendant 6 s, et rend 20 PV.",
+                "Alliés à 15 m : +40% vitesse d'attaque et de déplacement pendant 6 s, et rend 20 PV. Remplit la Fureur.",
                 SkillActivationMode.Press, cooldown: 20f, cast: 0.3f);
+            warCry.fillFury = true;
             warCry.radius = 15f;
             warCry.buffDuration = 6f;
             warCry.heal = 20f;

@@ -119,6 +119,36 @@ namespace RiskOfMagic.Meta
 
         public static bool RunesUnlocked => DebugUnlockAll || GetStat(ChallengeStat.Runs) >= RunesRequiredRuns;
 
+        // ---------------------------------------------------------------- Counters
+
+        private static string Key(ChallengeStat stat, CharacterDefinition character)
+            => character != null ? $"{stat}@{character.name}" : stat.ToString();
+
+        public static long GetStat(ChallengeStat stat, CharacterDefinition character = null) => Profile.Get(Profile.counters, Key(stat, character));
+
+        /// <summary>Adds to the global counter and to the character's.</summary>
+        public static void Add(ChallengeStat stat, long amount, CharacterDefinition character)
+        {
+            if (amount <= 0)
+                return;
+            var p = Profile;
+            p.Set(p.counters, Key(stat, null), p.Get(p.counters, Key(stat, null)) + amount);
+            if (character != null)
+                p.Set(p.counters, Key(stat, character), p.Get(p.counters, Key(stat, character)) + amount);
+            CheckChallenges(stat);
+        }
+
+        /// <summary>Keeps the highest value (records such as the max stage).</summary>
+        public static void Max(ChallengeStat stat, long value, CharacterDefinition character)
+        {
+            var p = Profile;
+            if (value > p.Get(p.counters, Key(stat, null)))
+                p.Set(p.counters, Key(stat, null), value);
+            if (character != null && value > p.Get(p.counters, Key(stat, character)))
+                p.Set(p.counters, Key(stat, character), value);
+            CheckChallenges(stat);
+        }
+
         // ---------------------------------------------------------------- Challenges & unlocks
 
         public static bool IsCompleted(ChallengeDefinition challenge) => challenge != null && Profile.completedChallenges.Contains(challenge.Id);

@@ -28,6 +28,7 @@ namespace RiskOfMagic.Combat.Projectiles
         private int pierced;
         private TrailRenderer[] trails;
         private Transform homingTarget;
+        private bool returning;
 
         public static Projectile Launch(ProjectileDefinition definition, Vector3 origin, Vector3 direction, float scale,
             DamageInfo damage, bool authoritative, Transform ignoreRoot, float speedOverride = -1f, Transform homingTarget = null)
@@ -59,6 +60,7 @@ namespace RiskOfMagic.Combat.Projectiles
             age = 0f;
             travelled = 0f;
             pierced = 0;
+            returning = false;
             damaged.Clear();
             transform.localScale = def.visualPrefab.transform.localScale * newScale;
 
@@ -73,6 +75,8 @@ namespace RiskOfMagic.Combat.Projectiles
             age += dt;
             if (age >= definition.lifetime || (definition.maxRange > 0f && travelled >= definition.maxRange))
             {
+                if (TryStartReturn())
+                    return;
                 if (definition.explodeOnExpire)
                     Impact(transform.position);
                 else
@@ -80,8 +84,24 @@ namespace RiskOfMagic.Combat.Projectiles
                 return;
             }
 
-            velocity += Vector3.down * (definition.gravity * dt);
-            if (homingTarget != null && definition.homingTurnRate > 0f)
+            if (returning)
+            {
+                if (ignoreRoot == null)
+                {
+                    Release();
+                    return;
+                }
+                Vector3 toShooter = ignoreRoot.position + Vector3.up * 1.2f - transform.position;
+                if (toShooter.magnitude <= Mathf.Max(1f, definition.speed * dt))
+                {
+                    Release();
+                    return;
+                }
+                velocity = toShooter.normalized * definition.speed;
+            }
+            else
+                velocity += Vector3.down * (definition.gravity * dt);
+            if (!returning && homingTarget != null && definition.homingTurnRate > 0f)
             {
                 Vector3 desired = homingTarget.position + Vector3.up - transform.position;
                 velocity = Vector3.RotateTowards(velocity, desired.normalized * velocity.magnitude, definition.homingTurnRate * Mathf.Deg2Rad * dt, 0f);
@@ -135,7 +155,16 @@ namespace RiskOfMagic.Combat.Projectiles
                         continue;
                     }
                 }
+                else if (returning)
+                {
+                    continue; // a returning boomerang flies through walls
+                }
 
+                if (TryStartReturn())
+                {
+                    VfxUtility.Spawn(definition.impactVfx, point, Quaternion.identity, scale);
+                    return;
+                }
                 Impact(point);
                 return;
             }
@@ -143,6 +172,19 @@ namespace RiskOfMagic.Combat.Projectiles
             transform.position = position + step;
             travelled += distance;
             transform.rotation = Quaternion.LookRotation(velocity);
+        }
+
+        /// <summary>Boomerang: turns back toward the shooter once; enemies can be hit again on the way back.</summary>
+        private bool TryStartReturn()
+        {
+            if (!definition.returnsToShooter || returning || ignoreRoot == null)
+                return false;
+            returning = true;
+            damaged.Clear();
+            pierced = 0;
+            age = 0f;
+            travelled = 0f;
+            return true;
         }
 
         private void Impact(Vector3 point)

@@ -36,6 +36,9 @@ namespace RiskOfMagic.Skills.Types
         [Min(0f), Tooltip("Enemies touched are pushed this far.")] public float contactKnockbackDistance;
         [Range(0f, 1f), Tooltip("Allies touched heal this fraction of their max health (once).")] public float allyHealOnContact;
 
+        [Header("Fury")]
+        [Min(0), Tooltip("Fury stacks gained on cast (Warrior).")] public int furyGain;
+
         [Header("Knockback at the start (0 = none)")]
         [Min(0f)] public float startKnockbackRadius;
         [Min(0f)] public float startKnockbackDistance;
@@ -61,6 +64,8 @@ namespace RiskOfMagic.Skills.Types
 
         public override void OnServerExecute(SkillContext context, in SkillActivation activation)
         {
+            if (furyGain > 0 && context.Avatar.Status != null)
+                context.Avatar.Status.AddFury(furyGain);
             SkillUtility.Knockback(context, context.Transform.position, startKnockbackRadius, startKnockbackDistance);
             if (damageCoefficient > 0f || allyHealOnContact > 0f)
                 context.Run(ContactDamage(context));

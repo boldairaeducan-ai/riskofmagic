@@ -94,6 +94,18 @@ namespace RiskOfMagic.Combat
                 shieldUntil.Value = until;
         }
 
+        /// <summary>Server: ends the shield now.</summary>
+        public void ClearShield()
+        {
+            if (AssertServer() && IsShielded)
+                shieldUntil.Value = NetworkManager.ServerTime.Time;
+        }
+
+        /// <summary>Server: damage removed by the shield since the last reset (Parade counter-attack).</summary>
+        public float ShieldAbsorbed { get; private set; }
+
+        public void ResetShieldAbsorbed() => ShieldAbsorbed = 0f;
+
         /// <summary>Every peer: max health temporarily removed (curse), shown as a purple section on boss bars.</summary>
         public float MaxHealthDebuff => maxHealthDebuff.Value;
 
@@ -242,7 +254,10 @@ namespace RiskOfMagic.Combat
             if (info.TryGetSource(out var source) && source.TryGetComponent(out IDamageDealerHooks dealer))
                 amount = dealer.ModifyOutgoingDamage(this, info, amount);
             if (IsShielded)
+            {
+                ShieldAbsorbed += amount * shieldReduction.Value;
                 amount *= 1f - shieldReduction.Value;
+            }
             foreach (var hook in hooks)
                 amount = hook.ModifyIncomingDamage(this, info, amount);
             amount *= DamageTakenMultiplier;

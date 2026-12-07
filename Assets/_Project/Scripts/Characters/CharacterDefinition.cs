@@ -21,6 +21,7 @@ namespace RiskOfMagic.Characters
         [Min(0.1f)] public float attackSpeed = 1f;
         [Range(0f, 1f)] public float critChance = 0.01f;
         public MovementConfig movement;
+        [Tooltip("Gains a Fury stack on every enemy hit (attack speed, consumed by some skills; GameBalance.statuses).")] public bool usesFury;
 
         [Header("Per level (above 1, RoR2-style)")]
         [Min(0f), Tooltip("Base damage gained per level (fraction of baseDamage).")] public float damagePerLevel = 0.15f;

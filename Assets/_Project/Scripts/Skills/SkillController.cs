@@ -52,6 +52,35 @@ namespace RiskOfMagic.Skills
 
         public SkillSlotState GetSlot(SkillSlot slot) => slots[(int)slot];
 
+        /// <summary>Slot index holding this skill, or -1.</summary>
+        public int IndexOf(SkillDefinition definition)
+        {
+            for (int i = 0; i < SlotCount; i++)
+                if (slots[i] != null && slots[i].Definition == definition)
+                    return i;
+            return -1;
+        }
+
+        /// <summary>Owner: a channelled skill ends early (button released): frees the cast lock and tells the server.</summary>
+        public void ReleaseChannel(SkillDefinition definition)
+        {
+            int index = IndexOf(definition);
+            if (index < 0)
+                return;
+            busyUntil = Mathf.Min(busyUntil, Time.time);
+            if (IsServer)
+                slots[index].ChannelReleased = true;
+            else
+                ChannelReleasedRpc((byte)index);
+        }
+
+        [Rpc(SendTo.Server)]
+        private void ChannelReleasedRpc(byte slotIndex)
+        {
+            if (slotIndex < SlotCount && slots[slotIndex] != null)
+                slots[slotIndex].ChannelReleased = true;
+        }
+
         private void Awake()
         {
             avatar = GetComponent<PlayerAvatar>();

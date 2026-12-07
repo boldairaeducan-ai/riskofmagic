@@ -19,9 +19,10 @@ MonoBehaviour:
   speed: 45
   gravity: 4
   lifetime: 2
-  maxRange: 45
+  maxRange: 25
   radius: 0.5
   homingTurnRate: 0
+  returnsToShooter: 1
   pierceCount: 10
   explosionRadius: 0
   explodeOnExpire: 0

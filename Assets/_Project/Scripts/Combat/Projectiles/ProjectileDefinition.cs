@@ -22,6 +22,8 @@ namespace RiskOfMagic.Combat.Projectiles
         [Min(0f), Tooltip("Max travelled distance (m) before vanishing/exploding. 0 = lifetime only.")] public float maxRange;
         [Min(0f)] public float radius = 0.15f;
         [Min(0f), Tooltip("Degrees per second toward the homing target (0 = no homing).")] public float homingTurnRate;
+        [Tooltip("Boomerang: at max range, on a wall or once its pierces are used up, flies back to the shooter (through walls), hitting enemies again.")]
+        public bool returnsToShooter;
 
         [Header("Hits")]
         [Min(0)] public int pierceCount;

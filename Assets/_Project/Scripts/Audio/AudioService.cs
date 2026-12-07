@@ -116,6 +116,8 @@ namespace RiskOfMagic.Audio
         private readonly List<AudioSource> pool = new();
         private readonly Dictionary<SoundEvent, float> lastPlayed = new();
         private readonly Dictionary<AudioSource, SoundEvent> playing = new();
+        // Start time per voice (AudioSource.time warns when the source holds no clip).
+        private readonly Dictionary<AudioSource, float> startedAt = new();
         private AudioSource[] musicSources;
         private int activeMusic;
         private MusicTrack sceneMusic;
@@ -182,6 +184,7 @@ namespace RiskOfMagic.Audio
             source.Play();
 
             playing[source] = sound;
+            startedAt[source] = now;
             lastPlayed[sound] = now;
         }
 
@@ -197,12 +200,17 @@ namespace RiskOfMagic.Audio
         private AudioSource GetFreeSource()
         {
             AudioSource oldest = pool[0];
+            float oldestStart = float.MaxValue;
             foreach (var source in pool)
             {
                 if (!source.isPlaying)
                     return source;
-                if (source.time > oldest.time)
+                float start = startedAt.TryGetValue(source, out float t) ? t : 0f;
+                if (start < oldestStart)
+                {
+                    oldestStart = start;
                     oldest = source;
+                }
             }
             oldest.Stop(); // voice stealing
             return oldest;

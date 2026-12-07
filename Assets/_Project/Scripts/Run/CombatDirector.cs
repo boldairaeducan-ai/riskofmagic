@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using RiskOfMagic.Combat;
 using RiskOfMagic.Core;
 using RiskOfMagic.Enemies;
 using RiskOfMagic.Enemies.Elites;

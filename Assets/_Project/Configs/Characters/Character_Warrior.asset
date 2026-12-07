@@ -18,10 +18,11 @@ MonoBehaviour:
   portrait: {fileID: 0}
   maxHealth: 130
   healthRegen: 1
-  baseDamage: 10
+  baseDamage: 11
   attackSpeed: 0.64
   critChance: 0.01
   movement: {fileID: 11400000, guid: e4824072f6dbb434da834a937166b5f1, type: 2}
+  usesFury: 1
   damagePerLevel: 0.15
   healthPerLevel: 0.3
   regenPerLevel: 0.2

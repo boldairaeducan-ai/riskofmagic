@@ -21,6 +21,8 @@ namespace RiskOfMagic.Skills
         public bool HasStock => Stock > 0;
         public int Step { get; set; }
         public float LastActivationTime { get; set; } = float.NegativeInfinity;
+        /// <summary>Server: the owner released the button of this channelled skill (Parade).</summary>
+        public bool ChannelReleased { get; set; }
         /// <summary>Owner-side per-cast scratch list (lock-on targets).</summary>
         public System.Collections.Generic.List<ulong> LockedTargets { get; } = new();
 

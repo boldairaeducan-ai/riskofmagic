@@ -87,6 +87,9 @@ namespace RiskOfMagic.Core
             [Tooltip("Tome sombre (DarkPact): damage bonus.")] public float darkPactDamageBonus = 0.4f;
             [Range(0f, 1f), Tooltip("Tome sombre (DarkPact): share of the damage dealt healed.")] public float darkPactLifesteal = 0.03f;
             [Tooltip("Talisman de frénésie (Frenzy): attack speed per stack.")] public float frenzyAttackSpeedPerStack = 0.1f;
+            [Tooltip("Warrior Fury: attack speed per stack.")] public float furyAttackSpeedPerStack = 0.04f;
+            [Min(1), Tooltip("Warrior Fury: max stacks.")] public int furyMaxStacks = 10;
+            [Min(0.1f), Tooltip("Warrior Fury: every stack is lost after this long without hitting (s).")] public float furyDuration = 4f;
             [Tooltip("Brise-armure (Shattered): damage taken per stack.")] public float shatteredDamageTakenPerStack = 0.03f;
             [Tooltip("Envol de corbeaux: move speed bonus.")] public float ravenFormSpeedBonus = 0.6f;
             public float channelingSpeedMultiplier = 0.5f;
