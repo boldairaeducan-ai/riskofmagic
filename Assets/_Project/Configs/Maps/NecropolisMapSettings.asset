@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52622093e2acd5b45aec0a45e20fe43e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RiskOfMagic.Editor::RiskOfMagic.Editor.NecropolisMapSettings
+  seed: 2026
+  hallRadius: 56
+  hallWallHeight: 24
+  hallOpenings: 4
+  hallOpeningWidth: 12.7
+  corridorWidth: 14
+  corridorCeiling: 14
+  corridorCollapse: 1
+  rocksPerCollapse: 9
+  teleporterRooms: 5
+  spawnRoomAngle: 270
+  roomDepth: 32
+  roomWidth: 32
+  roomHeight: 16
+  doorWidth: 13.8
+  doorHeight: 12
+  tier1Half: 26
+  tier1Top: 11
+  tier2Half: 14
+  summitHeight: 22
+  tier1RampWidth: 6
+  tier2RampWidth: 5
+  pillarOffset: 22
+  pillarWidth: 6
+  balconies: 4
+  balconyHeight: 16
+  balconyRadius: 51
+  balconyWidth: 14
+  brokenBridges: 1
+  hallDebris: 30
+  brokenColumnShare: 0.4
+  sarcophagiAndBones: 1
+  fogColor: {r: 0.16, g: 0.14, b: 0.22, a: 1}
+  fogDensity: 0.011
+  moonColor: {r: 0.62, g: 0.68, b: 1, a: 1}
+  moonIntensity: 0.9
+  moonPitch: 58
+  moonYaw: 30
+  ambientSky: {r: 0.4, g: 0.4, b: 0.55, a: 1}
+  ambientEquator: {r: 0.24, g: 0.22, b: 0.3, a: 1}
+  ambientGround: {r: 0.07, g: 0.06, b: 0.09, a: 1}
+  brazierRange: 1
+  assets:
+    columns:
+    - {fileID: 3713104444964819695, guid: 2f3f7d4927009b84583c02fcbc509217, type: 3}
+    statues:
+    - {fileID: 3713104444964819695, guid: 2f3f7d4927009b84583c02fcbc509217, type: 3}
+    brokenColumns:
+    - {fileID: 3713104444964819695, guid: 2f3f7d4927009b84583c02fcbc509217, type: 3}
+    rocks:
+    - {fileID: 5275652781249614370, guid: cfb04594231799d4092ee0064447ce94, type: 3}
+    campfires:
+    - {fileID: 4331521055192881963, guid: dfe678baaa2592a468d246f84fcb0012, type: 3}
+    magicCircles:
+    - {fileID: 3744133877081091469, guid: a2a060732547fe64581bb0cb3c2bdf1d, type: 3}
+  assetsInitialized: 1

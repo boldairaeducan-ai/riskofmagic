@@ -150,6 +150,8 @@ namespace RiskOfMagic.Player
 
             Local = this;
             Motor.Landed += OnOwnerLanded;
+            if (RiskOfMagic.Run.StageManager.Instance != null)
+                RiskOfMagic.Run.StageManager.EnsureLayout(RiskOfMagic.Run.StageManager.Instance.LayoutSeed); // selects the spawn site
             if (PlayerSpawnPoint.TryGet((int)OwnerClientId, out var pose))
                 Motor.Teleport(pose.position, pose.rotation);
             RequestCharacter(PreferredCharacterIndex);
@@ -200,10 +202,14 @@ namespace RiskOfMagic.Player
                 characterIndex.Value = index;
         }
 
-        /// <summary>Server → owner: move back to a spawn point (new stage). Movement is owner-authoritative.</summary>
+        /// <summary>
+        /// Server → owner: move back to a spawn point (new stage). Movement is owner-authoritative. The layout seed comes
+        /// along so the owner uses the stage's spawn site even if the replicated seed has not arrived yet.
+        /// </summary>
         [Rpc(SendTo.Owner)]
-        public void TeleportToSpawnRpc()
+        public void TeleportToSpawnRpc(int layoutSeed)
         {
+            RiskOfMagic.Run.StageManager.EnsureLayout(layoutSeed);
             if (PlayerSpawnPoint.TryGet((int)OwnerClientId, out var pose))
                 Motor.Teleport(pose.position, pose.rotation);
             RiskOfMagic.UI.LoadingScreen.NotifyLocalPlayerPlaced();

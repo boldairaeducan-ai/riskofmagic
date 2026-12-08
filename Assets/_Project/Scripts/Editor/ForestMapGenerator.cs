@@ -23,16 +23,21 @@ namespace RiskOfMagic.Editor
     {
         public const string SceneName = "Map_GrimForest";
         private const string TerrainFolder = "Assets/_Project/Scenes/Maps/Terrain";
-        private const string ForestPrefabs = "Assets/Supercyan Free Forest Sample/Prefabs/High Quality";
-        private const string HqpRocks = "Assets/HQP STUDIOS/Rocks and Terrains Pack - Low Poly/Prefabs/Rocks";
 
         // Terrain: 220 m square centered on the origin, heights up to 60 m.
-        private const float TerrainSize = 220f;
+        // Tuning: Configs/Maps/ForestMapSettings.asset (Tools → Risk of Magic → Maps → Map Generators).
+        private static ForestMapSettings S => settings != null ? settings : settings = ForestMapSettings.Load();
+        private static ForestMapSettings settings;
+        private static float TerrainSize => S.mapSize;
         private const float TerrainHeight = 60f;
-        private const int Resolution = 257;
+        private static int Resolution => TerrainSize > 240f ? 513 : 257;
+        private static float RimStart => Mathf.Min(S.rimStart, TerrainSize * 0.5f - 4f);
+        private static float SeedOffset => S.terrainSeed * 37.31f;
 
         // Points of interest (x, z).
         private static readonly Vector2 Spawn = new(-70f, -70f);
+        /// <summary>Other player spawn sites (clearings without trees); one of the 4 sites is picked each stage.</summary>
+        private static readonly Vector2[] ExtraSpawns = { new(85f, 20f), new(10f, 85f), new(0f, -85f) };
         private static readonly Vector2 Hill = new(0f, 5f);
         private static readonly Vector2 Plateau = new(62f, 62f);
         private static readonly Vector2 Grotto = new(68f, -66f);
@@ -40,31 +45,70 @@ namespace RiskOfMagic.Editor
         private static readonly Vector2 Spire = new(-25f, 72f);
         private static readonly Vector2 Merchant = new(18f, -12f);
 
-        private const float HillHeight = 9f, HillRadius = 30f;
-        private const float PlateauHeight = 12f, PlateauRadius = 26f;
-        private const float SpireHeight = 14f;
-        private const float RavineDepth = 5f;
+        private static float HillHeight => S.hillHeight;
+        private static float HillRadius => S.hillRadius;
+        private static float PlateauHeight => S.plateauHeight;
+        private static float PlateauRadius => S.plateauRadius;
+        private static float SpireHeight => S.spireHeight;
+        private static float RavineDepth => S.ravineDepth;
         private const float GrottoGapA = 135f, GrottoGapB = 20f; // entrance angles (degrees, from +x toward +z)
-        private static readonly float[] RampAngles = { 225f, 270f };
+        /// <summary>Grotto radii shift with the inner radius (13 m by default: ring 13–25 m).</summary>
+        private static float GrottoShift => S.grottoInnerRadius - 13f;
+        private static readonly float[] AllRampAngles = { 225f, 270f, 180f, 247.5f };
+        private static float[] RampAngles => AllRampAngles.Take(S.plateauRamps).ToArray();
 
         // Optional thickets closing a path (layout variants).
         private static readonly Vector2[] ThicketCenters = { new(12f, 15f), new(-45f, 44f), new(30f, -28f) };
 
-        private static readonly Vector2[] Ravine =
+        private static readonly Vector2[] RavineBase =
         {
             new(-100f, 35f), new(-55f, 20f), new(-35f, -15f), new(-10f, -45f), new(30f, -52f), new(60f, -30f), new(100f, -10f)
         };
+        private static Vector2[] ravine;
+        private static Vector2[][] paths;
 
-        private static readonly Vector2[][] Paths =
+        /// <summary>Ravine course: the base polyline, inner points pushed sideways by the wiggle setting.</summary>
+        private static Vector2[] Ravine
+        {
+            get
+            {
+                if (ravine != null)
+                    return ravine;
+                ravine = (Vector2[])RavineBase.Clone();
+                for (int i = 1; i < ravine.Length - 1; i++)
+                {
+                    var side = Perpendicular((RavineBase[i + 1] - RavineBase[i - 1]).normalized);
+                    ravine[i] += side * (S.ravineWiggle * 2f * (Mathf.PerlinNoise(i * 1.7f + SeedOffset + 0.37f, 3.3f) - 0.5f));
+                }
+                return ravine;
+            }
+        }
+
+        private static Vector2[][] Paths => paths ??= new[]
         {
             new[] { Spawn, new Vector2(-40f, -45f), new Vector2(-15f, -20f), Hill },
             new[] { Hill, new Vector2(20f, 20f), Ramp(0).a },
-            new[] { Hill, new Vector2(35f, -5f), Ramp(1).a },
+            new[] { Hill, new Vector2(35f, -5f), Ramp(Mathf.Min(1, RampAngles.Length - 1)).a },
             new[] { Hill, new Vector2(-30f, 30f), Mushrooms },
-            new[] { Hill, Merchant, new Vector2(35f, -35f), Grotto + Dir(GrottoGapA) * 26f },
+            new[] { Hill, Merchant, new Vector2(35f, -35f), Grotto + Dir(GrottoGapA) * (26f + GrottoShift) },
             new[] { Mushrooms, new Vector2(-40f, 70f), Spire },
             new[] { Spawn, new Vector2(-85f, -30f), new Vector2(-75f, 10f), Mushrooms }
         };
+
+        /// <summary>Forgets the cached settings and the derived polylines (before each generation).</summary>
+        private static void Reload()
+        {
+            settings = null;
+            ravine = null;
+            paths = null;
+        }
+
+        /// <summary>Generates Map_GrimForest with the current settings (no confirmation); returns the scene path.</summary>
+        internal static string GenerateNow()
+        {
+            Directory.CreateDirectory(TerrainFolder);
+            return MapTools.CreateMapScene(Spec());
+        }
 
         [MenuItem("Tools/Risk of Magic/Maps/Generate Forest Map (Grim Forest)")]
         public static void Generate()
@@ -86,20 +130,21 @@ namespace RiskOfMagic.Editor
 
         internal static MapTools.MapSpec Spec()
         {
+            Reload();
             var spec = new MapTools.MapSpec
             {
                 SceneName = SceneName,
                 BoundsCenter = new Vector3(0f, 22f, 0f),
-                BoundsSize = new Vector3(196f, 70f, 196f),
-                PlayerSpawn = new Vector3(Spawn.x, 0f, Spawn.y),
-                PlayerSpawnYaw = 45f,
+                BoundsSize = new Vector3((RimStart + 6f) * 2f, 70f, (RimStart + 6f) * 2f),
+                PlayerSpawnSites = { new MapTools.SpawnSite(Spawn.x, Spawn.y, 45f) },
                 Atmosphere = _ => Atmosphere()
             };
+            foreach (var site in ExtraSpawns)
+                spec.PlayerSpawnSites.Add(MapTools.SpawnSite.FacingCenter(site.x, site.y));
             spec.BuildLevel = level =>
             {
                 var terrain = BuildTerrain(level);
                 Dress(level, terrain);
-                spec.PlayerSpawn = OnGround(terrain, Spawn) + Vector3.up * 0.2f;
             };
             return spec;
         }
@@ -117,7 +162,8 @@ namespace RiskOfMagic.Editor
         private static float Height(float x, float z)
         {
             var p = new Vector2(x, z);
-            float h = 4f + 3f * Fbm(x * 0.022f + 13.1f, z * 0.022f + 7.7f) + 0.6f * Fbm(x * 0.09f + 3f, z * 0.09f + 41f);
+            float h = S.baseHeight + S.hillAmplitude * Fbm(x * S.hillNoiseScale + 13.1f + SeedOffset, z * S.hillNoiseScale + 7.7f + SeedOffset)
+                      + 0.6f * Fbm(x * 0.09f + 3f + SeedOffset, z * 0.09f + 41f + SeedOffset);
 
             // Central hill (smooth top: stone circle).
             h += HillHeight * (1f - Smooth(0f, HillRadius, Vector2.Distance(p, Hill)));
@@ -142,13 +188,14 @@ namespace RiskOfMagic.Editor
 
             // Grotto: ring of rock with two openings around a sunken floor.
             float rGrotto = Vector2.Distance(p, Grotto);
-            float ring = 8f * Smooth(13f, 16f, rGrotto) * (1f - Smooth(21f, 25f, rGrotto));
+            float g = GrottoShift;
+            float ring = S.grottoRingHeight * Smooth(13f + g, 16f + g, rGrotto) * (1f - Smooth(21f + g, 25f + g, rGrotto));
             float angle = Mathf.Atan2(p.y - Grotto.y, p.x - Grotto.x) * Mathf.Rad2Deg;
             float gap = Mathf.Max(GapMask(angle, GrottoGapA), GapMask(angle, GrottoGapB));
-            h += ring * (1f - gap) - 2f * (1f - Smooth(10f, 15f, rGrotto));
+            h += ring * (1f - gap) - 2f * (1f - Smooth(10f + g, 15f + g, rGrotto));
 
             // Ravine crossing the map (banks under ~35°).
-            h -= RavineDepth * (1f - Smooth(3f, 14f, DistanceToPolyline(p, Ravine)));
+            h -= RavineDepth * (1f - Smooth(S.ravineBottom, Mathf.Max(S.ravineBanks, S.ravineBottom + 2f), DistanceToPolyline(p, Ravine)));
 
             // Flat clearings.
             h = Flatten(h, p, Spawn, 12f, 20f, 3.5f);
@@ -156,11 +203,11 @@ namespace RiskOfMagic.Editor
 
             // Mountain rim closing the map.
             float edge = Mathf.Max(Mathf.Abs(x), Mathf.Abs(z));
-            h += 26f * Smooth(92f, 108f, edge);
+            h += S.rimHeight * Smooth(RimStart, RimStart + 16f, edge);
             return Mathf.Clamp(h, 0.5f, TerrainHeight - 1f);
         }
 
-        private static float GapMask(float angle, float gapAngle) => 1f - Smooth(9f, 16f, Mathf.Abs(Mathf.DeltaAngle(angle, gapAngle)));
+        private static float GapMask(float angle, float gapAngle) => 1f - Smooth(S.grottoEntranceWidth - 7f, S.grottoEntranceWidth, Mathf.Abs(Mathf.DeltaAngle(angle, gapAngle)));
 
         private static float Flatten(float h, Vector2 p, Vector2 center, float inner, float outer, float level)
             => Mathf.Lerp(level, h, Smooth(inner, outer, Vector2.Distance(p, center)));
@@ -260,68 +307,48 @@ namespace RiskOfMagic.Editor
 
         // ================================================================ Dressing
 
+        /// <summary>Prefabs by category, from the settings (Assets block); see ForestMapSettings.ForestAssets.</summary>
         private sealed class Kit
         {
-            public GameObject Fir, LeafTree, Stump, Grass1, Grass2, MushroomBlue, MushroomRed, StoneLarge, StoneMedium, Sign, Campfire, Column, DungeonRock;
+            public GameObject[] Firs, LeafTrees, Stumps, Grass, BigMushrooms, SmallMushrooms, Pebbles, RuinRocks, Columns, Campfires, Signs;
             public GameObject[] BlockRocks, FlatRocks, SharpRocks, SquareRocks, Stonehenges, Tiles;
+            /// <summary>Picks among several prefabs of a category (separate sequence: the layout does not move).</summary>
+            public Random Variant;
+
+            public GameObject One(GameObject[] options) => MapSettingsAssets.One(Variant, options);
+
+            /// <summary>Prefab for a roll already drawn in [0, 1) (keeps the random sequence of the original two-prefab choice).</summary>
+            public static GameObject At(double roll, GameObject[] options)
+                => options == null || options.Length == 0 ? null : options[Mathf.Min((int)(roll * options.Length), options.Length - 1)];
         }
 
         private static Kit LoadKit()
         {
-            GameObject P(string path)
+            static GameObject[] Valid(GameObject[] list) => (list ?? Array.Empty<GameObject>()).Where(p => p != null).ToArray();
+            var a = S.assets;
+            return new Kit
             {
-                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-                if (prefab == null)
-                    Debug.LogWarning($"[Forest map] Missing prefab {path}: skipped.");
-                return prefab;
-            }
-            GameObject[] Folder(string folder)
-            {
-                if (!AssetDatabase.IsValidFolder(folder))
-                {
-                    Debug.LogWarning($"[Forest map] Missing folder {folder}: skipped.");
-                    return Array.Empty<GameObject>();
-                }
-                return AssetDatabase.FindAssets("t:Prefab", new[] { folder })
-                    .Select(AssetDatabase.GUIDToAssetPath).OrderBy(p => p, StringComparer.Ordinal)
-                    .Select(AssetDatabase.LoadAssetAtPath<GameObject>).Where(p => p != null).ToArray();
-            }
-            var kit = new Kit
-            {
-                Fir = P($"{ForestPrefabs}/Tree/Fir/forestpack_tree_fir_tall.prefab"),
-                LeafTree = P($"{ForestPrefabs}/Tree/Leaf/Normal/forestpack_tree_1_leaf_1.prefab"),
-                Stump = P($"{ForestPrefabs}/Tree/Treestump/forestpack_tree_stump_1.prefab"),
-                Grass1 = P($"{ForestPrefabs}/Foliage/Grass/forestpack_foliage_grassPatch_small_1.prefab"),
-                Grass2 = P($"{ForestPrefabs}/Foliage/Grass/forestpack_foliage_grassPatch_small_2.prefab"),
-                MushroomBlue = P($"{ForestPrefabs}/Foliage/Mushroom/forestpack_foliage_mushroom_blue_big.prefab"),
-                MushroomRed = P($"{ForestPrefabs}/Foliage/Mushroom/forestpack_foliage_mushroom_red_small.prefab"),
-                StoneLarge = P($"{ForestPrefabs}/Stone/forestpack_stone_large_1.prefab"),
-                StoneMedium = P($"{ForestPrefabs}/Stone/forestpack_stone_medium_1.prefab"),
-                Sign = P($"{ForestPrefabs}/Sign/forestpack_roadSign_westEast_1.prefab"),
-                Campfire = P("Assets/URP GanzSe Free Camping Props/Prefabs/FCP_Campfire_Type1_Color1.prefab"),
-                Column = P("Assets/LowPolyDungeonsLite/Prefabs/Column_01.prefab"),
-                DungeonRock = P("Assets/LowPolyDungeonsLite/Prefabs/Rock_01.prefab"),
-                SharpRocks = Folder($"{HqpRocks}/Sharp Rocks/Moss Sharp Rocks"),
-                SquareRocks = Folder($"{HqpRocks}/Square Rocks/Moss Square Rocks"),
-                Stonehenges = Folder($"{HqpRocks}/Stonehenge Rocks/Moss_Stonehenges"),
-                Tiles = Folder($"{HqpRocks}/Tiles/Moss Tiles")
+                Firs = Valid(a.firs), LeafTrees = Valid(a.leafTrees), Stumps = Valid(a.stumps), Grass = Valid(a.grass),
+                BigMushrooms = Valid(a.bigMushrooms), SmallMushrooms = Valid(a.smallMushrooms), Pebbles = Valid(a.pebbles),
+                RuinRocks = Valid(a.ruinRocks), Columns = Valid(a.columns), Campfires = Valid(a.campfires), Signs = Valid(a.signs),
+                BlockRocks = Valid(a.boulders), FlatRocks = Valid(a.flatRocks), SharpRocks = Valid(a.sharpRocks),
+                SquareRocks = Valid(a.squareRocks), Stonehenges = Valid(a.megaliths), Tiles = Valid(a.steppingStones),
+                Variant = new Random(S.decorSeed + 1)
             };
-            // Organic boulders (Supercyan + dungeon rock) match the cartoon trees better than the HQP slabs.
-            kit.BlockRocks = new[] { kit.StoneLarge, kit.StoneLarge, kit.DungeonRock, kit.StoneMedium }.Where(p => p != null).ToArray();
-            kit.FlatRocks = new[] { kit.StoneLarge }.Where(p => p != null).ToArray();
-            return kit;
         }
 
         private static void Dress(Transform level, Terrain terrain)
         {
             var kit = LoadKit();
-            var rng = new Random(4242);
+            var rng = new Random(S.decorSeed);
             var occupied = new List<(Vector2 p, float r)>();
             bool Free(Vector2 p, float r) => occupied.All(o => (o.p - p).sqrMagnitude >= (o.r + r) * (o.r + r));
             void Occupy(Vector2 p, float r) => occupied.Add((p, r));
 
             // Points of interest first (they reserve their space).
             Camp(Group(level, "Camp"), terrain, kit, rng, Occupy);
+            foreach (var site in ExtraSpawns)
+                Occupy(site, 9f); // spawn clearings
             StoneCircle(level, terrain, kit, rng, Occupy);
             PlateauRuins(level, terrain, kit, rng, Occupy);
             GrottoRocks(level, terrain, kit, rng, Occupy);
@@ -342,10 +369,10 @@ namespace RiskOfMagic.Editor
         {
             occupy(Spawn, 14f);
             var forward = Dir(45f);
-            Place(camp, kit.Campfire, terrain, Spawn + forward * 5f, 0f, height: 1f);
+            Place(camp, kit.One(kit.Campfires), terrain, Spawn + forward * 5f, 0f, height: 1f);
             for (int i = 0; i < 4; i++)
-                Place(camp, kit.Stump, terrain, Spawn + forward * 5f + Dir(i * 90f + 20f) * 2.6f, Range(rng, 0f, 360f), height: 0.7f);
-            Place(camp, kit.Sign, terrain, Spawn + forward * 12f + Dir(135f) * 3f, 45f, height: 2.4f);
+                Place(camp, kit.One(kit.Stumps), terrain, Spawn + forward * 5f + Dir(i * 90f + 20f) * 2.6f, Range(rng, 0f, 360f), height: 0.7f);
+            Place(camp, kit.One(kit.Signs), terrain, Spawn + forward * 12f + Dir(135f) * 3f, 45f, height: 2.4f);
             for (int i = 0; i < 6; i++)
                 Place(camp, Pick(rng, kit.BlockRocks), terrain, Spawn + Dir(160f + i * 25f) * Range(rng, 12f, 15f), Range(rng, 0f, 360f),
                     height: Range(rng, 2f, 4f), sink: 0.25f);
@@ -414,13 +441,13 @@ namespace RiskOfMagic.Editor
             {
                 var p = Plateau + Dir(i * 45f + 22.5f) * 9f;
                 float height = broken && i % 2 == 0 ? Range(rng, 1.5f, 3f) : 6f;
-                Place(parent, kit.Column, terrain, p, i * 45f, height: height, sink: 0.05f);
+                Place(parent, kit.One(kit.Columns), terrain, p, i * 45f, height: height, sink: 0.05f);
             }
             var walls = new[] { (Dir(0f) * 4f, 0f), (Dir(120f) * 4f, 120f), (Dir(240f) * 4f, 240f) };
             foreach (var (offset, yaw) in walls.Take(broken ? 1 : 3))
                 Place(parent, Pick(rng, kit.SquareRocks), terrain, Plateau + offset * 1.6f, yaw, height: broken ? 1.5f : 3f, sink: 0.2f);
             for (int i = 0; i < (broken ? 6 : 2); i++)
-                Place(parent, kit.DungeonRock, terrain, Plateau + Dir(Range(rng, 0f, 360f)) * Range(rng, 3f, 11f), Range(rng, 0f, 360f),
+                Place(parent, kit.One(kit.RuinRocks), terrain, Plateau + Dir(Range(rng, 0f, 360f)) * Range(rng, 3f, 11f), Range(rng, 0f, 360f),
                     height: Range(rng, 0.6f, 1.4f), sink: 0.2f);
         }
 
@@ -430,13 +457,13 @@ namespace RiskOfMagic.Editor
             var ring = Group(level, "Grotto");
             for (float a = 0f; a < 360f; a += 13f)
             {
-                if (Mathf.Abs(Mathf.DeltaAngle(a, GrottoGapA)) < 16f || Mathf.Abs(Mathf.DeltaAngle(a, GrottoGapB)) < 16f)
+                if (Mathf.Abs(Mathf.DeltaAngle(a, GrottoGapA)) < S.grottoEntranceWidth || Mathf.Abs(Mathf.DeltaAngle(a, GrottoGapB)) < S.grottoEntranceWidth)
                     continue;
-                Place(ring, Pick(rng, kit.SharpRocks), terrain, Grotto + Dir(a) * Range(rng, 17f, 21f), Range(rng, 0f, 360f),
+                Place(ring, Pick(rng, kit.SharpRocks), terrain, Grotto + Dir(a) * (Range(rng, 17f, 21f) + GrottoShift), Range(rng, 0f, 360f),
                     height: Range(rng, 7f, 12f), sink: 0.25f);
             }
             for (int i = 0; i < 6; i++)
-                Place(ring, kit.MushroomBlue, terrain, Grotto + Dir(Range(rng, 0f, 360f)) * Range(rng, 5f, 11f), Range(rng, 0f, 360f),
+                Place(ring, kit.One(kit.BigMushrooms), terrain, Grotto + Dir(Range(rng, 0f, 360f)) * Range(rng, 5f, 11f), Range(rng, 0f, 360f),
                     height: Range(rng, 1.5f, 3f), colliders: false);
 
             // One of the two entrances is blocked by a rockfall.
@@ -449,20 +476,20 @@ namespace RiskOfMagic.Editor
         {
             // A wall of boulders across the opening.
             for (int i = -2; i <= 2; i++)
-                Place(parent, Pick(rng, kit.BlockRocks), terrain, Grotto + Dir(angle + i * 7f) * Range(rng, 18f, 20f), Range(rng, 0f, 360f),
+                Place(parent, Pick(rng, kit.BlockRocks), terrain, Grotto + Dir(angle + i * 7f) * (Range(rng, 18f, 20f) + GrottoShift), Range(rng, 0f, 360f),
                     height: Range(rng, 5f, 7f), sink: 0.2f);
         }
 
         private static void MushroomGlade(Transform glade, Terrain terrain, Kit kit, Random rng, Action<Vector2, float> occupy)
         {
             occupy(Mushrooms, 12f);
-            for (int i = 0; i < 8; i++)
-                Place(glade, kit.MushroomBlue, terrain, Mushrooms + Dir(i * 45f + Range(rng, -10f, 10f)) * Range(rng, 9f, 13f), Range(rng, 0f, 360f),
+            for (int i = 0; i < S.bigMushrooms; i++)
+                Place(glade, kit.One(kit.BigMushrooms), terrain, Mushrooms + Dir(i * 360f / S.bigMushrooms + Range(rng, -10f, 10f)) * Range(rng, 9f, 13f), Range(rng, 0f, 360f),
                     height: Range(rng, 4f, 7f));
-            for (int i = 0; i < 25; i++)
-                Place(glade, kit.MushroomRed, terrain, Mushrooms + Dir(Range(rng, 0f, 360f)) * Range(rng, 2f, 14f), Range(rng, 0f, 360f),
+            for (int i = 0; i < S.smallMushrooms; i++)
+                Place(glade, kit.One(kit.SmallMushrooms), terrain, Mushrooms + Dir(Range(rng, 0f, 360f)) * Range(rng, 2f, 14f), Range(rng, 0f, 360f),
                     height: Range(rng, 0.4f, 0.9f), colliders: false);
-            Place(glade, kit.StoneLarge, terrain, Mushrooms + new Vector2(2f, -1f), 30f, height: 1.2f, sink: 0.2f);
+            Place(glade, kit.One(kit.FlatRocks), terrain, Mushrooms + new Vector2(2f, -1f), 30f, height: 1.2f, sink: 0.2f);
         }
 
         /// <summary>Spiral of stepping stones up the rock spire (1.6 m jumps).</summary>
@@ -510,7 +537,7 @@ namespace RiskOfMagic.Editor
                 float d = length * 0.42f;
                 var p = PointOnPolyline(Ravine, d);
                 var across = Perpendicular(Tangent(Ravine, d));
-                var log = Place(option, kit.Fir, terrain, p, 0f, height: 16f);
+                var log = Place(option, kit.One(kit.Firs), terrain, p, 0f, height: 16f);
                 if (log == null)
                     return;
                 float yaw = Mathf.Atan2(across.x, across.y) * Mathf.Rad2Deg;
@@ -521,13 +548,15 @@ namespace RiskOfMagic.Editor
 
         private static void Thickets(Transform level, Terrain terrain, Kit kit, Random rng)
         {
+            if (!S.thickets)
+                return;
             var centers = ThicketCenters;
             for (int t = 0; t < centers.Length; t++)
             {
                 var center = centers[t];
                 Variants(level, $"Thicket_{t}", true, option =>
                 {
-                    for (int i = 0; i < 9; i++)
+                    for (int i = 0; i < S.treesPerThicket; i++)
                         Tree(option, terrain, kit, rng, center + new Vector2(Range(rng, -6f, 6f), Range(rng, -6f, 6f)));
                 });
             }
@@ -536,30 +565,30 @@ namespace RiskOfMagic.Editor
         private static void Forest(Transform forest, Terrain terrain, Kit kit, Random rng, Func<Vector2, float, bool> free, Action<Vector2, float> occupy)
         {
             int placed = 0;
-            for (int attempt = 0; attempt < 4000 && placed < 520; attempt++)
+            for (int attempt = 0; attempt < S.trees * 8 && placed < S.trees; attempt++)
             {
-                var p = new Vector2(Range(rng, -104f, 104f), Range(rng, -104f, 104f));
+                var p = new Vector2(Range(rng, -RimStart - 12f, RimStart + 12f), Range(rng, -RimStart - 12f, RimStart + 12f));
                 if (!free(p, 2.2f) || Steepness(terrain, p) > 33f)
                     continue;
                 float onPath = Paths.Min(line => DistanceToPolyline(p, line));
-                if (onPath < 4f || DistanceToPolyline(p, Ravine) < 4f)
+                if (onPath < S.pathClearance || DistanceToPolyline(p, Ravine) < S.ravineClearance)
                     continue;
                 // Denser in noisy patches: clearings form on their own.
-                if (Mathf.PerlinNoise(p.x * 0.04f + 5f, p.y * 0.04f + 9f) < 0.32f)
+                if (Mathf.PerlinNoise(p.x * 0.04f + 5f + SeedOffset, p.y * 0.04f + 9f + SeedOffset) < S.clearings)
                     continue;
                 Tree(forest, terrain, kit, rng, p);
                 occupy(p, 2.2f);
                 placed++;
-                if (rng.NextDouble() < 0.08)
-                    Place(forest, kit.Stump, terrain, p + Dir(Range(rng, 0f, 360f)) * 3f, Range(rng, 0f, 360f), height: Range(rng, 0.6f, 1.1f));
+                if (rng.NextDouble() < S.stumpShare)
+                    Place(forest, kit.One(kit.Stumps), terrain, p + Dir(Range(rng, 0f, 360f)) * 3f, Range(rng, 0f, 360f), height: Range(rng, 0.6f, 1.1f));
             }
         }
 
         private static void Tree(Transform parent, Terrain terrain, Kit kit, Random rng, Vector2 p)
         {
-            bool fir = rng.NextDouble() < 0.62;
-            var tree = Place(parent, fir ? kit.Fir : kit.LeafTree, terrain, p, Range(rng, 0f, 360f),
-                height: fir ? Range(rng, 11f, 18f) : Range(rng, 8f, 12f), sink: 0.02f);
+            bool fir = rng.NextDouble() < S.firShare;
+            var tree = Place(parent, kit.One(fir ? kit.Firs : kit.LeafTrees), terrain, p, Range(rng, 0f, 360f),
+                height: fir ? Range(rng, S.firHeight.x, S.firHeight.y) : Range(rng, S.leafTreeHeight.x, S.leafTreeHeight.y), sink: 0.02f);
             if (tree == null)
                 return;
             // Only the trunk blocks (the canopy mesh collider would bake NavMesh on top of the trees).
@@ -569,19 +598,19 @@ namespace RiskOfMagic.Editor
 
         private static void GroundCover(Transform cover, Terrain terrain, Kit kit, Random rng, Func<Vector2, float, bool> free)
         {
-            for (int i = 0; i < 700; i++)
+            for (int i = 0; i < S.groundCover; i++)
             {
-                var p = new Vector2(Range(rng, -100f, 100f), Range(rng, -100f, 100f));
+                var p = new Vector2(Range(rng, -RimStart - 8f, RimStart + 8f), Range(rng, -RimStart - 8f, RimStart + 8f));
                 if (Steepness(terrain, p) > 30f)
                     continue;
                 double roll = rng.NextDouble();
                 if (roll < 0.62)
-                    Place(cover, rng.NextDouble() < 0.5 ? kit.Grass1 : kit.Grass2, terrain, p, Range(rng, 0f, 360f), height: Range(rng, 0.4f, 0.8f),
+                    Place(cover, Kit.At(rng.NextDouble(), kit.Grass), terrain, p, Range(rng, 0f, 360f), height: Range(rng, 0.4f, 0.8f),
                         colliders: false, shadows: false);
                 else if (roll < 0.82)
-                    Place(cover, kit.MushroomRed, terrain, p, Range(rng, 0f, 360f), height: Range(rng, 0.3f, 0.7f), colliders: false, shadows: false);
+                    Place(cover, kit.One(kit.SmallMushrooms), terrain, p, Range(rng, 0f, 360f), height: Range(rng, 0.3f, 0.7f), colliders: false, shadows: false);
                 else if (roll < 0.95 && free(p, 1f))
-                    Place(cover, kit.StoneMedium, terrain, p, Range(rng, 0f, 360f), height: Range(rng, 0.4f, 0.9f), sink: 0.3f);
+                    Place(cover, kit.One(kit.Pebbles), terrain, p, Range(rng, 0f, 360f), height: Range(rng, 0.4f, 0.9f), sink: 0.3f);
                 else if (free(p, 2f))
                     Place(cover, Pick(rng, kit.BlockRocks), terrain, p, Range(rng, 0f, 360f), height: Range(rng, 1.2f, 2.5f), sink: 0.3f);
             }
@@ -660,7 +689,7 @@ namespace RiskOfMagic.Editor
                 (PointOnPolyline(Ravine, length * 0.9f), "Ravine_East"),
                 (Hill + Dir(200f) * 11.5f, "StoneCircle_Behind"),
                 (Plateau + Dir(300f) * (PlateauRadius + 6f), "Plateau_CliffFoot"),
-                (Grotto + Dir(90f) * 12f, "Grotto_Back"),
+                (Grotto + Dir(90f) * (12f + GrottoShift), "Grotto_Back"),
                 (Spawn + Dir(250f) * 16f, "Camp_Rocks"),
                 (new Vector2(-88f, -10f), "WestRim"),
                 (new Vector2(30f, 86f), "NorthRim"),
@@ -674,20 +703,20 @@ namespace RiskOfMagic.Editor
         {
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogColor = new Color(0.36f, 0.43f, 0.38f);
-            RenderSettings.fogDensity = 0.012f;
+            RenderSettings.fogColor = S.fogColor;
+            RenderSettings.fogDensity = S.fogDensity;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.45f, 0.52f, 0.5f);
-            RenderSettings.ambientEquatorColor = new Color(0.3f, 0.36f, 0.3f);
-            RenderSettings.ambientGroundColor = new Color(0.14f, 0.16f, 0.12f);
+            RenderSettings.ambientSkyColor = S.ambientSky;
+            RenderSettings.ambientEquatorColor = S.ambientEquator;
+            RenderSettings.ambientGroundColor = S.ambientGround;
             foreach (var light in Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude))
             {
                 if (light.type != LightType.Directional)
                     continue;
-                light.color = new Color(1f, 0.9f, 0.72f);
-                light.intensity = 1.1f;
+                light.color = S.sunColor;
+                light.intensity = S.sunIntensity;
                 light.shadows = LightShadows.Soft;
-                light.transform.rotation = Quaternion.Euler(38f, -40f, 0f);
+                light.transform.rotation = Quaternion.Euler(S.sunPitch, S.sunYaw, 0f);
             }
         }
 

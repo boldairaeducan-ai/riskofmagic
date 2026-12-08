@@ -272,6 +272,12 @@ namespace RiskOfMagic.Run
         {
             Vector3 position;
             var rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
+            // Chests go to the map's treasure nooks first, then anywhere.
+            if (!useSpawnSpots && prefab.GetComponent<RiskOfMagic.Interaction.ChestInteractable>() != null)
+            {
+                useSpawnSpots = true;
+                spotType = SpawnSpotType.Treasure;
+            }
             if (useSpawnSpots && SpawnSpot.TryPick(spotType, out var spot, p => StageBounds.IsFarFrom(p, placed, minSpacing)))
             {
                 position = spot.position;

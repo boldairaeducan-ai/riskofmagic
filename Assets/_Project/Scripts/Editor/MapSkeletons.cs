@@ -37,7 +37,7 @@ namespace RiskOfMagic.Editor
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
                 return;
 
-            var specs = new[] { ForestMapGenerator.Spec(), NecropolisMapGenerator.Spec(), MountainPeak(), VolcanoTomb(), ChaosSanctum() };
+            var specs = new[] { ForestMapGenerator.Spec(), NecropolisMapGenerator.Spec(), MountainPeakMapGenerator.Spec(), VolcanoTombMapGenerator.Spec(), ChaosSanctum() };
             var existing = specs.Where(s => File.Exists(MapTools.ScenePathFor(s.SceneName))).Select(s => s.SceneName).ToList();
             bool overwrite = existing.Count == 0 || EditorUtility.DisplayDialog("Map skeletons",
                 $"Ces cartes existent déjà :\n{string.Join("\n", existing)}\n\nLes écraser (level design perdu) ?", "Écraser", "Garder les existantes");
@@ -61,226 +61,14 @@ namespace RiskOfMagic.Editor
 
         // Necropolis: NecropolisMapGenerator (ring corridor, side rooms, ziggurat with high walkways).
 
-        // ================================================================ Mountain Peak
+        // Mountain Peak: MountainPeakMapGenerator (peaks linked by rope bridges over the void, dwarven fortress, wind, avalanches).
 
-        private static MapTools.MapSpec MountainPeak()
+        // Volcano Tomb: VolcanoTombMapGenerator (lava lakes, bridges, caves, trapped temple).
+
+        /// <summary>The greybox maps still generated here (for the spawn site update).</summary>
+        internal static IEnumerable<MapTools.MapSpec> SkeletonSpecs()
         {
-            Terrain terrain = null;
-            return new MapTools.MapSpec
-            {
-                SceneName = "Map_MountainPeak",
-                BoundsCenter = new Vector3(0f, 30f, 0f),
-                BoundsSize = new Vector3(216f, 70f, 216f),
-                PlayerSpawn = new Vector3(0f, 0f, -98f),
-                BuildLevel = level =>
-                {
-                    var rng = new Random(303);
-                    terrain = CreateTerrain(level, "Map_MountainPeak", new Vector3(240f, 60f, 240f), new Color(0.75f, 0.78f, 0.82f), (u, v) =>
-                    {
-                        float r = new Vector2(u - 0.5f, v - 0.5f).magnitude / 0.46f;
-                        float mountain = 0.6f * (1f - Mathf.SmoothStep(0.18f, 1f, r));
-                        return 0.03f + mountain + 0.035f * Mathf.PerlinNoise(u * 8f + 3f, v * 8f + 9f);
-                    });
-                    var stone = M("PeakTemple", new Color(0.6f, 0.58f, 0.52f));
-                    var rock = M("PeakRock", new Color(0.4f, 0.42f, 0.46f));
-
-                    // Temple on the summit plateau.
-                    Vector3 summit = OnTerrain(terrain, 0f, 0f);
-                    var temple = Group(level, "Temple");
-                    Block(temple, "Platform", summit + new Vector3(0f, 0.15f, 0f), new Vector3(36f, 0.6f, 36f), stone);
-                    Block(temple, "Altar", summit + new Vector3(0f, 1.2f, 0f), new Vector3(4f, 1.8f, 2f), stone);
-                    Variants(temple, "TempleState", false,
-                        option => Ring(option, "Column", summit, 15f, 12, (p, i) => Cylinder(option, $"Column_{i}", p, 1.6f, 9f, stone)),
-                        option =>
-                        {
-                            Ring(option, "Column", summit, 15f, 12, (p, i) =>
-                            {
-                                if (i % 2 == 0)
-                                    Cylinder(option, $"Column_{i}", p, 1.6f, 9f, stone);
-                                else
-                                    Block(option, $"Fallen_{i}", p + Vector3.up * 0.8f, new Vector3(1.6f, 1.6f, 7f), stone, i * 30f);
-                            });
-                        });
-
-                    // Boulders on the slopes (cover), some groups optional.
-                    var rocks = Group(level, "Boulders");
-                    for (int i = 0; i < 45; i++)
-                        Boulder(rocks, terrain, rng, rock, 25f, 100f);
-                    for (int g = 0; g < 4; g++)
-                    {
-                        int group = g;
-                        Variants(level, $"RockField_{g}", true, option =>
-                        {
-                            for (int i = 0; i < 8; i++)
-                                Boulder(option, terrain, rng, rock, 30f + group * 15f, 45f + group * 15f);
-                        });
-                    }
-
-                    var spots = Group(level, "SpawnSpots");
-                    Spot(spots, SpawnSpotType.Teleporter, summit + new Vector3(0f, 0.45f, 8f));
-                    Spot(spots, SpawnSpotType.Teleporter, OnTerrain(terrain, 70f, 10f));
-                    Spot(spots, SpawnSpotType.Teleporter, OnTerrain(terrain, -70f, 25f));
-                    Spot(spots, SpawnSpotType.Merchant, OnTerrain(terrain, 12f, -60f));
-                    for (int i = 0; i < 12; i++)
-                    {
-                        float angle = i * 30f * Mathf.Deg2Rad;
-                        float radius = i % 2 == 0 ? 45f : 75f;
-                        Spot(spots, SpawnSpotType.Interactable, OnTerrain(terrain, Mathf.Cos(angle) * radius, Mathf.Sin(angle) * radius));
-                    }
-                },
-                Atmosphere = level =>
-                {
-                    Atmosphere(new Color(0.82f, 0.86f, 0.92f), 0.004f, new Color(0.95f, 0.97f, 1f), 1.1f, new Color(0.45f, 0.5f, 0.58f));
-                    var weather = new GameObject("Weather_Blizzard");
-                    var blizzard = weather.AddComponent<BlizzardWeather>();
-                    var snow = new GameObject("Snow").AddComponent<ParticleSystem>();
-                    snow.transform.SetParent(weather.transform);
-                    var main = snow.main;
-                    main.startLifetime = 3f;
-                    main.startSpeed = 6f;
-                    main.startSize = 0.12f;
-                    main.maxParticles = 4000;
-                    main.simulationSpace = ParticleSystemSimulationSpace.World;
-                    var shape = snow.shape;
-                    shape.shapeType = ParticleSystemShapeType.Box;
-                    shape.scale = new Vector3(40f, 1f, 40f);
-                    shape.rotation = new Vector3(90f, 0f, 0f);
-                    var velocity = snow.velocityOverLifetime;
-                    velocity.enabled = true;
-                    velocity.space = ParticleSystemSimulationSpace.World;
-                    velocity.x = new ParticleSystem.MinMaxCurve(6f, 10f);
-                    velocity.y = new ParticleSystem.MinMaxCurve(-6f, -4f);
-                    velocity.z = new ParticleSystem.MinMaxCurve(-2f, 2f);
-                    snow.GetComponent<ParticleSystemRenderer>().sharedMaterial = M("Snow", Color.white, unlit: true);
-                    var so = new SerializedObject(blizzard);
-                    so.FindProperty("snow").objectReferenceValue = snow;
-                    so.ApplyModifiedPropertiesWithoutUndo();
-                }
-            }.WithTerrainSpawn(() => terrain);
-        }
-
-        private static void Boulder(Transform parent, Terrain terrain, Random rng, Material rock, float minRadius, float maxRadius)
-        {
-            float angle = Range(rng, 0f, 360f) * Mathf.Deg2Rad, radius = Range(rng, minRadius, maxRadius);
-            float x = Mathf.Cos(angle) * radius, z = Mathf.Sin(angle) * radius;
-            if (z < -80f && Mathf.Abs(x) < 15f)
-                return; // keep the spawn clear
-            float size = Range(rng, 2.5f, 7f);
-            Sphere(parent, "Boulder", OnTerrain(terrain, x, z) + Vector3.up * (size * 0.25f), size, rock);
-        }
-
-        // ================================================================ Tomb of the Volcano God
-
-        private static MapTools.MapSpec VolcanoTomb()
-        {
-            Terrain terrain = null;
-            return new MapTools.MapSpec
-            {
-                SceneName = "Map_VolcanoTomb",
-                BoundsCenter = new Vector3(0f, 15f, 0f),
-                BoundsSize = new Vector3(196f, 40f, 196f),
-                PlayerSpawn = new Vector3(-82f, 0f, -82f),
-                PlayerSpawnYaw = 45f,
-                BuildLevel = level =>
-                {
-                    var rng = new Random(404);
-                    // Lava basins carved in the rolling terrain (not on the spawn nor the temple).
-                    var basins = new List<(Vector2 c, float r)>();
-                    for (int attempt = 0; attempt < 60 && basins.Count < 7; attempt++)
-                    {
-                        var c = new Vector2(Range(rng, -85f, 85f), Range(rng, -85f, 85f));
-                        float r = Range(rng, 9f, 16f);
-                        if ((c - new Vector2(-82f, -82f)).magnitude < r + 22f || c.magnitude < r + 34f
-                            || basins.Any(b => (b.c - c).magnitude < b.r + r + 10f))
-                            continue;
-                        basins.Add((c, r));
-                    }
-                    const float worldSize = 220f, worldHeight = 18f;
-                    float Hills(float u, float v) => 0.3f + 0.22f * Mathf.PerlinNoise(u * 4f + 1f, v * 4f + 5f) + 0.08f * Mathf.PerlinNoise(u * 11f, v * 11f);
-                    const float basinDepth = 1.4f / worldHeight;
-                    terrain = CreateTerrain(level, "Map_VolcanoTomb", new Vector3(worldSize, worldHeight, worldSize), new Color(0.22f, 0.17f, 0.15f), (u, v) =>
-                    {
-                        float h = Hills(u, v);
-                        var p = new Vector2((u - 0.5f) * worldSize, (v - 0.5f) * worldSize);
-                        foreach (var basin in basins)
-                        {
-                            float d = (p - basin.c).magnitude;
-                            Vector2 cu = basin.c / worldSize + new Vector2(0.5f, 0.5f);
-                            float floor = Hills(cu.x, cu.y) - basinDepth;
-                            float t = Mathf.InverseLerp(basin.r + 4f, basin.r, d); // 0 outside the rim, 1 inside
-                            h = Mathf.Lerp(h, Mathf.Min(h, floor), Mathf.SmoothStep(0f, 1f, t));
-                        }
-                        return h;
-                    });
-
-                    var lavaMat = M("Lava", new Color(1f, 0.35f, 0.05f), unlit: true);
-                    var obsidian = M("Obsidian", new Color(0.12f, 0.1f, 0.12f));
-                    var temple = M("VolcanoTemple", new Color(0.35f, 0.25f, 0.2f));
-
-                    var lava = Group(level, "Lava");
-                    for (int i = 0; i < basins.Count; i++)
-                    {
-                        var (c, r) = basins[i];
-                        Vector3 floor = OnTerrain(terrain, c.x, c.y);
-                        var pool = Cylinder(lava, $"LavaPool_{i}", floor + Vector3.up * 0.25f, r * 2f, 0.1f, lavaMat);
-                        Object.DestroyImmediate(pool.GetComponent<Collider>());
-                        var hazard = new GameObject($"LavaHazard_{i}").AddComponent<HazardZone>();
-                        hazard.transform.SetParent(lava, false);
-                        hazard.transform.position = floor;
-                        var so = new SerializedObject(hazard);
-                        so.FindProperty("shape").enumValueIndex = (int)HazardZone.ZoneShape.Cylinder;
-                        so.FindProperty("size").vector3Value = new Vector3(r * 2f, 2.5f, r * 2f);
-                        so.ApplyModifiedPropertiesWithoutUndo();
-                    }
-
-                    // Stepped temple of the volcano god at the center: two terraces, long ramps (16°) up to the top.
-                    Vector3 c0 = OnTerrain(terrain, 0f, 0f);
-                    var tomb = Group(level, "Temple");
-                    Block(tomb, "Step1", c0 + new Vector3(0f, 1.2f, 0f), new Vector3(30f, 3f, 30f), temple);
-                    Block(tomb, "Step2", c0 + new Vector3(0f, 4.2f, 0f), new Vector3(18f, 3f, 18f), temple);
-                    var statue = Group(tomb, "Statue");
-                    Cylinder(statue, "Body", c0 + new Vector3(0f, 5.7f, 0f), 3f, 7f, obsidian);
-                    Sphere(statue, "Head", c0 + new Vector3(0f, 13.5f, 0f), 3.5f, obsidian);
-                    Variants(tomb, "TempleRamps", false,
-                        option =>
-                        {
-                            Ramp(option, "RampSouth", c0 + new Vector3(0f, -0.3f, -30f), c0 + new Vector3(0f, 5.7f, -9f), 5f, temple);
-                            Ramp(option, "RampNorth", c0 + new Vector3(0f, -0.3f, 30f), c0 + new Vector3(0f, 5.7f, 9f), 5f, temple);
-                        },
-                        option =>
-                        {
-                            Ramp(option, "RampEast", c0 + new Vector3(30f, -0.3f, 0f), c0 + new Vector3(9f, 5.7f, 0f), 5f, temple);
-                            Ramp(option, "RampWest", c0 + new Vector3(-30f, -0.3f, 0f), c0 + new Vector3(-9f, 5.7f, 0f), 5f, temple);
-                        });
-
-                    // Obsidian spires break the sight lines.
-                    var spires = Group(level, "Spires");
-                    for (int i = 0; i < 40; i++)
-                    {
-                        float x = Range(rng, -95f, 95f), z = Range(rng, -95f, 95f);
-                        var p2 = new Vector2(x, z);
-                        if (p2.magnitude < 34f || (p2 - new Vector2(-82f, -82f)).magnitude < 15f || basins.Any(b => (p2 - b.c).magnitude < b.r + 2f))
-                            continue;
-                        Cylinder(spires, "Spire", OnTerrain(terrain, x, z) - Vector3.up * 0.5f, Range(rng, 1.8f, 3.2f), Range(rng, 7f, 15f), obsidian);
-                    }
-
-                    var spots = Group(level, "SpawnSpots");
-                    Spot(spots, SpawnSpotType.Teleporter, c0 + new Vector3(0f, 5.7f, 5f));
-                    Spot(spots, SpawnSpotType.Teleporter, OnTerrain(terrain, 70f, 60f));
-                    Spot(spots, SpawnSpotType.Teleporter, OnTerrain(terrain, -60f, 70f));
-                    Spot(spots, SpawnSpotType.Merchant, OnTerrain(terrain, -40f, -25f));
-                    for (int i = 0; i < 12; i++)
-                    {
-                        float angle = (i * 30f + 15f) * Mathf.Deg2Rad;
-                        float radius = i % 2 == 0 ? 40f : 72f;
-                        var p2 = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
-                        if (basins.Any(b => (p2 - b.c).magnitude < b.r + 3f))
-                            continue;
-                        Spot(spots, SpawnSpotType.Interactable, OnTerrain(terrain, p2.x, p2.y));
-                    }
-                },
-                Atmosphere = _ => Atmosphere(new Color(0.45f, 0.22f, 0.12f), 0.01f, new Color(1f, 0.6f, 0.4f), 0.9f, new Color(0.35f, 0.2f, 0.15f))
-            }.WithTerrainSpawn(() => terrain);
+            yield return ChaosSanctum();
         }
 
         // ================================================================ Chaos Sanctum (final stage)
@@ -292,7 +80,7 @@ namespace RiskOfMagic.Editor
                 SceneName = "Map_ChaosSanctum",
                 BoundsCenter = new Vector3(0f, 8f, 0f),
                 BoundsSize = new Vector3(140f, 24f, 140f),
-                PlayerSpawn = new Vector3(0f, 0f, -55f),
+                PlayerSpawnSites = { new MapTools.SpawnSite(new Vector3(0f, 0f, -55f), 0f), new MapTools.SpawnSite(new Vector3(55f, 0f, 0f), 270f), new MapTools.SpawnSite(new Vector3(-55f, 0f, 0f), 90f), new MapTools.SpawnSite(new Vector3(0f, 0f, 55f), 180f) },
                 BuildLevel = level =>
                 {
                     var rng = new Random(505);
@@ -337,19 +125,6 @@ namespace RiskOfMagic.Editor
 
         // ================================================================ Helpers
 
-        /// <summary>Terrain maps: put the player spawn on the terrain surface once the terrain exists.</summary>
-        private static MapTools.MapSpec WithTerrainSpawn(this MapTools.MapSpec spec, Func<Terrain> terrain)
-        {
-            var build = spec.BuildLevel;
-            spec.BuildLevel = level =>
-            {
-                build(level);
-                var t = terrain();
-                if (t != null)
-                    spec.PlayerSpawn = OnTerrain(t, spec.PlayerSpawn.x, spec.PlayerSpawn.z) + Vector3.up * 0.2f;
-            };
-            return spec;
-        }
 
         private static Terrain CreateTerrain(Transform parent, string mapName, Vector3 size, Color color, Func<float, float, float> height01)
         {

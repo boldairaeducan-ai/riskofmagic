@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using RiskOfMagic.Maps;
 using RiskOfMagic.Run;
 using RiskOfMagic.Run.Secrets;
@@ -25,35 +26,90 @@ namespace RiskOfMagic.Editor
         private const string AssetFolder = "Assets/_Project/Scenes/Maps/Necropolis";
         private const string MeshAssetPath = AssetFolder + "/Map_Necropolis_Meshes.asset";
 
-        // Hall and ring corridor.
-        private const float HallRadius = 56f, HallWallThickness = 2f, HallWallHeight = 24f;
-        private const float CorridorInner = HallRadius + HallWallThickness, CorridorOuter = 72f;
-        private const float OuterWallThickness = 2f, CeilingY = 14f;
-        private const float HallOpeningHalfAngle = 6.5f; // ~12 m openings
-        private static readonly float[] HallOpenings = { 0f, 90f, 180f, 270f };
+        /// <summary>Tuning (Configs/Maps/NecropolisMapSettings.asset, window Tools → Risk of Magic → Maps → Map Generators).</summary>
+        private static NecropolisMapSettings S => settings != null ? settings : settings = NecropolisMapSettings.Load();
+        private static NecropolisMapSettings settings;
 
-        // Side rooms (interior 32 x 32, ceiling 16) behind the corridor's outer wall.
-        private const float RoomStart = CorridorOuter + OuterWallThickness, RoomDepth = 32f, RoomHalfWidth = 16f, RoomHeight = 16f;
-        private const float DoorHalfAngle = 5.5f, DoorHeight = 12f;
-        private const float SpawnRoomAngle = 270f;
-        private static readonly float[] TeleporterRooms = { 330f, 30f, 90f, 150f, 210f };
+        // Hall and ring corridor.
+        private const float HallWallThickness = 2f, OuterWallThickness = 2f;
+        private static float HallRadius => S.hallRadius;
+        private static float HallWallHeight => Mathf.Max(S.hallWallHeight, CeilingY + 2f);
+        private static float CorridorInner => HallRadius + HallWallThickness;
+        private static float CorridorOuter => CorridorInner + S.corridorWidth;
+        private static float CeilingY => S.corridorCeiling;
+        private static float HallOpeningHalfAngle => S.hallOpeningWidth * 0.5f / HallRadius * Mathf.Rad2Deg;
+        private static float[] HallOpenings => Spread(0f, S.hallOpenings);
+
+        // Side rooms behind the corridor's outer wall.
+        private static float RoomStart => CorridorOuter + OuterWallThickness;
+        private static float RoomDepth => S.roomDepth;
+        private static float RoomHalfWidth => S.roomWidth * 0.5f;
+        private static float RoomHeight => Mathf.Max(S.roomHeight, DoorHeight + 1f);
+        private static float DoorHalfAngle => S.doorWidth * 0.5f / CorridorOuter * Mathf.Rad2Deg;
+        private static float DoorHeight => Mathf.Min(S.doorHeight, CeilingY - 0.5f);
+        private static float SpawnRoomAngle => S.spawnRoomAngle;
+        /// <summary>Teleporter rooms, evenly spaced with the vestibule (5 rooms: every 60° from the vestibule).</summary>
+        private static float[] TeleporterRooms
+        {
+            get
+            {
+                int n = S.teleporterRooms;
+                var angles = new float[n];
+                for (int i = 0; i < n; i++)
+                    angles[i] = Mathf.Repeat(SpawnRoomAngle + (i + 1) * 360f / (n + 1), 360f);
+                return angles;
+            }
+        }
 
         // Ziggurat.
-        private const float Tier1Half = 26f, Tier1Top = 11f, Tier2Half = 14f, SummitY = 22f;
-        private const float PillarOffset = 22f, PillarHalf = 3f;
-        private const float BalconyY = 16f, BalconyRadius = 51f, BalconyHalfWidth = 7f;
-        private static readonly float[] Balconies = { 45f, 135f, 225f, 315f };
+        private static float Tier1Half => S.tier1Half;
+        private static float Tier1Top => S.tier1Top;
+        // Deck layout from the center: tier 2, its ramps, the pillars (outer edge at most on the tier 1 edge).
+        private static float Tier2Half => Mathf.Max(5f, Mathf.Min(S.tier2Half, Tier1Half - S.tier2RampWidth - S.pillarWidth));
+        private static float SummitY => Mathf.Max(S.summitHeight, Tier1Top + 4f);
+        private static float PillarHalf => S.pillarWidth * 0.5f;
+        private static float PillarOffset => Mathf.Clamp(S.pillarOffset, Tier2Half + S.tier2RampWidth + PillarHalf, Mathf.Max(Tier1Half - PillarHalf, Tier2Half + S.tier2RampWidth + PillarHalf));
+        private static float BalconyY => S.balconyHeight;
+        private static float BalconyRadius => Mathf.Min(S.balconyRadius, HallRadius - 3f);
+        private static float BalconyHalfWidth => S.balconyWidth * 0.5f;
+        /// <summary>Balconies sit on the diagonals (their bridges start at the pillars), opposite ones first.</summary>
+        private static float[] Balconies => new[] { 45f, 225f, 135f, 315f }.Take(S.balconies).ToArray();
+
+        private static float[] Spread(float start, int count)
+        {
+            var angles = new float[count];
+            for (int i = 0; i < count; i++)
+                angles[i] = start + i * 360f / count;
+            return angles;
+        }
+
+        /// <summary>Generates Map_Necropolis with the current settings (no confirmation); returns the scene path.</summary>
+        internal static string Generate()
+        {
+            settings = null; // reload the asset
+            return MapTools.CreateMapScene(Spec());
+        }
 
         internal static MapTools.MapSpec Spec() => new()
         {
             SceneName = SceneName,
-            BoundsCenter = new Vector3(0f, 13f, 0f),
-            BoundsSize = new Vector3(224f, 30f, 224f),
-            PlayerSpawn = Polar(RoomStart + RoomDepth - 8f, SpawnRoomAngle),
-            PlayerSpawnYaw = 0f,
+            BoundsCenter = new Vector3(0f, Mathf.Max(30f, SummitY + 10f) * 0.5f - 2f, 0f),
+            BoundsSize = new Vector3((RoomStart + RoomDepth + 6f) * 2f, Mathf.Max(30f, SummitY + 10f), (RoomStart + RoomDepth + 6f) * 2f),
+            // Vestibule + three stretches of the ring corridor (facing the hall through its openings).
+            PlayerSpawnSites =
+            {
+                new MapTools.SpawnSite(Polar(RoomStart + RoomDepth - 8f, SpawnRoomAngle), 0f),
+                CorridorSpawn(0f),
+                CorridorSpawn(180f),
+                CorridorSpawn(120f)
+            },
             BuildLevel = Build,
             Atmosphere = _ => Atmosphere()
         };
+
+        /// <summary>Mid-corridor at this angle, the row of players tangent to the ring, looking toward the hall.</summary>
+        private static MapTools.SpawnSite CorridorSpawn(float angle)
+            => new(Polar((CorridorInner + CorridorOuter) * 0.5f, angle), YawFacing(angle) + 180f);
 
         // ================================================================ Build
 
@@ -68,7 +124,8 @@ namespace RiskOfMagic.Editor
 
         private static void Build(Transform level)
         {
-            var rng = new Random(2026);
+            var rng = new Random(S.seed);
+            Kit.Reset();
             PrepareMeshAsset();
             mat = CreateMaterials();
 
@@ -187,9 +244,10 @@ namespace RiskOfMagic.Editor
             }
 
             // Collapsed vault: one stretch of the ring is blocked by rubble (or none).
-            Variants(parent.parent, "CorridorCollapse", true,
-                option => Rubble(option, 60f, rng),
-                option => Rubble(option, 240f, rng));
+            if (S.corridorCollapse)
+                Variants(parent.parent, "CorridorCollapse", true,
+                    option => Rubble(option, 60f, rng),
+                    option => Rubble(option, 240f, rng));
         }
 
         private static void Rubble(Transform parent, float angle, Random rng)
@@ -197,9 +255,9 @@ namespace RiskOfMagic.Editor
             NotWalkable(parent.gameObject);
             float mid = (CorridorInner + CorridorOuter) * 0.5f;
             Box(parent, "FallenSlab", Polar(mid, angle, 2.5f), new Vector3(4f, 5f, CorridorOuter - CorridorInner + 1f), mat.Dark, YawFacing(angle) + 8f);
-            for (int i = 0; i < 9; i++)
+            for (int i = 0; i < S.rocksPerCollapse; i++)
             {
-                float lateral = Range(rng, -6f, 6f);
+                float lateral = Range(rng, -6f, 6f) * S.corridorWidth / 14f;
                 var p = Polar(mid + lateral, angle + Range(rng, -3f, 3f));
                 Prop(parent, Kit.Rock, p, Range(rng, 0f, 360f), Range(rng, 2.5f, 5f));
             }
@@ -221,7 +279,7 @@ namespace RiskOfMagic.Editor
             // Wall pilasters and ceiling beams.
             for (int i = 0; i < 3; i++)
             {
-                float u = RoomStart + 6f + i * 10f;
+                float u = RoomStart + RoomDepth * (0.19f + i * 0.31f);
                 foreach (float s in new[] { -1f, 1f })
                     RoomBox(root, "Pilaster", angle, u - 0.8f, u + 0.8f, s * RoomHalfWidth - (s > 0 ? 1f : 0f), s * RoomHalfWidth + (s > 0 ? 0f : 1f), 0f, RoomHeight, mat.Trim);
                 RoomBox(root, "Beam", angle, u - 0.8f, u + 0.8f, -RoomHalfWidth, RoomHalfWidth, RoomHeight - 1.2f, RoomHeight, mat.Trim);
@@ -230,18 +288,19 @@ namespace RiskOfMagic.Editor
             var props = Group(level, name + "_Props");
             NotWalkable(props.gameObject);
             Vector3 Local(float u, float v, float y = 0f) => Polar(u, angle) + Polar(v, angle + 90f) + Vector3.up * y;
+            float W(float v) => v * RoomHalfWidth / 16f; // lateral offsets designed for a 32 m wide room
             float center = RoomStart + RoomDepth * 0.5f;
             if (spawnRoom)
             {
                 // Vestibule: entrance gate on the back wall, two guardian statues (columns) and old campfire.
-                RoomBox(props, "Gate", angle, back - 0.6f, back, -5f, 5f, 0f, 9f, mat.Dark);
-                RoomBox(props, "GateArch", angle, back - 1.2f, back, -6.5f, 6.5f, 9f, 10.5f, mat.Trim);
+                RoomBox(props, "Gate", angle, back - 0.6f, back, -W(5f), W(5f), 0f, Mathf.Min(9f, RoomHeight - 2f), mat.Dark);
+                RoomBox(props, "GateArch", angle, back - 1.2f, back, -W(6.5f), W(6.5f), Mathf.Min(9f, RoomHeight - 2f), Mathf.Min(10.5f, RoomHeight - 0.5f), mat.Trim);
                 foreach (float s in new[] { -1f, 1f })
                 {
-                    Prop(props, Kit.Column, Local(back - 3f, s * 8f), YawFacing(angle), 7f);
-                    Prop(props, Kit.Column, Local(RoomStart + 6f, s * 9f), YawFacing(angle), 7f);
+                    Prop(props, Kit.Statue, Local(back - 3f, s * W(8f)), YawFacing(angle), 7f);
+                    Prop(props, Kit.Statue, Local(RoomStart + 6f, s * W(9f)), YawFacing(angle), 7f);
                 }
-                Prop(props, Kit.Campfire, Local(back - 6f, -10f), Range(rng, 0f, 360f), 0.8f);
+                Prop(props, Kit.Campfire, Local(back - 6f, -W(10f)), Range(rng, 0f, 360f), 0.8f);
                 return;
             }
 
@@ -249,35 +308,35 @@ namespace RiskOfMagic.Editor
             {
                 case 0: // Hypostyle: grid of columns around a clear center.
                     foreach (float u in new[] { RoomStart + 6f, back - 8f })
-                        foreach (float v in new[] { -10f, -3.5f, 3.5f, 10f })
+                        foreach (float v in new[] { -W(10f), -W(3.5f), W(3.5f), W(10f) })
                             Prop(props, Kit.Column, Local(u, v), Range(rng, 0f, 360f), RoomHeight - 1.2f);
                     break;
                 case 1: // Crypt: rows of sarcophagi along the side walls.
                     for (int i = 0; i < 4; i++)
                         foreach (float s in new[] { -1f, 1f })
-                            Sarcophagus(props, Local(RoomStart + 5f + i * 7f, s * 12.5f), YawFacing(angle), rng);
+                            Sarcophagus(props, Local(RoomStart + 5f + i * (RoomDepth - 11f) / 3f, s * W(12.5f)), YawFacing(angle), rng);
                     break;
                 case 2: // Ossuary: bone piles and broken columns.
                     for (int i = 0; i < 6; i++)
                     {
-                        var p = Local(Range(rng, RoomStart + 4f, back - 4f), Range(rng, -13f, 13f));
+                        var p = Local(Range(rng, RoomStart + 4f, back - 4f), Range(rng, -W(13f), W(13f)));
                         if (Vector3.Distance(p, Local(center, 0f)) < 9f)
                             continue;
                         BonePile(props, p, rng);
                     }
                     foreach (float s in new[] { -1f, 1f })
-                        Prop(props, Kit.Column, Local(RoomStart + 5f, s * 12f), Range(rng, 0f, 360f), Range(rng, 3f, 6f));
+                        Prop(props, Kit.BrokenColumn, Local(RoomStart + 5f, s * W(12f)), Range(rng, 0f, 360f), Range(rng, 3f, 6f));
                     break;
                 default: // Chapel: altar and benches facing the back wall.
-                    RoomBox(props, "Altar", angle, back - 5f, back - 2.5f, -3f, 3f, 0f, 1.2f, mat.Trim);
-                    RoomBox(props, "AltarSlab", angle, back - 5.2f, back - 2.3f, -3.3f, 3.3f, 1.2f, 1.5f, mat.Dark);
+                    RoomBox(props, "Altar", angle, back - 5f, back - 2.5f, -W(3f), W(3f), 0f, 1.2f, mat.Trim);
+                    RoomBox(props, "AltarSlab", angle, back - 5.2f, back - 2.3f, -W(3.3f), W(3.3f), 1.2f, 1.5f, mat.Dark);
                     for (int i = 0; i < 3; i++)
                         foreach (float s in new[] { -1f, 1f })
-                            RoomBox(props, "Bench", angle, RoomStart + 5f + i * 4f, RoomStart + 5.8f + i * 4f, s > 0 ? 6f : -12f, s > 0 ? 12f : -6f, 0f, 0.9f, mat.Dark);
+                            RoomBox(props, "Bench", angle, RoomStart + 5f + i * 4f, RoomStart + 5.8f + i * 4f, s > 0 ? W(6f) : -W(12f), s > 0 ? W(12f) : -W(6f), 0f, 0.9f, mat.Dark);
                     break;
             }
             // Sarcophagus dais behind the teleporter (all teleporter rooms).
-            RoomBox(props, "Dais", angle, back - 1.5f, back, -8f, 8f, 0f, 1.2f, mat.Trim);
+            RoomBox(props, "Dais", angle, back - 1.5f, back, -W(8f), W(8f), 0f, 1.2f, mat.Trim);
         }
 
         // ================================================================ Ziggurat
@@ -299,25 +358,25 @@ namespace RiskOfMagic.Editor
                 {
                     if (i == 0 || (dir == Vector3.back && i > 0) || (dir == Vector3.forward && i < 0))
                         continue; // the tier 1 ramps run along these halves
-                    Box(trims, "Buttress", dir * (Tier1Half + 0.5f) + Vector3.Cross(Vector3.up, dir) * (i * 9f) + Vector3.up * (Tier1Top * 0.5f),
+                    Box(trims, "Buttress", dir * (Tier1Half + 0.5f) + Vector3.Cross(Vector3.up, dir) * (i * Tier1Half * 0.35f) + Vector3.up * (Tier1Top * 0.5f),
                         new Vector3(1.6f, Tier1Top, 1f), mat.Trim, yaw);
                 }
 
             // Tier 1 ramps hugging the south and north faces, landing on a podium at the face center.
-            const float rampWidth = 6f;
+            float rampWidth = S.tier1RampWidth;
             float rz = Tier1Half + rampWidth * 0.5f;
-            Ramp(root, "Ramp_T1_South", new Vector3(30f, 0f, -rz), new Vector3(4f, Tier1Top, -rz), rampWidth, mat.Ziggurat);
+            Ramp(root, "Ramp_T1_South", new Vector3(Tier1Half + 4f, 0f, -rz), new Vector3(4f, Tier1Top, -rz), rampWidth, mat.Ziggurat);
             Box(root, "Landing_T1_South", new Vector3(0f, Tier1Top * 0.5f, -rz), new Vector3(8f, Tier1Top, rampWidth), mat.Ziggurat);
-            Ramp(root, "Ramp_T1_North", new Vector3(-30f, 0f, rz), new Vector3(-4f, Tier1Top, rz), rampWidth, mat.Ziggurat);
+            Ramp(root, "Ramp_T1_North", new Vector3(-Tier1Half - 4f, 0f, rz), new Vector3(-4f, Tier1Top, rz), rampWidth, mat.Ziggurat);
             Box(root, "Landing_T1_North", new Vector3(0f, Tier1Top * 0.5f, rz), new Vector3(8f, Tier1Top, rampWidth), mat.Ziggurat);
 
             // Tier 2 ramps on the deck, along the east and west faces.
-            const float ramp2Width = 5f;
+            float ramp2Width = S.tier2RampWidth;
             float rx = Tier2Half + ramp2Width * 0.5f;
-            Ramp(root, "Ramp_T2_East", new Vector3(rx, Tier1Top, -Tier2Half - 2f), new Vector3(rx, SummitY, 8f), ramp2Width, mat.Ziggurat);
-            Box(root, "Landing_T2_East", new Vector3(rx, (Tier1Top + SummitY) * 0.5f, 11f), new Vector3(ramp2Width, SummitY - Tier1Top, 6f), mat.Ziggurat);
-            Ramp(root, "Ramp_T2_West", new Vector3(-rx, Tier1Top, Tier2Half + 2f), new Vector3(-rx, SummitY, -8f), ramp2Width, mat.Ziggurat);
-            Box(root, "Landing_T2_West", new Vector3(-rx, (Tier1Top + SummitY) * 0.5f, -11f), new Vector3(ramp2Width, SummitY - Tier1Top, 6f), mat.Ziggurat);
+            Ramp(root, "Ramp_T2_East", new Vector3(rx, Tier1Top, -Tier2Half - 2f), new Vector3(rx, SummitY, Tier2Half - 6f), ramp2Width, mat.Ziggurat);
+            Box(root, "Landing_T2_East", new Vector3(rx, (Tier1Top + SummitY) * 0.5f, Tier2Half - 3f), new Vector3(ramp2Width, SummitY - Tier1Top, 6f), mat.Ziggurat);
+            Ramp(root, "Ramp_T2_West", new Vector3(-rx, Tier1Top, Tier2Half + 2f), new Vector3(-rx, SummitY, -Tier2Half + 6f), ramp2Width, mat.Ziggurat);
+            Box(root, "Landing_T2_West", new Vector3(-rx, (Tier1Top + SummitY) * 0.5f, -Tier2Half + 3f), new Vector3(ramp2Width, SummitY - Tier1Top, 6f), mat.Ziggurat);
 
             // Pillars on the deck corners, as high as the summit.
             for (int i = 0; i < 4; i++)
@@ -341,6 +400,11 @@ namespace RiskOfMagic.Editor
             foreach (var (name, z) in new[] { ("North", PillarOffset), ("South", -PillarOffset) })
             {
                 float side = z;
+                if (!S.brokenBridges)
+                {
+                    Bridge(bridges, $"Bridge_Ring{name}", new Vector3(-span, SummitY, side), new Vector3(span, SummitY, side), 2.5f);
+                    continue;
+                }
                 Variants(level, $"Bridge_Ring{name}", false,
                     option => Bridge(option, "Bridge", new Vector3(-span, SummitY, side), new Vector3(span, SummitY, side), 2.5f),
                     option =>
@@ -378,23 +442,32 @@ namespace RiskOfMagic.Editor
         {
             var root = Group(walkable, $"Balcony_{Mathf.RoundToInt(angle)}");
             // Platform jutting from the hall wall, with corbels below.
-            Box(root, "Platform", Polar(BalconyRadius + 1f, angle - 3f, BalconyY - 0.5f), new Vector3(BalconyHalfWidth * 2f, 1f, HallRadius - BalconyRadius + 6f), mat.Trim, YawFacing(angle - 3f));
+            // From 4.5 m inside the balcony radius into the wall, whatever the hall radius.
+            Box(root, "Platform", Polar((BalconyRadius + HallRadius) * 0.5f - 1.5f, angle - BalconyShift, BalconyY - 0.5f), new Vector3(BalconyHalfWidth * 2f, 1f, HallRadius - BalconyRadius + 6f), mat.Trim, YawFacing(angle - BalconyShift));
             var deco = Group(level, $"Balcony_{Mathf.RoundToInt(angle)}_Deco");
             NotWalkable(deco.gameObject);
             foreach (float s in new[] { -1f, 1f })
-                Box(deco, "Corbel", Polar(HallRadius - 0.6f, angle - 3f + s * 5f, BalconyY - 3.5f), new Vector3(1.2f, 5f, 1.2f), mat.Trim, YawFacing(angle));
+                Box(deco, "Corbel", Polar(HallRadius - 0.6f, angle - BalconyShift + s * BalconyHalfAngle * 0.7f, BalconyY - 3.5f), new Vector3(1.2f, 5f, 1.2f), mat.Trim, YawFacing(angle));
             // Ramp along the wall, from the ground (counter-clockwise side) up to the balcony.
-            var from = Polar(52.5f, angle + 37f);
-            var to = Polar(52.5f, angle + 5f, BalconyY); // the platform (centered at angle - 3) ends at angle + 4.8
+            // The platform (centered at angle - shift) ends at angle + RampTopAngle - 0.2.
+            var from = Polar(HallRadius - 3.5f, angle + RampFootAngle);
+            var to = Polar(HallRadius - 3.5f, angle + RampTopAngle, BalconyY);
             Ramp(root, "WallRamp", from, to, 5f, mat.Ziggurat);
         }
+
+        // Balcony angles (degrees around the hall): the platform is centered a little before the balcony angle and the
+        // wall ramp climbs to it from the counter-clockwise side, keeping the ramp length (~29 m at the default slope).
+        private const float BalconyShift = 3f;
+        private static float BalconyHalfAngle => BalconyHalfWidth / (HallRadius - 3.5f) * Mathf.Rad2Deg; // at the wall ramp
+        private static float RampTopAngle => -BalconyShift + BalconyHalfAngle + 0.2f;
+        private static float RampFootAngle => RampTopAngle + BalconyY * 1.83f / (HallRadius - 3.5f) * Mathf.Rad2Deg;
 
         private static bool InBalconyRamp(float a)
         {
             foreach (float b in Balconies)
             {
                 float d = Mathf.DeltaAngle(b, a);
-                if (d > -12f && d < 41f)
+                if (d > -BalconyShift - BalconyHalfAngle - 4f && d < RampFootAngle + 4f)
                     return true;
             }
             return false;
@@ -431,17 +504,17 @@ namespace RiskOfMagic.Editor
                         Sarcophagus(root, p, YawFacing(a), rng);
                     }
             }
-            for (int i = 0; i < 30; i++)
+            for (int i = 0; i < S.hallDebris; i++)
             {
                 float a = Range(rng, 0f, 360f);
-                float r = Range(rng, 40f, HallRadius - 3f);
+                float r = Range(rng, Tier1Half + 14f, HallRadius - 3f);
                 if (NearAny(a, HallOpenings, 12f) || InBalconyRamp(a))
                     continue;
                 var p = Polar(r, a);
                 if (Mathf.Abs(p.x) < Tier1Half + 8f && Mathf.Abs(p.z) < Tier1Half + 8f)
                     continue;
-                if (rng.NextDouble() < 0.4)
-                    Prop(root, Kit.Column, p, Range(rng, 0f, 360f), Range(rng, 1.5f, 5f));
+                if (rng.NextDouble() < S.brokenColumnShare)
+                    Prop(root, Kit.BrokenColumn, p, Range(rng, 0f, 360f), Range(rng, 1.5f, 5f));
                 else if (rng.NextDouble() < 0.5)
                     BonePile(root, p, rng);
                 else
@@ -451,12 +524,16 @@ namespace RiskOfMagic.Editor
 
         private static void Sarcophagus(Transform parent, Vector3 p, float yaw, Random rng)
         {
+            if (!S.sarcophagiAndBones)
+                return;
             var go = Box(parent, "Sarcophagus", p + Vector3.up * 0.55f, new Vector3(1.3f, 1.1f, 2.6f), mat.Trim, yaw);
             Box(go.transform.parent, "Lid", p + Vector3.up * 1.2f, new Vector3(1.5f, 0.25f, 2.8f), mat.Dark, yaw + Range(rng, -6f, 6f));
         }
 
         private static void BonePile(Transform parent, Vector3 p, Random rng)
         {
+            if (!S.sarcophagiAndBones)
+                return;
             for (int i = 0; i < 5; i++)
             {
                 var bone = Box(parent, "Bone", p + new Vector3(Range(rng, -0.6f, 0.6f), 0.1f + i * 0.08f, Range(rng, -0.6f, 0.6f)),
@@ -489,7 +566,8 @@ namespace RiskOfMagic.Editor
                 RoomBraziers(root, angle);
             RoomBraziers(root, SpawnRoomAngle);
             // Hall: at the foot of each ziggurat ramp and on the balconies.
-            foreach (var p in new[] { new Vector3(32f, 0f, -33f), new Vector3(-32f, 0f, 33f), new Vector3(-6f, Tier1Top, -20f), new Vector3(6f, Tier1Top, 20f) })
+            float foot = Tier1Half + 6f, deck = Tier1Half - 6f;
+            foreach (var p in new[] { new Vector3(foot, 0f, -foot - 1f), new Vector3(-foot, 0f, foot + 1f), new Vector3(-6f, Tier1Top, -deck), new Vector3(6f, Tier1Top, deck) })
                 Brazier(root, p, 14f);
             foreach (float a in Balconies)
                 Brazier(root, Polar(HallRadius - 1.2f, a - 7f, BalconyY), 12f);
@@ -524,7 +602,7 @@ namespace RiskOfMagic.Editor
             light.transform.position = p + Vector3.up * 2.2f;
             light.type = LightType.Point;
             light.color = new Color(1f, 0.62f, 0.3f);
-            light.range = range;
+            light.range = range * S.brazierRange;
             light.intensity = 6f;
             light.shadows = LightShadows.None;
         }
@@ -540,22 +618,22 @@ namespace RiskOfMagic.Editor
             {
                 S(SpawnSpotType.Teleporter, Polar(center, angle));
                 foreach (float s in new[] { -1f, 1f })
-                    S(SpawnSpotType.Interactable, Polar(RoomStart + RoomDepth - 3f, angle) + Polar(s * 11f, angle + 90f));
+                    S(SpawnSpotType.Interactable, Polar(RoomStart + RoomDepth - 3f, angle) + Polar(s * RoomHalfWidth * 0.69f, angle + 90f));
             }
             foreach (float s in new[] { -1f, 1f })
-                S(SpawnSpotType.Interactable, Polar(RoomStart + 8f, SpawnRoomAngle) + Polar(s * 10f, SpawnRoomAngle + 90f));
+                S(SpawnSpotType.Interactable, Polar(RoomStart + 8f, SpawnRoomAngle) + Polar(s * RoomHalfWidth * 0.62f, SpawnRoomAngle + 90f));
             // Corridor alcoves (between the sarcophagi), hall, ziggurat deck, balconies.
             float mid = (CorridorInner + CorridorOuter) * 0.5f;
             for (float a = 24f; a < 360f; a += 48f)
                 S(SpawnSpotType.Interactable, Polar(mid + 3f, a));
             foreach (float a in new[] { 20f, 70f, 110f, 160f, 200f, 250f, 290f, 340f })
-                S(SpawnSpotType.Interactable, Polar(46f, a));
-            S(SpawnSpotType.Interactable, new Vector3(-12f, Tier1Top, -20f));
-            S(SpawnSpotType.Interactable, new Vector3(12f, Tier1Top, 20f));
-            S(SpawnSpotType.Interactable, new Vector3(20f, Tier1Top, -4f));
-            S(SpawnSpotType.Interactable, Polar(BalconyRadius, 135f, BalconyY));
-            S(SpawnSpotType.Interactable, Polar(BalconyRadius, 315f, BalconyY));
-            S(SpawnSpotType.Merchant, Polar(44f, 255f));
+                S(SpawnSpotType.Interactable, Polar(HallRadius - 10f, a));
+            S(SpawnSpotType.Interactable, new Vector3(-12f * Tier1Half / 26f, Tier1Top, -(Tier1Half - 6f)));
+            S(SpawnSpotType.Interactable, new Vector3(12f * Tier1Half / 26f, Tier1Top, Tier1Half - 6f));
+            S(SpawnSpotType.Interactable, new Vector3(Mathf.Max(Tier1Half - 6f, PillarOffset - PillarHalf + 0.5f), Tier1Top, -4f));
+            foreach (float a in Balconies.Skip(2))
+                S(SpawnSpotType.Interactable, Polar(BalconyRadius, a, BalconyY));
+            S(SpawnSpotType.Merchant, Polar(HallRadius - 12f, 255f));
         }
 
         /// <summary>Rune secret: bonuses only on this map (the Lich King belongs to the skull ritual).</summary>
@@ -563,23 +641,24 @@ namespace RiskOfMagic.Editor
         {
             var root = Group(level, "Secret");
             root.gameObject.AddComponent<MapSecret>().bossCard = null;
+            var rooms = TeleporterRooms;
             void S(SpawnSpotType type, Vector3 p, string name)
             {
                 MapTools.AddSpot(root.gameObject, type, p);
                 root.GetChild(root.childCount - 1).name = name;
             }
-            S(SpawnSpotType.SecretAltar, Polar(BalconyRadius, 45f, BalconyY), "AltarSpot_BalconyNE");
-            S(SpawnSpotType.SecretAltar, Polar(RoomStart + RoomDepth - 5f, 150f), "AltarSpot_Room150");
-            S(SpawnSpotType.SecretAltar, Polar(48f, 300f), "AltarSpot_HallSE");
+            S(SpawnSpotType.SecretAltar, Balconies.Length > 0 ? Polar(BalconyRadius, Balconies[0], BalconyY) : Polar(HallRadius - 8f, 45f), "AltarSpot_BalconyNE");
+            S(SpawnSpotType.SecretAltar, Polar(RoomStart + RoomDepth - 5f, rooms[3 % rooms.Length]), "AltarSpot_Room150");
+            S(SpawnSpotType.SecretAltar, Polar(HallRadius - 8f, 300f), "AltarSpot_HallSE");
             var fragments = new (Vector3 p, string name)[]
             {
                 (new Vector3(10f, SummitY + 1f, PillarOffset), "RingBridgeNorth"),
                 (new Vector3(PillarOffset, SummitY + 1f, PillarOffset), "PillarNE"),
                 (new Vector3(-PillarOffset, SummitY + 1f, -PillarOffset), "PillarSW"),
-                (Polar(BalconyRadius + 3f, 225f, BalconyY + 1f), "BalconySW"),
+                (Balconies.Length > 1 ? Polar(BalconyRadius + 3f, Balconies[1], BalconyY + 1f) : Polar(HallRadius - 3f, 225f, 0.8f), "BalconySW"),
                 (new Vector3(-13.5f, 0.5f, -Tier1Half - 1.2f), "ZigguratFootSouth"),
                 (Polar(CorridorOuter - 2f, 132f, 1.8f), "CorridorTomb"),
-                (Polar(RoomStart + RoomDepth - 1f, 30f, 1.7f), "Room30Dais"),
+                (Polar(RoomStart + RoomDepth - 1f, rooms[1 % rooms.Length], 1.7f), "Room30Dais"),
                 (Polar(RoomStart + RoomDepth - 2f, SpawnRoomAngle, 1f) + Polar(6f, SpawnRoomAngle + 90f), "VestibuleGate"),
                 (Polar(HallRadius - 3f, 160f, 0.8f), "HallWest"),
                 (new Vector3(-Tier1Half + 2f, Tier1Top + 0.8f, 8f), "DeckWest")
@@ -610,11 +689,18 @@ namespace RiskOfMagic.Editor
                 spot.rotation = Quaternion.Euler(0f, yaw, 0f);
             }
             // Corridor outer wall (facing the hall), room back walls, ziggurat pillars, balcony, hall lintel.
-            foreach (float a in new[] { 50f, 130f, 230f, 310f })
-                Mount(Polar(CorridorOuter - 0.6f, a, 3f), YawFacing(a) + 180f, $"Corridor{Mathf.RoundToInt(a)}");
-            foreach (float a in new[] { 30f, 150f, 330f })
+            var doors = TeleporterRooms.Append(SpawnRoomAngle).ToArray();
+            foreach (float wanted in new[] { 50f, 130f, 230f, 310f })
+            {
+                float a = wanted;
+                while (NearAny(a, doors, DoorHalfAngle + 2f))
+                    a += 4f; // not in a doorway
+                Mount(Polar(CorridorOuter - 0.6f, a, 3f), YawFacing(a) + 180f, $"Corridor{Mathf.RoundToInt(wanted)}");
+            }
+            var rooms = TeleporterRooms;
+            foreach (float a in new[] { 1, 3, 0 }.Select(i => rooms[i % rooms.Length]).Distinct())
                 Mount(Polar(RoomStart + RoomDepth - 0.6f, a, 5f), YawFacing(a) + 180f, $"Room{Mathf.RoundToInt(a)}");
-            Mount(new Vector3(PillarOffset + PillarHalf + 0.6f, 16f, -PillarOffset), 90f, "PillarSE");
+            Mount(new Vector3(PillarOffset + PillarHalf + 0.6f, Mathf.Lerp(Tier1Top, SummitY, 0.45f), -PillarOffset), 90f, "PillarSE");
             Mount(Polar(HallRadius - 0.6f, 228f, BalconyY + 3f), YawFacing(228f) + 180f, "BalconySW");
             Mount(Polar(HallRadius - 0.6f, 180f, CeilingY + 3f), YawFacing(180f) + 180f, "LintelWest");
         }
@@ -625,21 +711,21 @@ namespace RiskOfMagic.Editor
         {
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogColor = new Color(0.16f, 0.14f, 0.22f);
-            RenderSettings.fogDensity = 0.011f;
+            RenderSettings.fogColor = S.fogColor;
+            RenderSettings.fogDensity = S.fogDensity;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.4f, 0.4f, 0.55f);
-            RenderSettings.ambientEquatorColor = new Color(0.24f, 0.22f, 0.3f);
-            RenderSettings.ambientGroundColor = new Color(0.07f, 0.06f, 0.09f);
+            RenderSettings.ambientSkyColor = S.ambientSky;
+            RenderSettings.ambientEquatorColor = S.ambientEquator;
+            RenderSettings.ambientGroundColor = S.ambientGround;
             RenderSettings.skybox = SkyMaterial();
             foreach (var light in Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude))
             {
                 if (light.type != LightType.Directional)
                     continue;
-                light.color = new Color(0.62f, 0.68f, 1f);
-                light.intensity = 0.9f;
+                light.color = S.moonColor;
+                light.intensity = S.moonIntensity;
                 light.shadows = LightShadows.Soft;
-                light.transform.rotation = Quaternion.Euler(58f, 30f, 0f);
+                light.transform.rotation = Quaternion.Euler(S.moonPitch, S.moonYaw, 0f);
             }
         }
 
@@ -661,19 +747,26 @@ namespace RiskOfMagic.Editor
 
         // ================================================================ Kit (pack props)
 
+        /// <summary>Prefabs by category, from the settings (Assets block); see NecropolisMapSettings.NecropolisAssets.</summary>
         private static class Kit
         {
-            public static GameObject Column => P("Assets/LowPolyDungeonsLite/Prefabs/Column_01.prefab");
-            public static GameObject Rock => P("Assets/LowPolyDungeonsLite/Prefabs/Rock_01.prefab");
-            public static GameObject Campfire => P("Assets/URP GanzSe Free Camping Props/Prefabs/FCP_Campfire_Type1_Color1.prefab");
-            public static GameObject MagicCircle => P("Assets/Hovl Studio/Magic effects pack/Prefabs/Magic circles/Magic circle.prefab");
+            private static Random variant;
+            private static NecropolisMapSettings.NecropolisAssets A => S.assets;
 
-            private static GameObject P(string path)
+            /// <summary>New variant sequence for this generation (separate from the layout: picking among prefabs moves nothing).</summary>
+            public static void Reset() => variant = new Random(S.seed + 1);
+
+            public static GameObject Column => One(A.columns);
+            public static GameObject Statue => One(A.statues);
+            public static GameObject BrokenColumn => One(A.brokenColumns);
+            public static GameObject Rock => One(A.rocks);
+            public static GameObject Campfire => One(A.campfires);
+            public static GameObject MagicCircle => One(A.magicCircles);
+
+            private static GameObject One(GameObject[] options)
             {
-                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-                if (prefab == null)
-                    Debug.LogWarning($"[Necropolis map] Missing prefab {path}: skipped.");
-                return prefab;
+                variant ??= new Random(S.seed + 1);
+                return MapSettingsAssets.One(variant, options?.Where(p => p != null).ToArray());
             }
         }
 

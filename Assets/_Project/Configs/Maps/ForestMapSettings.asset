@@ -1,0 +1,173 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62b5ea3a1eaaf914d900e2a02bf00ad9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RiskOfMagic.Editor::RiskOfMagic.Editor.ForestMapSettings
+  terrainSeed: 0
+  decorSeed: 4242
+  mapSize: 220
+  baseHeight: 4
+  hillAmplitude: 3
+  hillNoiseScale: 0.022
+  rimHeight: 26
+  rimStart: 92
+  hillHeight: 9
+  hillRadius: 30
+  plateauHeight: 12
+  plateauRadius: 26
+  plateauRamps: 2
+  ravineDepth: 5
+  ravineBottom: 3
+  ravineBanks: 14
+  ravineWiggle: 0
+  grottoRingHeight: 8
+  grottoInnerRadius: 13
+  grottoEntranceWidth: 16
+  spireHeight: 14
+  trees: 520
+  firShare: 0.62
+  firHeight: {x: 11, y: 18}
+  leafTreeHeight: {x: 8, y: 12}
+  clearings: 0.32
+  pathClearance: 4
+  ravineClearance: 4
+  stumpShare: 0.08
+  groundCover: 700
+  thickets: 1
+  treesPerThicket: 9
+  bigMushrooms: 8
+  smallMushrooms: 25
+  fogColor: {r: 0.36, g: 0.43, b: 0.38, a: 1}
+  fogDensity: 0.012
+  sunColor: {r: 1, g: 0.9, b: 0.72, a: 1}
+  sunIntensity: 1.1
+  sunPitch: 38
+  sunYaw: -40
+  ambientSky: {r: 0.45, g: 0.52, b: 0.5, a: 1}
+  ambientEquator: {r: 0.3, g: 0.36, b: 0.3, a: 1}
+  ambientGround: {r: 0.14, g: 0.16, b: 0.12, a: 1}
+  assets:
+    firs:
+    - {fileID: 1210459693873458, guid: d8ebd34c38d3d0a40b5422c0fd136471, type: 3}
+    leafTrees:
+    - {fileID: 1490343738201892, guid: 8f8e8b461fdf4c140a82a526fc737dfb, type: 3}
+    stumps:
+    - {fileID: 1552303706785112, guid: 91d4800e505e7de4dae44d7a3a9cbd1d, type: 3}
+    grass:
+    - {fileID: 1991978804857108, guid: 791c30b04e8fc1e4fbf198c410a652e2, type: 3}
+    - {fileID: 1904171308060102, guid: b3425777f1700b249a15eea0ea8f0bbc, type: 3}
+    bigMushrooms:
+    - {fileID: 1127315056602366, guid: 3a9df2c30188f10438112114dc22bae1, type: 3}
+    smallMushrooms:
+    - {fileID: 1240686429475702, guid: da33a1bfeaaabaa4597896ca7003b785, type: 3}
+    boulders:
+    - {fileID: 1198013417640408, guid: ac1cc01cb5dbf5d4f869c403b38f8a21, type: 3}
+    - {fileID: 1198013417640408, guid: ac1cc01cb5dbf5d4f869c403b38f8a21, type: 3}
+    - {fileID: 5275652781249614370, guid: cfb04594231799d4092ee0064447ce94, type: 3}
+    - {fileID: 1451074748068950, guid: 29636f40562819649b730c52f1babbcb, type: 3}
+    flatRocks:
+    - {fileID: 1198013417640408, guid: ac1cc01cb5dbf5d4f869c403b38f8a21, type: 3}
+    pebbles:
+    - {fileID: 1451074748068950, guid: 29636f40562819649b730c52f1babbcb, type: 3}
+    sharpRocks:
+    - {fileID: 906589107232739497, guid: 98ec1e73c6834e843b0ae66601e89d8d, type: 3}
+    - {fileID: 6066581087459346177, guid: f357d28ac6a67e84bb1b74e90d2cf303, type: 3}
+    - {fileID: 3357497969239895953, guid: 1eb37bff6c514b143a336cfef858fe4e, type: 3}
+    - {fileID: 3858531521180077166, guid: 9aff860365d11a14a82e2f0568cb34de, type: 3}
+    - {fileID: 4091135303155542205, guid: 786880c891e193740b6b03a3c4fef068, type: 3}
+    - {fileID: 1982445720907916671, guid: 87901d2417611be43aedf93be0275f4a, type: 3}
+    - {fileID: 5330735429798290975, guid: bca2d1aa10d1f354084691d61dec2ee2, type: 3}
+    - {fileID: 9083710718773895443, guid: 54208719f48340f4ab6aa86199a3f41f, type: 3}
+    - {fileID: 2551680291023195992, guid: 7c8900f7a2d440547adcc3f39d9a6e69, type: 3}
+    - {fileID: 9166816557115158525, guid: b785e578caf24564986f8c52e1f7b698, type: 3}
+    - {fileID: 1100532327035557011, guid: 2a92c0b9886d495459748275f0255537, type: 3}
+    squareRocks:
+    - {fileID: 6376895886941597640, guid: f936df07003ee084a9e05ee39c78534c, type: 3}
+    - {fileID: 4129061037351304100, guid: 4ad09a3e09d02514489232f5be727b45, type: 3}
+    - {fileID: 1681195841814296293, guid: 0ef26fe001ed1f6438d715d6403d4300, type: 3}
+    - {fileID: 7840103943491873467, guid: e345ff0be48e7c349ac96627cab262de, type: 3}
+    - {fileID: 420417995103266737, guid: 05f73e79942bdb54da0d020d27a5ecda, type: 3}
+    - {fileID: 3817610839227959275, guid: e5bdc3b7cc9a39c40907e57a171661f0, type: 3}
+    - {fileID: 5204791308060810897, guid: 5b6d58321ceeec040814a6c7af2b9daf, type: 3}
+    - {fileID: 2687538291796448091, guid: e23431c3f914f184a82a1c135e8665a2, type: 3}
+    - {fileID: 5241570148869333265, guid: 3f9d23573c02e0c4794301ad081c7e76, type: 3}
+    - {fileID: 3686859995343008046, guid: 8521b545c9404634c832e895e51ec32e, type: 3}
+    - {fileID: 42593531208285755, guid: 9980578d93e1f284e86311d79d0e6b92, type: 3}
+    - {fileID: 5437803109316027269, guid: a63881f164372ff4eaf80b0a13bf9c40, type: 3}
+    - {fileID: 7058859919686443263, guid: 73791531da093844085fdc98cdb8d97a, type: 3}
+    - {fileID: 3843472591041365347, guid: 72a4ec4c47ef98740bd3157d2a07d7db, type: 3}
+    - {fileID: 5938686815174551514, guid: 6c493fd67524a6f49a0c0fa2399dcd6e, type: 3}
+    - {fileID: 4810204514087846714, guid: 03f0097c5fe37d043b0a7587faba42c5, type: 3}
+    - {fileID: 3452213649960256902, guid: 26892cafe1b53514b9f4d9f47bebbd01, type: 3}
+    - {fileID: 7073155784440289774, guid: a7980c8f656cea0489367dc7715abdb1, type: 3}
+    - {fileID: 8960953695774976461, guid: 1febbcb6844c23945a4b8a2cc67bf4c4, type: 3}
+    - {fileID: 6029909706287978517, guid: 745192aaa0fdfb347afaf1ff13dfa9f4, type: 3}
+    - {fileID: 3118550840794359179, guid: 8cfb735053193b74fa5f0945681981e2, type: 3}
+    - {fileID: 7748521774985611082, guid: b3dd3045741666548a58ff1cca9b3d90, type: 3}
+    - {fileID: 6541159128943586362, guid: 5a8efc907bb43994589e1932979cd2bf, type: 3}
+    - {fileID: 8379443433607772036, guid: 8b41118de8cfb3045ae8b115514e55b1, type: 3}
+    - {fileID: 8503350484012345861, guid: 92a82d945eefd854ea1e477543b6e743, type: 3}
+    - {fileID: 2302830403554735932, guid: 7d75f18ad51980047aca8e2bd4a51f99, type: 3}
+    - {fileID: 5182489410987810, guid: 8c0dc0df7d65a594d866a6668d848b0d, type: 3}
+    - {fileID: 7084599910450122369, guid: bb62dafe4a249bf4884e4b1238429f53, type: 3}
+    - {fileID: 3867371652388155978, guid: b61401327b3e9cc47a52e7a40294488b, type: 3}
+    - {fileID: 8776321719345558769, guid: 8393a7ed5feaef5498d2d10b4d43b0af, type: 3}
+    - {fileID: 2054594926162540371, guid: 207883399fda48d44a1c2d01311ff840, type: 3}
+    - {fileID: 441108125980656253, guid: d701811da8e6c2745b0d3081b6fcb5b5, type: 3}
+    ruinRocks:
+    - {fileID: 5275652781249614370, guid: cfb04594231799d4092ee0064447ce94, type: 3}
+    megaliths:
+    - {fileID: 4614222157735716882, guid: 2868540ac7a1aff479b35b724a67e207, type: 3}
+    - {fileID: 1387103414121170074, guid: 7919c2fd55801474f86b13dd439ae768, type: 3}
+    - {fileID: 6364970291930253379, guid: 6e63755fb4ddf6f46b3a5ace235945b0, type: 3}
+    - {fileID: 5093611055589395242, guid: 46471f1700f18d14492000fceafba55f, type: 3}
+    - {fileID: 5330375921342015527, guid: e3ea00b3cf7d6654eb438159af896d53, type: 3}
+    - {fileID: 44258115183609886, guid: 0b1048bb46e6573429de6ab9495e085b, type: 3}
+    - {fileID: 4511214539290498742, guid: d5b550c20f5d216458542a8285a44fab, type: 3}
+    steppingStones:
+    - {fileID: 1527345602263010546, guid: 6d8c1393bd7c1724db117523b7825b64, type: 3}
+    - {fileID: 3446746628089666740, guid: bf53d750165fff94ebb21970d0a97da3, type: 3}
+    - {fileID: 3383379446120619666, guid: c48e876488a95bb4eb750b1677f28c5c, type: 3}
+    - {fileID: 5564513129059901712, guid: 00163928549710c4e9a3a1f626b39dfc, type: 3}
+    - {fileID: 1771538572159458804, guid: d3ef959d123364448863eaceae38cd7e, type: 3}
+    - {fileID: 8500180387249454800, guid: ad54cb1333d65f044bc9b1e67cea64a5, type: 3}
+    - {fileID: 1528931728063222895, guid: f38b40a6b1a50b94d929daac4ab4cb27, type: 3}
+    - {fileID: 5093726460979284415, guid: fa76641296105864e9f4e7c008e7b8de, type: 3}
+    - {fileID: 6315148750657896499, guid: 8da39c027f80fa84d86f9a4fad6e024b, type: 3}
+    - {fileID: 5927520490684848169, guid: fa0529d48b6e3a3499cb6c8c8192b73d, type: 3}
+    - {fileID: 287521970613227738, guid: 3611cd8c2c038b242833b2a4b7c8eb43, type: 3}
+    - {fileID: 7000410505674932531, guid: 1619874c57f227945afd904bddf4a4a2, type: 3}
+    - {fileID: 2809348710993785901, guid: 2bb166ff9ba86fb499872180e05da2c7, type: 3}
+    - {fileID: 3059954915904559821, guid: 1f4335047891099448d0c480a2920a9a, type: 3}
+    - {fileID: 7692286352984995967, guid: fb8a1ead8ba18c84eb9a106022539ad5, type: 3}
+    - {fileID: 4310199729819127791, guid: 73c6c86909986b34998dfe71d728a3ca, type: 3}
+    - {fileID: 6912932269277852452, guid: 9d3788144d4068d439732b6e52b258ec, type: 3}
+    - {fileID: 4147266907569524499, guid: 3cb16aeeedc694a4585c96d3d2135efd, type: 3}
+    - {fileID: 4899159098676802809, guid: 1a30833df21bef34f8ac11635284a9a9, type: 3}
+    - {fileID: 5375201265628744502, guid: 5ed158d281450f940af706193a2dd81e, type: 3}
+    - {fileID: 2596323845342419286, guid: a91981023e9210441b97bbe1c8075a32, type: 3}
+    - {fileID: 2928244793972614799, guid: 27c872c011f83a743be7dfcf3e5c688a, type: 3}
+    - {fileID: 992395730928062146, guid: fb79d9f5ea976c84282112202e08a0ee, type: 3}
+    - {fileID: 7894303837528660017, guid: 3e4d0a1c1f192f249b2e8de20732ff2e, type: 3}
+    - {fileID: 6515661093193517539, guid: efe3026350b9bb14ba20e34206d6a8a1, type: 3}
+    - {fileID: 7358931261805045336, guid: f3d21dfd1a383cb4d951032e2b6101ff, type: 3}
+    - {fileID: 7571203119440198534, guid: 82ecae6606768dc48be3b6839e982753, type: 3}
+    - {fileID: 710300300547914747, guid: a91de2778ff94804abbae0a6cc3c2b36, type: 3}
+    - {fileID: 7396791828367547850, guid: cf370114524cd8b4d8cf363ce68e9a44, type: 3}
+    - {fileID: 1413463683826753752, guid: a76d2ffee3218e24f85727a9293e1144, type: 3}
+    columns:
+    - {fileID: 3713104444964819695, guid: 2f3f7d4927009b84583c02fcbc509217, type: 3}
+    campfires:
+    - {fileID: 4331521055192881963, guid: dfe678baaa2592a468d246f84fcb0012, type: 3}
+    signs:
+    - {fileID: 1252687729517630, guid: a8cba3361c8f7724e8899289f1efa8cc, type: 3}
+  assetsInitialized: 1

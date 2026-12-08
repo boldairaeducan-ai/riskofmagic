@@ -44,13 +44,128 @@ namespace RiskOfMagic.Editor
             public string SceneName;
             public Vector3 BoundsCenter = new(0f, 10f, 0f);
             public Vector3 BoundsSize = new(110f, 40f, 110f);
-            /// <summary>Center of the 4 player spawns (ground position).</summary>
-            public Vector3 PlayerSpawn = new(0f, 0f, -3f);
-            public float PlayerSpawnYaw;
+            /// <summary>Player spawn sites (3–4 per map): one is picked at random each stage, the 4 players stand side by side.</summary>
+            public List<SpawnSite> PlayerSpawnSites = new();
             /// <summary>Builds the walkable geometry, variants and SpawnSpots under the Level root.</summary>
             public System.Action<Transform> BuildLevel;
             /// <summary>Optional: lighting, fog, weather (scene is active).</summary>
             public System.Action<Transform> Atmosphere;
+        }
+
+        /// <summary>Where the players appear: x/z, optional ground height hint (NaN = terrain or highest ground), facing yaw.</summary>
+        internal readonly struct SpawnSite
+        {
+            public readonly Vector3 Position;
+            public readonly float Yaw;
+
+            public SpawnSite(Vector3 position, float yaw)
+            {
+                Position = position;
+                Yaw = yaw;
+            }
+
+            /// <summary>On the terrain (or the highest ground) at x/z.</summary>
+            public SpawnSite(float x, float z, float yaw) : this(new Vector3(x, float.NaN, z), yaw) { }
+
+            /// <summary>On the terrain at x/z, looking toward the map center.</summary>
+            public static SpawnSite FacingCenter(float x, float z) => new(x, z, Mathf.Atan2(-x, -z) * Mathf.Rad2Deg);
+        }
+
+        private const float SpawnSpacing = 2.5f;
+
+        /// <summary>
+        /// PlayerSpawns root: one child per site (4 points each). With several sites it is a LayoutVariantGroup, so the
+        /// stage's layout seed activates one site, the same on every peer. Points are put on the ground of the open scene.
+        /// </summary>
+        internal static GameObject BuildPlayerSpawns(IReadOnlyList<SpawnSite> sites)
+        {
+            if (sites == null || sites.Count == 0)
+                sites = new[] { new SpawnSite(new Vector3(0f, 0f, -3f), 0f) };
+            var root = new GameObject("PlayerSpawns");
+            if (sites.Count > 1)
+                root.AddComponent<LayoutVariantGroup>();
+            for (int s = 0; s < sites.Count; s++)
+            {
+                var rotation = Quaternion.Euler(0f, sites[s].Yaw, 0f);
+                var site = new GameObject($"Site_{(char)('A' + s)}");
+                site.transform.SetParent(root.transform, false);
+                site.transform.SetPositionAndRotation(Ground(sites[s].Position), rotation);
+                for (int i = 0; i < 4; i++)
+                {
+                    var point = new GameObject($"Spawn_{i}");
+                    point.transform.SetParent(site.transform, false);
+                    Vector3 p = sites[s].Position + rotation * new Vector3((i - 1.5f) * SpawnSpacing, 0f, 0f);
+                    point.transform.SetPositionAndRotation(Ground(p) + Vector3.up * 0.1f, rotation);
+                    point.AddComponent<PlayerSpawnPoint>();
+                }
+            }
+            return root;
+        }
+
+        /// <summary>Ground under a point: terrain height when y is NaN (else the highest collider), or the floor near y.</summary>
+        private static Vector3 Ground(Vector3 p)
+        {
+            if (float.IsNaN(p.y))
+            {
+                foreach (var terrain in Object.FindObjectsByType<Terrain>())
+                {
+                    var origin = terrain.transform.position;
+                    var size = terrain.terrainData.size;
+                    if (p.x < origin.x || p.z < origin.z || p.x > origin.x + size.x || p.z > origin.z + size.z)
+                        continue;
+                    return new Vector3(p.x, terrain.SampleHeight(p) + origin.y, p.z);
+                }
+                return Physics.Raycast(new Vector3(p.x, 300f, p.z), Vector3.down, out var top, 600f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                    ? top.point
+                    : new Vector3(p.x, 0f, p.z);
+            }
+            return Physics.Raycast(p + Vector3.up * 2f, Vector3.down, out var hit, 6f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                ? hit.point
+                : p;
+        }
+
+        /// <summary>Every generated map, with its spawn sites.</summary>
+        private static IEnumerable<MapSpec> KnownMaps()
+        {
+            yield return ForestMapGenerator.Spec();
+            yield return NecropolisMapGenerator.Spec();
+            foreach (var spec in MapSkeletons.SkeletonSpecs())
+                yield return spec;
+            yield return MountainPeakMapGenerator.Spec();
+            yield return VolcanoTombMapGenerator.Spec();
+        }
+
+        [MenuItem("Tools/Risk of Magic/Maps/Update Player Spawn Sites (all maps)")]
+        public static void UpdateSpawnSites()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                return;
+            string previous = EditorSceneManager.GetActiveScene().path;
+            foreach (var spec in KnownMaps())
+            {
+                string path = ScenePathFor(spec.SceneName);
+                if (!File.Exists(path))
+                    continue;
+                var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+                foreach (var root in scene.GetRootGameObjects())
+                    if (root.name == "PlayerSpawns")
+                        Object.DestroyImmediate(root);
+                Physics.SyncTransforms();
+                var spawns = BuildPlayerSpawns(spec.PlayerSpawnSites);
+                foreach (var point in spawns.GetComponentsInChildren<PlayerSpawnPoint>(true))
+                {
+                    var p = point.transform.position;
+                    if (!NavMesh.SamplePosition(p, out _, 2f, NavMesh.AllAreas))
+                        Debug.LogWarning($"[Map] {spec.SceneName}: {point.transform.parent.name}/{point.name} is not on the NavMesh ({p}).", point);
+                    else if (!StageBounds.HasClearance(p, 0.4f, 1.8f))
+                        Debug.LogWarning($"[Map] {spec.SceneName}: {point.transform.parent.name}/{point.name} is blocked by a collider ({p}).", point);
+                }
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+                Debug.Log($"[Map] {spec.SceneName}: {spec.PlayerSpawnSites.Count} player spawn site(s).");
+            }
+            if (!string.IsNullOrEmpty(previous) && File.Exists(previous))
+                EditorSceneManager.OpenScene(previous);
         }
 
         internal static bool PrefabsReady(out GameObject player, out GameObject systems, out NetworkPrefabsList prefabList, out GameObject hud)
@@ -134,15 +249,8 @@ namespace RiskOfMagic.Editor
             surface.collectObjects = CollectObjects.Children;
             surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
 
-            var spawns = new GameObject("PlayerSpawns");
-            spawns.transform.SetPositionAndRotation(spec.PlayerSpawn, Quaternion.Euler(0f, spec.PlayerSpawnYaw, 0f));
-            for (int i = 0; i < 4; i++)
-            {
-                var point = new GameObject($"Spawn_{i}");
-                point.transform.SetParent(spawns.transform, false);
-                point.transform.localPosition = new Vector3((i - 1.5f) * 2.5f, 0.1f, 0f);
-                point.AddComponent<PlayerSpawnPoint>();
-            }
+            Physics.SyncTransforms();
+            BuildPlayerSpawns(spec.PlayerSpawnSites);
 
             var bootstrap = new GameObject("GameBootstrap").AddComponent<GameBootstrap>();
             var so = new SerializedObject(bootstrap);

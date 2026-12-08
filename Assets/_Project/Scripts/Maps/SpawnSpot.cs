@@ -16,7 +16,9 @@ namespace RiskOfMagic.Maps
         /// <summary>Candidate location of the secret's altar (MapSecret).</summary>
         SecretAltar,
         /// <summary>Mount of a cursed skull to destroy (SkullRitual). Not snapped to the NavMesh.</summary>
-        RitualSkull
+        RitualSkull,
+        /// <summary>Hidden treasure nook (caves, trapped vaults): chests bought with the stage budget fill these first.</summary>
+        Treasure
     }
 
     /// <summary>
@@ -69,6 +71,7 @@ namespace RiskOfMagic.Maps
                 SpawnSpotType.Merchant => new Color(1f, 0.8f, 0.2f),
                 SpawnSpotType.SecretFragment => new Color(0.3f, 0.9f, 1f),
                 SpawnSpotType.SecretAltar => new Color(1f, 0.35f, 0.8f),
+                SpawnSpotType.Treasure => new Color(1f, 0.55f, 0.1f),
                 _ => new Color(0.3f, 1f, 0.5f)
             };
             Gizmos.DrawWireSphere(transform.position + Vector3.up, 1f);

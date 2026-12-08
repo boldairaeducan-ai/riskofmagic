@@ -209,7 +209,7 @@ namespace RiskOfMagic.Run
                     player.Health.Revive(1f);
                 else if (fullHeal)
                     player.Health.Heal(player.Health.Max, ignoreModifiers: true);
-                player.TeleportToSpawnRpc();
+                player.TeleportToSpawnRpc(layoutSeed.Value);
             }
 
             SpawnTeleporter();
@@ -230,7 +230,9 @@ namespace RiskOfMagic.Run
             System.Predicate<Vector3> valid = p => StageBounds.HasClearance(p, teleporterClearance.x, teleporterClearance.y)
                                                    && StageBounds.IsReachableFromSpawn(p);
             Vector3 position;
-            if (SpawnSpot.TryPick(SpawnSpotType.Teleporter, out var spot, valid))
+            // Spots far from the stage's spawn site first (maps with several spawn sites).
+            if (SpawnSpot.TryPick(SpawnSpotType.Teleporter, out var spot, p => valid(p) && StageBounds.IsFarFromSpawns(p, teleporterMinDistanceFromSpawns))
+                || SpawnSpot.TryPick(SpawnSpotType.Teleporter, out spot, valid))
                 position = spot.position;
             else if (!bounds.TryGetRandomPoint(out position, teleporterMinDistanceFromSpawns, valid, attempts: 80) &&
                      !bounds.TryGetRandomPoint(out position, 0f, attempts: 60))
@@ -263,6 +265,9 @@ namespace RiskOfMagic.Run
             if (!IsServer)
                 ApplyLayoutLocally(current);
         }
+
+        /// <summary>Applies the layout (variants, player spawn site) if this peer has not yet; the NavMesh stays server-side.</summary>
+        public static void EnsureLayout(int seed) => ApplyLayoutLocally(seed);
 
         /// <summary>Clients only show the variants; the NavMesh is server-side.</summary>
         private static void ApplyLayoutLocally(int seed)

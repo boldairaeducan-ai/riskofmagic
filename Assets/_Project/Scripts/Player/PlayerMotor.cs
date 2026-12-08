@@ -19,6 +19,7 @@ namespace RiskOfMagic.Player
         private NetworkTransform networkTransform;
         private Vector3 velocity;
         private Vector3 externalVelocity;
+        private Vector3 windVelocity;
         private float lastGroundedTime = float.NegativeInfinity;
         private float lastJumpPressedTime = float.NegativeInfinity;
         private int jumpsUsed;
@@ -37,7 +38,7 @@ namespace RiskOfMagic.Player
         public bool IsGrounded { get; private set; }
         public bool IsSprinting { get; private set; }
         public bool IsDashing => Time.time < dashEndTime;
-        public Vector3 Velocity => velocity + externalVelocity;
+        public Vector3 Velocity => velocity + externalVelocity + windVelocity;
         /// <summary>Multiplicative modifier for buffs, items, skills.</summary>
         public float SpeedMultiplier { get; set; } = 1f;
         /// <summary>Added to the sprint multiplier (items).</summary>
@@ -85,6 +86,7 @@ namespace RiskOfMagic.Player
             controller.enabled = true;
             velocity = Vector3.zero;
             externalVelocity = Vector3.zero;
+            windVelocity = Vector3.zero;
         }
 
         private void Awake()
@@ -179,7 +181,11 @@ namespace RiskOfMagic.Player
                     velocity.y = dashVelocity.y;
             }
 
-            CollisionFlags flags = controller.Move((velocity + externalVelocity) * dt);
+            // Map wind gusts (WindGustZone): a drift that follows the gust, cancelled by obstacles upwind.
+            windVelocity = Vector3.MoveTowards(windVelocity, RiskOfMagic.Maps.WindGustZone.VelocityAt(transform.position, IsGrounded),
+                RiskOfMagic.Maps.WindGustZone.Acceleration * dt);
+
+            CollisionFlags flags = controller.Move((velocity + externalVelocity + windVelocity) * dt);
             if ((flags & CollisionFlags.Above) != 0 && velocity.y > 0f)
                 velocity.y = 0f;
         }

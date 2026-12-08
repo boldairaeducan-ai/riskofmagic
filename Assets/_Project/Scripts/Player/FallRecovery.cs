@@ -8,7 +8,7 @@ using UnityEngine;
 namespace RiskOfMagic.Player
 {
     /// <summary>
-    /// Out-of-map fall (below StageBounds.KillHeight): the owner (movement authority) teleports back to a safe ground
+    /// Out-of-map fall (below StageBounds.KillHeight) or plunge into lava (LavaSurface): the owner (movement authority) teleports back to a safe ground
     /// position from a moment ago, then the server applies a non-lethal penalty (% max health, ignores armor).
     /// </summary>
     [RequireComponent(typeof(PlayerAvatar))]
@@ -34,7 +34,7 @@ namespace RiskOfMagic.Player
             if (!IsSpawned || !IsOwner || StageBounds.Instance == null)
                 return;
 
-            if (StageBounds.IsBelowMap(transform.position))
+            if (StageBounds.IsBelowMap(transform.position) || RiskOfMagic.Maps.LavaSurface.IsSubmerged(transform.position))
             {
                 Recover();
                 return;
