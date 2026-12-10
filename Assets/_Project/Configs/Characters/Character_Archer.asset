@@ -16,8 +16,8 @@ MonoBehaviour:
   description: "Agile, double saut, d\xE9g\xE2ts \xE0 distance."
   bodyColor: {r: 0.3, g: 0.75, b: 0.35, a: 1}
   portrait: {fileID: 0}
-  maxHealth: 80
-  healthRegen: 0
+  maxHealth: 95
+  healthRegen: 0.6
   baseDamage: 10
   attackSpeed: 0.8
   critChance: 0.01

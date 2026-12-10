@@ -33,13 +33,16 @@ namespace RiskOfMagic.Core
             public float creditMultiplier = 1f;
             public float startingCredits = 40f;
             [Min(0f), Tooltip("Credits spent on idle enemies at stage start (scaled by sqrt(difficulty coefficient)).")] public float stagePopulationCredits = 110f;
-            [Min(0f)] public float populationMinDistanceFromSpawns = 45f;
+            [Min(0f)] public float populationMinDistanceFromSpawns = 60f;
             [Min(0f)] public float populationMinSpacing = 6f;
             [Tooltip("Outside events, wave enemies know a player immediately instead of waiting for detection.")] public bool wavesHuntPlayers;
             public Vector2 waveInterval = new(8f, 15f);
             [Header("Stage 1 (easier start)")]
             [Min(0f), Tooltip("Stage 1 (first loop): stage population and starting credits multiplier.")] public float firstStageCreditMultiplier = 0.8f;
             [Min(0.1f), Tooltip("Stage 1: wave interval multiplier (1.25 = waves 25% less often).")] public float firstStageWaveIntervalMultiplier = 1.25f;
+            [Header("Breather at stage start (no director waves, no credit income; teleporter event excluded)")]
+            [Min(0f), Tooltip("Stage 1 (first loop): seconds without director waves.")] public float firstStageGraceSeconds = 45f;
+            [Min(0f), Tooltip("Later stages: seconds without director waves.")] public float stageGraceSeconds = 20f;
             [Header("Wave fade-out (pushes players to move on)")]
             [Min(0f), Tooltip("Seconds into the stage before wave credits start to fade (teleporter event excluded).")] public float waveDecayStartSeconds = 240f;
             [Min(0f), Tooltip("Seconds into the stage when the fade reaches its floor.")] public float waveDecayEndSeconds = 480f;

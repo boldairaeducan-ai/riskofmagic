@@ -813,3 +813,17 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+  - name: Sanctum_Event
+    model: {fileID: 0}
+    keepPlaceholder: 0
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: 1
+    lifetime: 0
+  - name: Sanctum_Altar
+    model: {fileID: 0}
+    keepPlaceholder: 0
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: 1
+    lifetime: 0

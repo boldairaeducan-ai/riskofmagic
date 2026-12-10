@@ -38,6 +38,9 @@ namespace RiskOfMagic.Run
         [Header("Skull ritual (needs a SkullRitual + RitualSkull SpawnSpots in the map)")]
         [SerializeField] private NetworkObject ritualEventPrefab;
         [SerializeField] private NetworkObject ritualSkullPrefab;
+        [Header("Chaos Sanctum (needs a ChaosSanctum + SanctumBarriers + SanctumAltarSites in the map)")]
+        [SerializeField] private NetworkObject sanctumEventPrefab;
+        [SerializeField] private NetworkObject sanctumAltarPrefab;
         [Header("Arcane altar (soul shards → Arcanist), hidden from this stage on")]
         [SerializeField] private NetworkObject arcaneAltarPrefab;
         [SerializeField, Min(1)] private int arcaneAltarFromStage = 2;
@@ -86,6 +89,7 @@ namespace RiskOfMagic.Run
             SpawnMapEvents(bounds);
             SpawnSecret();
             SpawnSkullRitual();
+            SpawnSanctum();
             SpawnArcaneAltar(bounds);
         }
 
@@ -108,6 +112,52 @@ namespace RiskOfMagic.Run
                 return;
             }
             TrySpawn(arcaneAltarPrefab, false, SpawnSpotType.Interactable, bounds);
+        }
+
+        /// <summary>Sanctum event at the arena center + one chaos altar per barrier, on a random active site of its group.</summary>
+        private void SpawnSanctum()
+        {
+            var sanctum = RiskOfMagic.Run.Sanctum.ChaosSanctum.Current;
+            if (sanctum == null || sanctumEventPrefab == null || sanctumAltarPrefab == null)
+                return;
+            int barriers = 0;
+            foreach (var barrier in RiskOfMagic.Run.Sanctum.SanctumBarrier.All)
+                barriers = Mathf.Max(barriers, barrier.index + 1);
+            if (barriers == 0)
+            {
+                Debug.LogWarning("[InteractableSpawner] ChaosSanctum without any SanctumBarrier.", this);
+                return;
+            }
+
+            var eventInstance = Instantiate(sanctumEventPrefab, sanctum.transform.position, sanctum.transform.rotation);
+            if (eventInstance.TryGetComponent(out RiskOfMagic.Run.Sanctum.SanctumEvent sanctumEvent))
+                sanctumEvent.Setup(barriers);
+            eventInstance.Spawn(true);
+            spawned.Add(eventInstance);
+
+            var sites = FindObjectsByType<RiskOfMagic.Run.Sanctum.SanctumAltarSite>();
+            var altarSettings = sanctumAltarPrefab.TryGetComponent(out RiskOfMagic.Run.Sanctum.SanctumAltar altarTemplate) ? altarTemplate.Settings : null;
+            float health = altarSettings != null ? altarSettings.HealthAt(RunDifficulty.CurrentEnemyLevel) : 6000f;
+            for (int b = 0; b < barriers; b++)
+            {
+                var group = System.Array.FindAll(sites, s => s.barrier == b && s.isActiveAndEnabled);
+                if (group.Length == 0)
+                {
+                    Debug.LogWarning($"[InteractableSpawner] No SanctumAltarSite for barrier {b}: it opens at once.", this);
+                    if (sanctumEvent != null)
+                        sanctumEvent.OpenBarrier(b);
+                    continue;
+                }
+                var site = group[Random.Range(0, group.Length)];
+                Vector3 position = UnityEngine.AI.NavMesh.SamplePosition(site.transform.position, out var hit, 3f, UnityEngine.AI.NavMesh.AllAreas)
+                    ? hit.position : site.transform.position;
+                placed.Add(position);
+                var altar = Instantiate(sanctumAltarPrefab, position, site.transform.rotation);
+                if (altar.TryGetComponent(out RiskOfMagic.Run.Sanctum.SanctumAltar altarComponent))
+                    altarComponent.Setup(b, health);
+                altar.Spawn(true);
+                spawned.Add(altar);
+            }
         }
 
         /// <summary>Ritual event at the SkullRitual point + skulls on distinct random RitualSkull spots.</summary>

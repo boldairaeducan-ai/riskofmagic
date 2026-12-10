@@ -27,6 +27,10 @@ namespace RiskOfMagic.Player
         private float dashEndTime = float.NegativeInfinity;
         private bool dashIgnoresGravity;
         private bool warnedMissingConfig;
+        // Moving ground (FloatingRock): the player keeps its spot on it from one frame to the next.
+        private Transform platform;
+        private Vector3 platformLocalPoint;
+        private float platformYaw;
 
         public event Action Jumped;
         public event Action Landed;
@@ -87,6 +91,7 @@ namespace RiskOfMagic.Player
             velocity = Vector3.zero;
             externalVelocity = Vector3.zero;
             windVelocity = Vector3.zero;
+            platform = null;
         }
 
         private void Awake()
@@ -120,6 +125,8 @@ namespace RiskOfMagic.Player
                 IsSprinting = !IsSprinting;
             if (moveInput.y <= config.sprintForwardThreshold)
                 IsSprinting = false;
+
+            CarryOnPlatform();
 
             bool wasGrounded = IsGrounded;
             IsGrounded = controller.isGrounded;
@@ -185,9 +192,48 @@ namespace RiskOfMagic.Player
             windVelocity = Vector3.MoveTowards(windVelocity, RiskOfMagic.Maps.WindGustZone.VelocityAt(transform.position, IsGrounded),
                 RiskOfMagic.Maps.WindGustZone.Acceleration * dt);
 
+            groundHit = null;
             CollisionFlags flags = controller.Move((velocity + externalVelocity + windVelocity) * dt);
             if ((flags & CollisionFlags.Above) != 0 && velocity.y > 0f)
                 velocity.y = 0f;
+            RememberPlatform((flags & CollisionFlags.Below) != 0 ? groundHit : null);
+        }
+
+        private Collider groundHit;
+
+        private void OnControllerColliderHit(ControllerColliderHit hit)
+        {
+            if (hit.normal.y > 0.5f)
+                groundHit = hit.collider;
+        }
+
+        /// <summary>Keeps the point of the moving rock under the player (and its turn) for the next frame.</summary>
+        private void RememberPlatform(Collider ground)
+        {
+            var rock = ground != null ? ground.GetComponentInParent<RiskOfMagic.Maps.FloatingRock>() : null;
+            platform = rock != null ? rock.transform : null;
+            if (platform == null)
+                return;
+            platformLocalPoint = platform.InverseTransformPoint(transform.position);
+            platformYaw = platform.eulerAngles.y;
+        }
+
+        /// <summary>Moves the player with the rock it stood on last frame (position and yaw).</summary>
+        private void CarryOnPlatform()
+        {
+            if (platform == null)
+                return;
+            if (!platform.gameObject.activeInHierarchy)
+            {
+                platform = null;
+                return;
+            }
+            Vector3 delta = platform.TransformPoint(platformLocalPoint) - transform.position;
+            float turn = Mathf.DeltaAngle(platformYaw, platform.eulerAngles.y);
+            if (Mathf.Abs(turn) > 0.001f)
+                transform.Rotate(0f, turn, 0f, Space.World);
+            if (delta.sqrMagnitude > 0.000001f && delta.sqrMagnitude < 4f)
+                controller.Move(delta);
         }
     }
 }

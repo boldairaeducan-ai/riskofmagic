@@ -14,6 +14,7 @@ namespace RiskOfMagic.Editor
         public const string AssetPath = "Assets/_Project/Configs/Maps/ForestMapSettings.asset";
 
         [Header("Général")]
+        [Range(0.5f, 2f), Tooltip("Échelle de toute la carte autour de son centre (bâtiments, ponts, relief, lumières compris ; les joueurs gardent leur taille). 1 = taille d'origine.")] public float mapScale = 1f;
         [Tooltip("Décale le bruit du relief et des clairières (0 = relief actuel).")] public int terrainSeed;
         [Tooltip("Placement du décor (arbres, rochers, sous-bois).")] public int decorSeed = 4242;
 

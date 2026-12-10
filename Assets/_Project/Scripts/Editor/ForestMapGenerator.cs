@@ -134,6 +134,7 @@ namespace RiskOfMagic.Editor
             var spec = new MapTools.MapSpec
             {
                 SceneName = SceneName,
+                Scale = S.mapScale,
                 BoundsCenter = new Vector3(0f, 22f, 0f),
                 BoundsSize = new Vector3((RimStart + 6f) * 2f, 70f, (RimStart + 6f) * 2f),
                 PlayerSpawnSites = { new MapTools.SpawnSite(Spawn.x, Spawn.y, 45f) },

@@ -37,7 +37,7 @@ namespace RiskOfMagic.Editor
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
                 return;
 
-            var specs = new[] { ForestMapGenerator.Spec(), NecropolisMapGenerator.Spec(), MountainPeakMapGenerator.Spec(), VolcanoTombMapGenerator.Spec(), ChaosSanctum() };
+            var specs = new[] { ForestMapGenerator.Spec(), NecropolisMapGenerator.Spec(), MountainPeakMapGenerator.Spec(), VolcanoTombMapGenerator.Spec(), ChaosSanctumMapGenerator.Spec() };
             var existing = specs.Where(s => File.Exists(MapTools.ScenePathFor(s.SceneName))).Select(s => s.SceneName).ToList();
             bool overwrite = existing.Count == 0 || EditorUtility.DisplayDialog("Map skeletons",
                 $"Ces cartes existent déjà :\n{string.Join("\n", existing)}\n\nLes écraser (level design perdu) ?", "Écraser", "Garder les existantes");
@@ -65,62 +65,12 @@ namespace RiskOfMagic.Editor
 
         // Volcano Tomb: VolcanoTombMapGenerator (lava lakes, bridges, caves, trapped temple).
 
+        // Chaos Sanctum: ChaosSanctumMapGenerator (hell descent, altars and barriers, floating rocks, pylon arena).
+
         /// <summary>The greybox maps still generated here (for the spawn site update).</summary>
         internal static IEnumerable<MapTools.MapSpec> SkeletonSpecs()
         {
-            yield return ChaosSanctum();
-        }
-
-        // ================================================================ Chaos Sanctum (final stage)
-
-        private static MapTools.MapSpec ChaosSanctum()
-        {
-            return new MapTools.MapSpec
-            {
-                SceneName = "Map_ChaosSanctum",
-                BoundsCenter = new Vector3(0f, 8f, 0f),
-                BoundsSize = new Vector3(140f, 24f, 140f),
-                PlayerSpawnSites = { new MapTools.SpawnSite(new Vector3(0f, 0f, -55f), 0f), new MapTools.SpawnSite(new Vector3(55f, 0f, 0f), 270f), new MapTools.SpawnSite(new Vector3(-55f, 0f, 0f), 90f), new MapTools.SpawnSite(new Vector3(0f, 0f, 55f), 180f) },
-                BuildLevel = level =>
-                {
-                    var rng = new Random(505);
-                    var floor = M("SanctumFloor", new Color(0.18f, 0.12f, 0.22f));
-                    var stone = M("SanctumStone", new Color(0.3f, 0.22f, 0.36f));
-                    var glow = M("SanctumGlow", new Color(0.8f, 0.2f, 0.7f), unlit: true);
-
-                    Cylinder(level, "Arena", new Vector3(0f, -2f, 0f), 140f, 2f, floor);
-                    Ring(level, "OuterWall", Vector3.zero, 70f, 28, (p, i) =>
-                    {
-                        var wall = Block(level, $"OuterWall_{i}", p + Vector3.up * 6f, new Vector3(17f, 12f, 2f), stone);
-                        wall.transform.rotation = Quaternion.LookRotation(-p.normalized);
-                    });
-                    var dais = Cylinder(level, "Dais", new Vector3(0f, 0f, 0f), 24f, 0.25f, stone);
-                    Cylinder(level, "DaisRune", new Vector3(0f, 0.26f, 0f), 18f, 0.02f, glow).GetComponent<Collider>().enabled = false;
-                    Ring(level, "Pillar", Vector3.zero, 40f, 8, (p, i) => Cylinder(level, $"Pillar_{i}", p, 3f, 14f, stone));
-                    for (int g = 0; g < 4; g++)
-                    {
-                        float angle = (g * 90f + 45f) * Mathf.Deg2Rad;
-                        var center = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * 25f;
-                        Variants(level, $"Cover_{g}", true, option =>
-                        {
-                            for (int i = 0; i < 3; i++)
-                                Block(option, $"Block_{i}", center + new Vector3(Range(rng, -4f, 4f), 1.2f, Range(rng, -4f, 4f)),
-                                    new Vector3(Range(rng, 2f, 4f), 2.4f, Range(rng, 2f, 4f)), stone, Range(rng, 0f, 90f));
-                        });
-                    }
-                    _ = dais;
-
-                    var spots = Group(level, "SpawnSpots");
-                    Spot(spots, SpawnSpotType.Teleporter, new Vector3(0f, 0.25f, 4f));
-                    Spot(spots, SpawnSpotType.Merchant, new Vector3(-20f, 0f, -48f));
-                    for (int i = 0; i < 8; i++)
-                    {
-                        float angle = (i * 45f + 22.5f) * Mathf.Deg2Rad;
-                        Spot(spots, SpawnSpotType.Interactable, new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * 52f);
-                    }
-                },
-                Atmosphere = _ => Atmosphere(new Color(0.16f, 0.08f, 0.2f), 0.008f, new Color(0.85f, 0.5f, 1f), 0.7f, new Color(0.2f, 0.12f, 0.25f))
-            };
+            yield break;
         }
 
         // ================================================================ Helpers

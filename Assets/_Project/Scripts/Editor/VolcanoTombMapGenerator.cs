@@ -137,7 +137,7 @@ namespace RiskOfMagic.Editor
         }
 
         /// <summary>Temple entrance (stylobate, south side): every spawn and spot must walk there (Map Generators validation).</summary>
-        internal static Vector3 ValidationReference => new(0f, TempleFloor, -10f);
+        internal static Vector3 ValidationReference => new Vector3(0f, TempleFloor, -10f) * S.mapScale;
 
         internal static MapTools.MapSpec Spec()
         {
@@ -145,6 +145,7 @@ namespace RiskOfMagic.Editor
             var spec = new MapTools.MapSpec
             {
                 SceneName = SceneName,
+                Scale = S.mapScale,
                 BoundsCenter = new Vector3(0f, 22f, 0f),
                 BoundsSize = new Vector3(200f, 44f, 200f),
                 BuildLevel = Build,

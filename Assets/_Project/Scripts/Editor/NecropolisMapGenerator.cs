@@ -93,6 +93,7 @@ namespace RiskOfMagic.Editor
         internal static MapTools.MapSpec Spec() => new()
         {
             SceneName = SceneName,
+            Scale = NecropolisMapSettings.Load().mapScale,
             BoundsCenter = new Vector3(0f, Mathf.Max(30f, SummitY + 10f) * 0.5f - 2f, 0f),
             BoundsSize = new Vector3((RoomStart + RoomDepth + 6f) * 2f, Mathf.Max(30f, SummitY + 10f), (RoomStart + RoomDepth + 6f) * 2f),
             // Vestibule + three stretches of the ring corridor (facing the hall through its openings).

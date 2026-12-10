@@ -250,7 +250,8 @@ namespace RiskOfMagic.Editor
                 float creditsPerSecond = creditMultiplier * (hard ? hardCredits : 1f) * 0.75f * (1f + 0.4f * coefficient) * (players + 1) * 0.5f;
                 float spawnsPerSecond = creditsPerSecond / cost;
                 float stageSeconds = stageMinutes * 60f;
-                float exploreSeconds = Mathf.Max(0f, stageSeconds - chargeSeconds);
+                float grace = s == 1 ? director.firstStageGraceSeconds : director.stageGraceSeconds; // CombatDirector breather
+                float exploreSeconds = Mathf.Max(0f, stageSeconds - chargeSeconds - grace);
                 float waveCredits = creditsPerSecond * (FadedSeconds(exploreSeconds, director) + Mathf.Min(chargeSeconds, stageSeconds) * eventCredits);
                 float stageCreditMult = s == 1 ? director.firstStageCreditMultiplier
                     : Mathf.Min(director.maxItemCreditMultiplier, 1f + director.creditsPerItem * items);

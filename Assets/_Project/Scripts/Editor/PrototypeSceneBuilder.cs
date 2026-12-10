@@ -65,11 +65,11 @@ namespace RiskOfMagic.Editor
 
         private sealed class ProjectileSet
         {
-            public ProjectileDefinition Arrow, PiercingArrow, FireBolt, FrostOrb, EnemyBolt, ArcaneMissile, Firebomb, ArcaneBolt, PoisonDart, SpiderSpit, Boulder, ChaosBolt, Meteor,
+            public ProjectileDefinition Arrow, PiercingShot, PiercingArrow, FireBolt, FrostOrb, EnemyBolt, ArcaneMissile, Firebomb, ArcaneBolt, PoisonDart, SpiderSpit, Boulder, ChaosBolt, Meteor,
                 FireArrow, FrostArrow, ExplosiveArrow, Axe, ArcaneShard, ArcaneFrostOrb,
                 HolyHammer, RadiantWave, ThrowingDagger, HeavyDagger;
             public DotEffect Poison;
-            public List<ProjectileDefinition> All => new() { Arrow, PiercingArrow, FireBolt, FrostOrb, EnemyBolt, ArcaneMissile, Firebomb, ArcaneBolt, PoisonDart, SpiderSpit, Boulder, ChaosBolt, Meteor,
+            public List<ProjectileDefinition> All => new() { Arrow, PiercingShot, PiercingArrow, FireBolt, FrostOrb, EnemyBolt, ArcaneMissile, Firebomb, ArcaneBolt, PoisonDart, SpiderSpit, Boulder, ChaosBolt, Meteor,
                 FireArrow, FrostArrow, ExplosiveArrow, Axe, ArcaneShard, ArcaneFrostOrb,
                 HolyHammer, RadiantWave, ThrowingDagger, HeavyDagger };
         }
@@ -229,6 +229,11 @@ namespace RiskOfMagic.Editor
             var ritualSkull = BuildRitualSkullPrefab();
             prefabList.Add(new NetworkPrefab { Prefab = ritualEvent });
             prefabList.Add(new NetworkPrefab { Prefab = ritualSkull });
+            // Chaos Sanctum: barrier event at the arena + one chaos altar per barrier (map ChaosSanctum).
+            var sanctumEvent = BuildSanctumEventPrefab();
+            var sanctumAltar = BuildSanctumAltarPrefab();
+            prefabList.Add(new NetworkPrefab { Prefab = sanctumEvent });
+            prefabList.Add(new NetworkPrefab { Prefab = sanctumAltar });
             var arcaneAltar = BuildArcaneAltarPrefab();
             var reaper = BuildReaperPrefab();
             prefabList.Add(new NetworkPrefab { Prefab = reaper });
@@ -237,7 +242,7 @@ namespace RiskOfMagic.Editor
             var gameSystems = BuildGameSystemsPrefab(cards, new[]
             {
                 (smallChest, 12), (largeChest, 3), (choiceChest, 3), (barrel, 3), (shrine, 2), (merchant, 1)
-            }, teleporter, mapEvents, secretAltar, secretFragment, ritualEvent, ritualSkull, arcaneAltar, reaper);
+            }, teleporter, mapEvents, secretAltar, secretFragment, ritualEvent, ritualSkull, sanctumEvent, sanctumAltar, arcaneAltar, reaper);
             prefabList.Add(new NetworkPrefab { Prefab = gameSystems });
             EditorUtility.SetDirty(prefabList);
 
@@ -315,6 +320,7 @@ namespace RiskOfMagic.Editor
             var set = new ProjectileSet
             {
                 Arrow = ProjectileAsset("Projectile_Arrow", new Color(0.9f, 0.8f, 0.5f), 0.15f, vfx.Impact),
+                PiercingShot = ProjectileAsset("Projectile_ArrowPiercingShot", new Color(1f, 0.9f, 0.45f), 0.17f, vfx.Impact),
                 PiercingArrow = ProjectileAsset("Projectile_PiercingArrow", new Color(1f, 0.85f, 0.2f), 0.25f, vfx.Impact),
                 FireBolt = ProjectileAsset("Projectile_FireBolt", new Color(1f, 0.45f, 0.1f), 0.35f, vfx.Impact),
                 FrostOrb = ProjectileAsset("Projectile_FrostOrb", new Color(0.5f, 0.85f, 1f), 0.5f, vfx.FrostBurst),
@@ -342,6 +348,7 @@ namespace RiskOfMagic.Editor
             };
 
             Configure(set.Arrow, speed: 110f, gravity: 6f, lifetime: 2f, radius: 0.1f);
+            Configure(set.PiercingShot, speed: 110f, gravity: 6f, lifetime: 2f, radius: 0.1f, pierce: 1); // Tir rapide: every 3rd arrow
             Configure(set.PiercingArrow, speed: 160f, gravity: 0f, lifetime: 1.5f, radius: 0.25f, pierce: 10);
             Configure(set.FireBolt, speed: 70f, gravity: 0f, lifetime: 2f, radius: 0.2f, explosion: 1.5f);
             Configure(set.FrostOrb, speed: 40f, gravity: 0f, lifetime: 1.5f, radius: 0.3f, explosion: 3f, explodeOnExpire: true);
@@ -453,10 +460,12 @@ namespace RiskOfMagic.Editor
         private static List<CharacterDefinition> BuildCharacters(ProjectileSet p, VfxSet vfx)
         {
             // Archer
-            var rapidShot = Skill<ProjectileSkill>("Archer_RapidShot", "Tir rapide", "Flèches en continu. 100% de dégâts.",
+            var rapidShot = Skill<ProjectileSkill>("Archer_RapidShot", "Tir rapide", "Flèches en continu. 120% de dégâts. Une flèche sur trois transperce un ennemi.",
                 SkillActivationMode.Hold, cooldown: 0f, cast: 0.4f, attackSpeed: true);
             rapidShot.projectile = p.Arrow;
-            rapidShot.damageCoefficient = 1.0f;
+            rapidShot.damageCoefficient = 1.2f;
+            rapidShot.specialShotEvery = 3;
+            rapidShot.specialProjectile = p.PiercingShot;
 
             var piercing = Skill<ProjectileSkill>("Archer_PiercingArrow", "Flèche perforante", "Charger pour transpercer les ennemis. 150-500%.",
                 SkillActivationMode.Charge, cooldown: 6f, cast: 0.3f);
@@ -468,7 +477,7 @@ namespace RiskOfMagic.Editor
             piercing.maxChargeScale = 1.6f;
 
             var roll = Skill<DashSkill>("Archer_Roll", "Roulade", "Esquive rapide dans la direction de déplacement.",
-                SkillActivationMode.Press, cooldown: 5f, cast: 0f);
+                SkillActivationMode.Press, cooldown: 4f, cast: 0f);
             roll.direction = DashDirection.MoveInput;
             roll.speed = 28f;
             roll.duration = 0.22f;
@@ -645,7 +654,7 @@ namespace RiskOfMagic.Editor
             var characters = new List<CharacterDefinition>
             {
                 Character("Character_Archer", "Archer", "Agile, double saut, dégâts à distance.", new Color(0.3f, 0.75f, 0.35f),
-                    80f, Movement("Movement_Archer", 6.375f, 2), rapidShot, piercing, roll, rain),
+                    95f, Movement("Movement_Archer", 6.375f, 2), rapidShot, piercing, roll, rain),
                 Character("Character_Warrior", "Guerrier", "Robuste, combat au corps à corps.", new Color(0.8f, 0.3f, 0.25f),
                     130f, Movement("Movement_Warrior", 5.95f, 1), combo, whirlwind, charge, leap),
                 Character("Character_Arcanist", "Arcaniste", "Projectiles chercheurs, contrôle et protection.", new Color(0.6f, 0.35f, 0.95f),
@@ -653,6 +662,7 @@ namespace RiskOfMagic.Editor
                 Character("Character_Druid", "Druide", "Maître de la nature, à distance : saignements, foudre et flammes. Kit poison en alternative.",
                     new Color(0.25f, 0.55f, 0.2f), 100f, Movement("Movement_Druid", 6.12f, 1), vineWhip, lightning, ravens, breath)
             };
+            characters[0].healthRegen = 0.6f; // archer
             var warrior = characters[1];
             warrior.baseDamage = 11f;
             warrior.usesFury = true;
@@ -2644,7 +2654,7 @@ namespace RiskOfMagic.Editor
 
         private static GameObject BuildGameSystemsPrefab(List<SpawnCard> cards, (GameObject prefab, int count)[] entries, GameObject teleporter,
             (MapEventType type, GameObject prefab)[] mapEvents, GameObject secretAltar, GameObject secretFragment,
-            GameObject ritualEvent, GameObject ritualSkull, GameObject arcaneAltar, GameObject reaper)
+            GameObject ritualEvent, GameObject ritualSkull, GameObject sanctumEvent, GameObject sanctumAltar, GameObject arcaneAltar, GameObject reaper)
         {
             var root = new GameObject("GameSystems");
             root.AddComponent<NetworkObject>();
@@ -2681,6 +2691,8 @@ namespace RiskOfMagic.Editor
                 so.FindProperty("secretFragmentPrefab").objectReferenceValue = secretFragment.GetComponent<NetworkObject>();
                 so.FindProperty("ritualEventPrefab").objectReferenceValue = ritualEvent.GetComponent<NetworkObject>();
                 so.FindProperty("ritualSkullPrefab").objectReferenceValue = ritualSkull.GetComponent<NetworkObject>();
+                so.FindProperty("sanctumEventPrefab").objectReferenceValue = sanctumEvent.GetComponent<NetworkObject>();
+                so.FindProperty("sanctumAltarPrefab").objectReferenceValue = sanctumAltar.GetComponent<NetworkObject>();
                 so.FindProperty("arcaneAltarPrefab").objectReferenceValue = arcaneAltar.GetComponent<NetworkObject>();
                 var events = so.FindProperty("mapEvents");
                 events.arraySize = mapEvents.Length;

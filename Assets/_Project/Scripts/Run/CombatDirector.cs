@@ -76,6 +76,7 @@ namespace RiskOfMagic.Run
 
         private static RiskOfMagic.Core.GameBalance.DirectorBalance Balance => RiskOfMagic.Core.GameBalance.Instance.director;
         private static bool IsFirstStage => StageManager.Instance == null || StageManager.Instance.StageNumber <= 1;
+        private static float GraceSeconds => IsFirstStage ? Balance.firstStageGraceSeconds : Balance.stageGraceSeconds;
 
         /// <summary>
         /// Stage-start budget multiplier (population + starting credits): lower on stage 1, then grows with the average
@@ -117,6 +118,12 @@ namespace RiskOfMagic.Run
         /// <summary>Server only. No credits nor waves while paused (game over).</summary>
         public bool Paused { get; set; }
 
+        /// <summary>Server only. Final fight of the Chaos Sanctum: no credits, waves, reapers nor map event spawns.</summary>
+        public bool BossFightLock { get; set; }
+
+        /// <summary>Server: enemy spawns other than the bosses (and their own summons) are forbidden.</summary>
+        public static bool SpawnsLocked => Instance != null && Instance.BossFightLock;
+
         /// <summary>Server only.</summary>
         public event Action<EnemyActor> EnemySpawned;
 
@@ -156,7 +163,7 @@ namespace RiskOfMagic.Run
         private void OnEnemyKilled(EnemyActor enemy, DamageInfo killingBlow)
         {
             var balance = RiskOfMagic.Core.GameBalance.Instance.runes;
-            if (!Runes.Reapers || reaperPrefab == null || enemy == null || enemy.IsIllusion || StageCleared
+            if (!Runes.Reapers || reaperPrefab == null || enemy == null || enemy.IsIllusion || StageCleared || BossFightLock
                 || Reaper.ActiveCount >= balance.reaperMax || Random.value >= balance.reaperChance)
                 return;
             var reaper = Instantiate(reaperPrefab, enemy.transform.position + Vector3.up * 0.2f, enemy.transform.rotation);
@@ -173,6 +180,7 @@ namespace RiskOfMagic.Run
             EventActive = false;
             StageCleared = false;
             EventCreditMultiplier = 1f;
+            BossFightLock = false;
             Diagnose($"Stage {(StageManager.Instance != null ? StageManager.Instance.StageNumber : 1)}: stage credits x{multiplier:0.00}.");
             Paused = false;
             PopulateStage();
@@ -199,7 +207,7 @@ namespace RiskOfMagic.Run
             {
                 var card = PickCard(budget, RunDifficulty.CurrentProgress * RunDifficulty.CurrentUnlockMultiplier);
                 if (card == null || !bounds.TryGetRandomPoint(out var position, populationMinDistanceFromSpawns,
-                        p => StageBounds.IsFarFrom(p, populationPoints, populationMinSpacing)))
+                        p => StageBounds.IsFarFrom(p, populationPoints, populationMinSpacing) && !Sanctum.ChaosSanctum.BlocksSpawn(p)))
                     break;
                 populationPoints.Add(position);
                 Spawn(card, position, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f), level);
@@ -236,7 +244,10 @@ namespace RiskOfMagic.Run
 
         private void Update()
         {
-            if (!IsSpawned || Paused || StageCleared || PlayerAvatar.All.Count == 0)
+            if (!IsSpawned || Paused || BossFightLock || StageCleared || PlayerAvatar.All.Count == 0)
+                return;
+            // Breather: no wave and no credit income right after arriving (the teleporter event starts the waves at once).
+            if (!EventActive && !IsEventActive && Time.time - stageStartTime < GraceSeconds)
                 return;
 
             float coefficient = RunDifficulty.CurrentCoefficient;
@@ -318,6 +329,9 @@ namespace RiskOfMagic.Run
         /// <summary>Server. Random card unlocked at the current progress, whatever its cost (map events).</summary>
         public SpawnCard PickUnlockedCard() => PickCard(float.MaxValue, RunDifficulty.CurrentProgress * RunDifficulty.CurrentUnlockMultiplier);
 
+        /// <summary>Server. Random unlocked card costing at most budget (altar guardians and waves).</summary>
+        public SpawnCard PickAffordableCard(float budget) => PickCard(budget, RunDifficulty.CurrentProgress * RunDifficulty.CurrentUnlockMultiplier);
+
         private SpawnCard PickCard(float budget, float progress)
         {
             candidates.Clear();
@@ -387,7 +401,7 @@ namespace RiskOfMagic.Run
                 {
                     Vector2 offset = Random.insideUnitCircle * 6f;
                     if (NavMesh.SamplePosition(groupCenter.Value + new Vector3(offset.x, 0f, offset.y), out var hit, navMeshSampleRadius, NavMesh.AllAreas)
-                        && IsFarFromPlayers(hit.position, out nearestPlayer))
+                        && IsFarFromPlayers(hit.position, out nearestPlayer) && !Sanctum.ChaosSanctum.BlocksSpawn(hit.position))
                     {
                         position = hit.position;
                         return true;
@@ -396,7 +410,7 @@ namespace RiskOfMagic.Run
             }
 
             var bounds = StageBounds.Instance;
-            if (bounds != null && bounds.TryGetRandomPoint(out position, 0f, p => IsFarFromPlayers(p, out _), placementAttempts * 4))
+            if (bounds != null && bounds.TryGetRandomPoint(out position, 0f, p => IsFarFromPlayers(p, out _) && !Sanctum.ChaosSanctum.BlocksSpawn(p), placementAttempts * 4))
                 return IsFarFromPlayers(position, out nearestPlayer);
             return false;
         }

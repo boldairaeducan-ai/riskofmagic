@@ -26,12 +26,14 @@ MonoBehaviour:
     creditMultiplier: 1
     startingCredits: 40
     stagePopulationCredits: 110
-    populationMinDistanceFromSpawns: 45
+    populationMinDistanceFromSpawns: 60
     populationMinSpacing: 6
     wavesHuntPlayers: 0
     waveInterval: {x: 8, y: 15}
     firstStageCreditMultiplier: 0.8
     firstStageWaveIntervalMultiplier: 1.25
+    firstStageGraceSeconds: 45
+    stageGraceSeconds: 20
     waveDecayStartSeconds: 240
     waveDecayEndSeconds: 480
     waveDecayFloor: 0.15

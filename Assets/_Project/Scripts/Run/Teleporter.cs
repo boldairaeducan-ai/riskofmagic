@@ -75,6 +75,10 @@ namespace RiskOfMagic.Run
 
         private static bool IsFinalStage => StageManager.Instance != null && StageManager.Instance.IsFinalStage;
 
+        /// <summary>Chaos Sanctum (ChaosSanctum in the scene): the teleporter is the Sanctuary, no charge, no other enemy during the fight.</summary>
+        private static bool SanctumMode => Sanctum.ChaosSanctum.Current != null;
+        private static bool ArenaClosed => Sanctum.SanctumEvent.Instance != null && Sanctum.SanctumEvent.Instance.ArenaClosed;
+
         // Last boss of the previous event: never picked twice in a row (when there is an alternative).
         private static SpawnCard lastBossCard;
 
@@ -119,11 +123,11 @@ namespace RiskOfMagic.Run
         // ---------------------------------------------------------------- Interaction
 
         public bool CanInteract(PlayerAvatar player)
-            => player.IsAlive && (state.Value == TeleporterState.Idle || state.Value == TeleporterState.Ready);
+            => player.IsAlive && (state.Value == TeleporterState.Idle || state.Value == TeleporterState.Ready) && !(SanctumMode && ArenaClosed);
 
         public string GetPrompt(PlayerAvatar player) => state.Value switch
         {
-            TeleporterState.Idle => "[E] Activer le téléporteur",
+            TeleporterState.Idle => SanctumMode ? "[E] Réveiller le Sanctuaire" : "[E] Activer le téléporteur",
             TeleporterState.Ready => IsFinalStage ? "[E] Continuer : nouvelle boucle (difficulté conservée)" : "[E] Passer à l'étape suivante",
             _ => string.Empty
         };
@@ -146,10 +150,26 @@ namespace RiskOfMagic.Run
             charge.Value = 0f;
             if (CombatDirector.Instance != null)
             {
-                CombatDirector.Instance.EventCreditMultiplier = eventCreditMultiplier;
+                CombatDirector.Instance.EventCreditMultiplier = SanctumMode ? 1f : eventCreditMultiplier;
                 CombatDirector.Instance.EventActive = true;
+                CombatDirector.Instance.BossFightLock = SanctumMode;
             }
+            if (SanctumMode)
+                BanishEnemies();
             SpawnBosses();
+        }
+
+        /// <summary>Server, Sanctuary woken: every enemy on the map vanishes (the final boss comes alone).</summary>
+        private static void BanishEnemies()
+        {
+            if (Sanctum.SanctumEvent.Instance != null)
+            {
+                Sanctum.SanctumEvent.Instance.BanishEnemies();
+                return;
+            }
+            foreach (var enemy in new List<EnemyActor>(EnemyActor.Active))
+                if (enemy != null && enemy.IsSpawned)
+                    enemy.NetworkObject.Despawn();
         }
 
         private void SpawnBosses()
@@ -242,7 +262,9 @@ namespace RiskOfMagic.Run
 
             if (state.Value == TeleporterState.Charging)
             {
-                if (AnyLivingPlayerInside())
+                if (SanctumMode)
+                    charge.Value = 1f; // the Sanctuary: the fight is the whole event
+                else if (AnyLivingPlayerInside())
                     charge.Value = Mathf.Min(1f, charge.Value + Time.deltaTime / chargeDuration);
                 if (charge.Value >= 1f)
                     state.Value = TeleporterState.Charged;

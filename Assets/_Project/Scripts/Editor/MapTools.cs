@@ -50,6 +50,8 @@ namespace RiskOfMagic.Editor
             public System.Action<Transform> BuildLevel;
             /// <summary>Optional: lighting, fog, weather (scene is active).</summary>
             public System.Action<Transform> Atmosphere;
+            /// <summary>Uniform scale of the whole level around the origin (players keep their size); bounds and spawns follow.</summary>
+            public float Scale = 1f;
         }
 
         /// <summary>Where the players appear: x/z, optional ground height hint (NaN = terrain or highest ground), facing yaw.</summary>
@@ -66,6 +68,9 @@ namespace RiskOfMagic.Editor
 
             /// <summary>On the terrain (or the highest ground) at x/z.</summary>
             public SpawnSite(float x, float z, float yaw) : this(new Vector3(x, float.NaN, z), yaw) { }
+
+            /// <summary>Same site in a level scaled around the origin.</summary>
+            public SpawnSite Scaled(float scale) => new(Position * scale, Yaw);
 
             /// <summary>On the terrain at x/z, looking toward the map center.</summary>
             public static SpawnSite FacingCenter(float x, float z) => new(x, z, Mathf.Atan2(-x, -z) * Mathf.Rad2Deg);
@@ -133,6 +138,7 @@ namespace RiskOfMagic.Editor
                 yield return spec;
             yield return MountainPeakMapGenerator.Spec();
             yield return VolcanoTombMapGenerator.Spec();
+            yield return ChaosSanctumMapGenerator.Spec();
         }
 
         [MenuItem("Tools/Risk of Magic/Maps/Update Player Spawn Sites (all maps)")]
@@ -151,7 +157,7 @@ namespace RiskOfMagic.Editor
                     if (root.name == "PlayerSpawns")
                         Object.DestroyImmediate(root);
                 Physics.SyncTransforms();
-                var spawns = BuildPlayerSpawns(spec.PlayerSpawnSites);
+                var spawns = BuildPlayerSpawns(spec.PlayerSpawnSites.Select(s => s.Scaled(spec.Scale > 0.01f ? spec.Scale : 1f)).ToList());
                 foreach (var point in spawns.GetComponentsInChildren<PlayerSpawnPoint>(true))
                 {
                     var p = point.transform.position;
@@ -238,19 +244,22 @@ namespace RiskOfMagic.Editor
             var level = new GameObject("Level");
             var bounds = level.AddComponent<StageBounds>();
             var boundsSo = new SerializedObject(bounds);
-            boundsSo.FindProperty("center").vector3Value = spec.BoundsCenter;
-            boundsSo.FindProperty("size").vector3Value = spec.BoundsSize;
+            float scale = spec.Scale > 0.01f ? spec.Scale : 1f;
+            boundsSo.FindProperty("center").vector3Value = spec.BoundsCenter * scale;
+            boundsSo.FindProperty("size").vector3Value = spec.BoundsSize * scale;
             boundsSo.ApplyModifiedPropertiesWithoutUndo();
             level.AddComponent<MapLayout>();
             level.AddComponent<MapLayoutClientSync>();
             spec.BuildLevel?.Invoke(level.transform);
+            if (!Mathf.Approximately(scale, 1f))
+                ScaleLevel(level.transform, scale);
 
             var surface = level.AddComponent<NavMeshSurface>();
             surface.collectObjects = CollectObjects.Children;
             surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
 
             Physics.SyncTransforms();
-            BuildPlayerSpawns(spec.PlayerSpawnSites);
+            BuildPlayerSpawns(spec.PlayerSpawnSites.Select(s => s.Scaled(scale)).ToList());
 
             var bootstrap = new GameObject("GameBootstrap").AddComponent<GameBootstrap>();
             var so = new SerializedObject(bootstrap);
@@ -296,6 +305,61 @@ namespace RiskOfMagic.Editor
             }
             Debug.Log($"[Risk of Magic] Map created at {path} (in the build). Add '{spec.SceneName}' to {RotationPath} to play it.");
             return path;
+        }
+
+        /// <summary>
+        /// Scales the generated level uniformly around the origin: every direct child moves and grows, terrains are resized
+        /// (their transform scale is ignored), and the world-space values that do not follow a transform are scaled too.
+        /// </summary>
+        private static void ScaleLevel(Transform level, float scale)
+        {
+            var terrains = level.GetComponentsInChildren<Terrain>(true);
+            foreach (var terrain in terrains)
+                terrain.transform.SetParent(level, true);
+            for (int i = 0; i < level.childCount; i++)
+            {
+                var child = level.GetChild(i);
+                if (child.TryGetComponent(out Terrain terrain))
+                {
+                    terrain.terrainData.size *= scale;
+                    child.localPosition *= scale;
+                    EditorUtility.SetDirty(terrain.terrainData);
+                    terrain.Flush();
+                    continue;
+                }
+                child.localPosition *= scale;
+                child.localScale *= scale;
+            }
+            foreach (var light in level.GetComponentsInChildren<Light>(true))
+                if (light.type != LightType.Directional)
+                    light.range *= scale;
+            foreach (var particles in level.GetComponentsInChildren<ParticleSystem>(true))
+            {
+                var main = particles.main;
+                main.scalingMode = ParticleSystemScalingMode.Hierarchy;
+            }
+            ScaleField<LavaSurface>(level, "halfExtents", scale);
+            ScaleField<FloatingRock>(level, "scatteredOffset", scale);
+            ScaleField<RiskOfMagic.Run.Sanctum.ChaosSanctum>(level, "arenaRadius", scale);
+            AssetDatabase.SaveAssets();
+        }
+
+        private static void ScaleField<T>(Transform level, string field, float scale) where T : Component
+        {
+            foreach (var component in level.GetComponentsInChildren<T>(true))
+            {
+                var so = new SerializedObject(component);
+                var property = so.FindProperty(field);
+                if (property == null)
+                    continue;
+                switch (property.propertyType)
+                {
+                    case SerializedPropertyType.Float: property.floatValue *= scale; break;
+                    case SerializedPropertyType.Vector2: property.vector2Value *= scale; break;
+                    case SerializedPropertyType.Vector3: property.vector3Value *= scale; break;
+                }
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
         }
 
         private const string MusicFolder = "Assets/_Project/Audio/Music";

@@ -15,7 +15,7 @@ namespace RiskOfMagic.Editor
     /// <summary>
     /// Tuning window of the map generators, one tab per map: edits its settings asset (Configs/Maps), regenerates the
     /// scene (optionally on every change) and checks that every spawn and spot reaches the map's reference point in
-    /// every combination of its geometry variants.
+    /// every combination of its geometry variants. Tabs without a scene edit a prefab's settings (chaos altar) and rebuild it.
     /// </summary>
     public class MapGeneratorsWindow : EditorWindow
     {
@@ -29,6 +29,7 @@ namespace RiskOfMagic.Editor
             /// <summary>Where every spawn and spot must be able to walk to (evaluated in the open scene).</summary>
             public Func<Vector3> Reference;
             public string ReferenceName;
+            public bool IsMap => SceneName != null;
         }
 
         private static readonly MapTab[] Tabs =
@@ -40,7 +41,7 @@ namespace RiskOfMagic.Editor
                 Reference = () =>
                 {
                     var terrain = Terrain.activeTerrain;
-                    var p = new Vector3(0f, 0f, 5f);
+                    var p = new Vector3(0f, 0f, 5f * ForestMapSettings.Load().mapScale);
                     return terrain != null ? new Vector3(p.x, terrain.SampleHeight(p) + terrain.transform.position.y, p.z) : p;
                 }
             },
@@ -65,6 +66,17 @@ namespace RiskOfMagic.Editor
                 Label = "Pic de la montagne", SceneName = MountainPeakMapGenerator.SceneName, Load = create => MountainPeakMapSettings.Load(create),
                 Generate = MountainPeakMapGenerator.GenerateNow, ReferenceName = "la salle du roi",
                 Reference = () => MountainPeakMapGenerator.ValidationReference
+            },
+            new()
+            {
+                Label = "Sanctuaire du Chaos", SceneName = ChaosSanctumMapGenerator.SceneName, Load = create => ChaosSanctumMapSettings.Load(create),
+                Generate = ChaosSanctumMapGenerator.GenerateNow, ReferenceName = "le Sanctuaire",
+                Reference = () => ChaosSanctumMapGenerator.ValidationReference
+            },
+            new()
+            {
+                Label = "Autel du chaos", Load = PrototypeSceneBuilder.LoadChaosAltarSettings,
+                Generate = PrototypeSceneBuilder.RebuildChaosAltarPrefab
             }
         };
 
@@ -89,7 +101,7 @@ namespace RiskOfMagic.Editor
 
         private void EnsureLoaded()
         {
-            if (loadedTab == tab && settings != null && serialized != null && serialized.targetObject != null)
+            if (loadedTab == tab && settings != null && serialized != null && serialized.targetObject != null && serialized.targetObject == settings)
                 return;
             settings = Current.Load(true);
             serialized = new SerializedObject(settings);
@@ -106,8 +118,17 @@ namespace RiskOfMagic.Editor
                 Show("", MessageType.None);
             }
             EnsureLoaded();
-
-            serialized.Update();
+            try
+            {
+                serialized.Update();
+            }
+            catch (Exception e) when (e is NullReferenceException || e is ArgumentNullException)
+            {
+                // The native object behind the SerializedObject went away (script reload, asset reimport): rebuild it.
+                loadedTab = -1;
+                EnsureLoaded();
+                serialized.Update();
+            }
             scroll = EditorGUILayout.BeginScrollView(scroll);
             EditorGUI.BeginChangeCheck();
             var property = serialized.GetIterator();
@@ -124,15 +145,20 @@ namespace RiskOfMagic.Editor
             EditorGUILayout.EndScrollView();
 
             EditorGUILayout.Space();
-            autoRegenerate = EditorGUILayout.ToggleLeft("Régénérer automatiquement (1 s après la dernière modification)", autoRegenerate);
+            if (!Current.IsMap)
+                EditorGUILayout.HelpBox("Les valeurs de jeu s'appliquent tout de suite ; l'apparence quand le prefab est reconstruit.", MessageType.None);
+            autoRegenerate = EditorGUILayout.ToggleLeft(Current.IsMap ? "Régénérer automatiquement (1 s après la dernière modification)"
+                : "Reconstruire le prefab automatiquement (1 s après la dernière modification)", autoRegenerate);
             using (new EditorGUILayout.HorizontalScope())
             {
-                if (GUILayout.Button("Générer", GUILayout.Height(28f)))
-                    Regenerate(validate: false);
-                if (GUILayout.Button("Valider", GUILayout.Height(28f)))
-                    Validate();
+                // Scene and asset work runs after this GUI pass (opening a scene mid-layout breaks the layout groups).
+                if (GUILayout.Button(Current.IsMap ? "Générer" : "Reconstruire le prefab", GUILayout.Height(28f)))
+                    Defer(() => Regenerate(validate: false));
+                if (Current.IsMap && GUILayout.Button("Valider", GUILayout.Height(28f)))
+                    Defer(Validate);
                 if (GUILayout.Button("Valeurs par défaut", GUILayout.Height(28f)) &&
-                    EditorUtility.DisplayDialog(Title, "Remettre tous les réglages de cette carte à leurs valeurs par défaut ?", "Réinitialiser", "Annuler"))
+                    EditorUtility.DisplayDialog(Title, Current.IsMap ? "Remettre tous les réglages de cette carte à leurs valeurs par défaut ?"
+                        : "Remettre tous les réglages de l'autel à leurs valeurs par défaut ?", "Réinitialiser", "Annuler"))
                 {
                     Undo.RecordObject(settings, "Map settings reset");
                     var defaults = CreateInstance(settings.GetType());
@@ -141,6 +167,7 @@ namespace RiskOfMagic.Editor
                     (settings as IMapSettings)?.EnsureAssets(); // default prefabs again
                     EditorUtility.SetDirty(settings);
                     AssetDatabase.SaveAssets();
+                    Current.Load(true); // default references again (altar projectile)
                     serialized.Update();
                 }
             }
@@ -148,7 +175,16 @@ namespace RiskOfMagic.Editor
                 EditorGUILayout.HelpBox(report, reportType);
         }
 
-        private string Title => $"Générateur {Current.Label}";
+        private void Defer(Action action)
+        {
+            EditorApplication.delayCall += () =>
+            {
+                if (this != null)
+                    action();
+            };
+        }
+
+        private string Title => Current.IsMap ? $"Générateur {Current.Label}" : Current.Label;
 
         private void Tick()
         {
@@ -163,6 +199,16 @@ namespace RiskOfMagic.Editor
             if (!MapTools.PrefabsReady(out _, out _, out _, out _))
             {
                 Show("Lance d'abord Tools → Risk of Magic → Build Prototype Scene (prefabs manquants).", MessageType.Error);
+                return;
+            }
+            if (!Current.IsMap)
+            {
+                AssetDatabase.SaveAssets();
+                string prefab = Current.Generate();
+                if (string.IsNullOrEmpty(prefab))
+                    Show("Prefab introuvable : lance d'abord Tools → Risk of Magic → Build Prototype Scene.", MessageType.Error);
+                else
+                    Show($"{prefab} reconstruit.", MessageType.Info);
                 return;
             }
             var active = EditorSceneManager.GetActiveScene();
@@ -203,7 +249,10 @@ namespace RiskOfMagic.Editor
             var saved = groups.ToDictionary(g => g, g => Enumerable.Range(0, g.transform.childCount).Select(i => g.transform.GetChild(i).gameObject.activeSelf).ToArray());
             var targets = FindObjectsByType<PlayerSpawnPoint>(FindObjectsInactive.Include).Select(s => s.transform)
                 .Concat(FindObjectsByType<SpawnSpot>(FindObjectsInactive.Include)
-                    .Where(s => s.Type != SpawnSpotType.SecretFragment && s.Type != SpawnSpotType.RitualSkull).Select(s => s.transform)) // hidden fragments and wall mounts
+                    .Where(s => s.Type != SpawnSpotType.SecretFragment && s.Type != SpawnSpotType.RitualSkull) // hidden fragments and wall mounts
+                    .Where(s => s.transform.parent == null || s.transform.parent.name != "FloatingOnlySpots") // reached on moving rocks only
+                    .Select(s => s.transform))
+                .Concat(FindObjectsByType<RiskOfMagic.Run.Sanctum.SanctumAltarSite>(FindObjectsInactive.Include).Select(s => s.transform))
                 .ToArray();
             var failures = new SortedDictionary<string, List<string>>();
             int combos = 0;

@@ -14,6 +14,7 @@ namespace RiskOfMagic.Editor
         public const string AssetPath = "Assets/_Project/Configs/Maps/VolcanoTombMapSettings.asset";
 
         [Header("Général")]
+        [Range(0.5f, 2f), Tooltip("Échelle de toute la carte autour de son centre (bâtiments, ponts, relief, lumières compris ; les joueurs gardent leur taille). 1 = taille d'origine.")] public float mapScale = 1f;
         public int seed = 4040;
 
         [Header("Terrain")]

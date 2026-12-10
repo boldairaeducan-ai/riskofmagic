@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5290deff5ec854d42a824af31717d5eb, type: 3}
+  m_Name: ChaosSanctumMapSettings
+  m_EditorClassIdentifier: RiskOfMagic.Editor::RiskOfMagic.Editor.ChaosSanctumMapSettings
+  seed: 749
+  groundRoughness: 0.673
+  cliffWidth: 2.78
+  wallHeight: 55.7
+  floatingRocks: 1
+  rockPeriod: 16
+  rockFormedShare: 0.45
+  rockScatter: 9
+  driftingDebris: 45
+  brokenGulfBridge: 1
+  cityRubble: 1
+  extraIslandBridge: 1
+  pylons: 7
+  pylonHeight: 60
+  pylonArcs: 1
+  cages: 12
+  burningTombs: 18
+  spikes: 40
+  damned: 14
+  goldHoards: 1
+  fogColor: {r: 0.32, g: 0.06, b: 0.04, a: 1}
+  fogDensity: 0.008
+  sunColor: {r: 1, g: 0.38, b: 0.2, a: 1}
+  sunIntensity: 0.55
+  sunPitch: 32
+  sunYaw: 200
+  ambientSky: {r: 0.5, g: 0.12, b: 0.08, a: 1}
+  ambientEquator: {r: 0.32, g: 0.08, b: 0.05, a: 1}
+  ambientGround: {r: 0.35, g: 0.07, b: 0.02, a: 1}
+  lavaBrightness: 2.2
+  lavaGlow: 1
+  embers: 1
+  brazierRange: 1
+  assets:
+    sharpRocks:
+    - {fileID: 3642494629529219928, guid: 6095f1f78d37bff40a0673e43395962b, type: 3}
+    - {fileID: 6777825911661817595, guid: 6352c21d731378345b839ce011fc129b, type: 3}
+    - {fileID: 2165820811285437620, guid: 57c1022d7342da94f96a9d7c28647e6e, type: 3}
+    - {fileID: 9142680139183107615, guid: 1e68fbc46ab35904795faa3494f6435a, type: 3}
+    - {fileID: 704919979832897230, guid: e926db1173bbfd0458fade40b22cf470, type: 3}
+    - {fileID: 2069914022609540161, guid: 5c3b12780888d1d4bbcb2225bc163989, type: 3}
+    - {fileID: 9026886868821112449, guid: 81f6e8ec1dbf72f499f171b2f696352b, type: 3}
+    - {fileID: 5940250181082272575, guid: 544a30a5dfb28c74e9ca950e973fa106, type: 3}
+    - {fileID: 14688678294339982, guid: 9ccd28d97ea79234fa98acf14a38fdce, type: 3}
+    - {fileID: 6312662625544422580, guid: 860eb7fe94b30ac40883734fa9fc8a32, type: 3}
+    - {fileID: 7133751803855481684, guid: 6ee4ec9bccdc28747b641571d6b2fc5b, type: 3}
+    blockRocks:
+    - {fileID: 1262055826022217275, guid: 22fb6a8eab434d1438b9ef699f43343f, type: 3}
+    - {fileID: 2858246225833500022, guid: 99eeb89c1d4534141848e572439eac32, type: 3}
+    - {fileID: 1856714913770123229, guid: 2156684fe98440242821227f62ef45ab, type: 3}
+    - {fileID: 9218856167973974754, guid: c9ca6a0d77e842048a74da9e9effd688, type: 3}
+    - {fileID: 4330865584479656168, guid: 62ead1d1b51a9e44282037cdea335084, type: 3}
+    - {fileID: 4200420753239681336, guid: 1409356451c924f468b8007970c59167, type: 3}
+    - {fileID: 2767979159124689696, guid: a7c406c9e4134f249acc3c2ab49657d4, type: 3}
+    - {fileID: 3220157917477208898, guid: 809b240c79383ab4c8d20949579c69ce, type: 3}
+    - {fileID: 5135369734525184061, guid: cbb1094e51d37994db15c81332e9253b, type: 3}
+    - {fileID: 4504131925367064056, guid: 37640a01f05452144801d24c9f6c2dd7, type: 3}
+    - {fileID: 8017108924097203611, guid: 5da7a6b5f76a56542bbeceb70444164d, type: 3}
+    - {fileID: 6739888469443345161, guid: 797f63f7c87d3304f8e5caf27ade0e47, type: 3}
+    - {fileID: 291366585030694777, guid: 630473ea31ea31547a32c2d9dfa3e8c5, type: 3}
+    - {fileID: 7779416477421461111, guid: 332f66f5b59100b4485bfbd59b530810, type: 3}
+    - {fileID: 4311663870948984055, guid: a2a050c70b78fe541bbe09c4bfcfec9e, type: 3}
+    - {fileID: 192776041266562420, guid: 2a0f9e955f465ee4a8d9a60e4fa1e173, type: 3}
+    - {fileID: 5443347681460131148, guid: 0a28a51218a55824bb9ec8ba4de7ac52, type: 3}
+    - {fileID: 586905928803609203, guid: 33dd3bb901f403d4482641b1f955a4c4, type: 3}
+    - {fileID: 5225805474907103708, guid: 14c178ee45429ef4398178056718dc24, type: 3}
+    - {fileID: 8494319769444535350, guid: 658742eeb0a52414d97b8070dd8c13a7, type: 3}
+    columns:
+    - {fileID: 3713104444964819695, guid: 2f3f7d4927009b84583c02fcbc509217, type: 3}
+    magicCircles:
+    - {fileID: 3744133877081091469, guid: a2a060732547fe64581bb0cb3c2bdf1d, type: 3}
+  assetsInitialized: 1

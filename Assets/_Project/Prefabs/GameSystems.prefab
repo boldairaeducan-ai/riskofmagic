@@ -192,6 +192,8 @@ MonoBehaviour:
   secretFragmentPrefab: {fileID: 9175876507067804456, guid: f6a8d0d77500e4b4da69f42d30737a59, type: 3}
   ritualEventPrefab: {fileID: 658970500078015616, guid: 11e74ad620704f04d947e7d8cfe0de00, type: 3}
   ritualSkullPrefab: {fileID: 561674564658129092, guid: 01231146ccad91b43afcc3f2c43a7ba6, type: 3}
+  sanctumEventPrefab: {fileID: 1029095092378531030, guid: 0cc73f338c465e64e8ac7c49f2a01751, type: 3}
+  sanctumAltarPrefab: {fileID: 6580564976486523245, guid: da0d62c90d2415c4d9205a851d1d8d3a, type: 3}
   arcaneAltarPrefab: {fileID: 6359114867547909351, guid: 8507d2175e6a7074bb0b1a824a61b2e5, type: 3}
   arcaneAltarFromStage: 2
   minSpacing: 5

@@ -47,6 +47,8 @@ namespace RiskOfMagic.Run.MapEvents
         protected EnemyActor SpawnEnemy(Vector2 distance, EliteAffix elite = null, SpawnCard forcedCard = null)
         {
             var director = CombatDirector.Instance;
+            if (CombatDirector.SpawnsLocked)
+                return null; // final fight of the Chaos Sanctum
             var card = forcedCard != null ? forcedCard : director != null ? director.PickUnlockedCard() : null;
             if (director == null)
                 return null;

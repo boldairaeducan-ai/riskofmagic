@@ -200,7 +200,7 @@ namespace RiskOfMagic.Editor
         internal static string GenerateNow() => MapTools.CreateMapScene(Spec());
 
         /// <summary>King's hall (fortress floor): every spawn and spot must walk there (Map Generators validation).</summary>
-        internal static Vector3 ValidationReference => new(0f, FloorY, 2f);
+        internal static Vector3 ValidationReference => new Vector3(0f, FloorY, 2f) * S.mapScale;
 
         internal static MapTools.MapSpec Spec()
         {
@@ -208,6 +208,7 @@ namespace RiskOfMagic.Editor
             var spec = new MapTools.MapSpec
             {
                 SceneName = SceneName,
+                Scale = S.mapScale,
                 // Bottom at 20: below ~15 (kill margin) a fall into the chasm sends players back.
                 BoundsCenter = new Vector3(0f, 38f, -70f),
                 BoundsSize = new Vector3(220f, 36f, 200f),
