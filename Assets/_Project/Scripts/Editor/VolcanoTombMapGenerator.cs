@@ -29,7 +29,10 @@ namespace RiskOfMagic.Editor
         private const string AssetFolder = "Assets/_Project/Scenes/Maps/VolcanoTomb";
         private const string MeshAssetPath = AssetFolder + "/Map_VolcanoTomb_Meshes.asset";
         private const string TerrainFolder = "Assets/_Project/Scenes/Maps/Terrain";
-        private const string HqpRocks = "Assets/HQP STUDIOS/Rocks and Terrains Pack - Low Poly/Prefabs/Rocks";
+
+        /// <summary>Tuning (Configs/Maps/VolcanoTombMapSettings.asset, window Tools → Risk of Magic → Maps → Map Generators).</summary>
+        private static VolcanoTombMapSettings S => settings != null ? settings : settings = VolcanoTombMapSettings.Load();
+        private static VolcanoTombMapSettings settings;
 
         // Terrain: 240 m square centered on the origin.
         private const float TerrainSize = 240f, TerrainHeight = 50f;
@@ -46,16 +49,18 @@ namespace RiskOfMagic.Editor
         // North-east lake between the two mesas.
         private static readonly Vector2 NeLake = new(62f, 56f);
         private const float NeLakeRadius = 17f;
-        private const float MesaTop = 22f;
+        private static float MesaTop => S.mesaHeight;
         private static readonly Rect MesaA = Rect.MinMaxRect(26f, 64f, 46f, 80f);
         private static readonly Rect MesaB = Rect.MinMaxRect(77f, 28f, 95f, 48f);
 
         // Lava river from the central lake to the west rim.
         private static readonly Vector2[] River = { new(-26f, -20f), new(-50f, -40f), new(-78f, -46f), new(-118f, -50f) };
-        private const float RiverHalfWidth = 6f;
+        private static float RiverHalfWidth => S.riverWidth * 0.5f;
 
         // Caves: footprints flattened to Ground, walls on a 2 m grid, flat roof.
-        private const float CaveCell = 2f, CaveHeight = 6.5f, TunnelRadius = 3f;
+        private const float CaveCell = 2f;
+        private static float CaveHeight => S.caveHeight;
+        private static float TunnelRadius => S.tunnelRadius;
 
         private sealed class CaveSpec
         {
@@ -120,13 +125,23 @@ namespace RiskOfMagic.Editor
             if (File.Exists(MapTools.ScenePathFor(SceneName)) && !EditorUtility.DisplayDialog("Tombe du dieu volcan",
                     $"{SceneName} existe déjà : la régénérer (le level design fait à la main dans cette scène sera perdu) ?", "Régénérer", "Annuler"))
                 return;
-            Directory.CreateDirectory(TerrainFolder);
-            MapTools.CreateMapScene(Spec());
+            GenerateNow();
             EditorSceneManager.OpenScene(MapTools.ScenePathFor(SceneName));
         }
 
+        /// <summary>Generates Map_VolcanoTomb with the current settings (no confirmation); returns the scene path.</summary>
+        internal static string GenerateNow()
+        {
+            Directory.CreateDirectory(TerrainFolder);
+            return MapTools.CreateMapScene(Spec());
+        }
+
+        /// <summary>Temple entrance (stylobate, south side): every spawn and spot must walk there (Map Generators validation).</summary>
+        internal static Vector3 ValidationReference => new(0f, TempleFloor, -10f);
+
         internal static MapTools.MapSpec Spec()
         {
+            settings = null; // reload the asset
             var spec = new MapTools.MapSpec
             {
                 SceneName = SceneName,
@@ -143,7 +158,6 @@ namespace RiskOfMagic.Editor
         // ================================================================ Build
 
         private static Materials mat;
-        private static Kit kit;
         private static Terrain terrain;
         private static readonly Dictionary<Vector3, Mesh> boxMeshes = new();
         private static Object meshContainer;
@@ -153,18 +167,12 @@ namespace RiskOfMagic.Editor
             public Material Basalt, Temple, TempleDark, Wood, Metal, Obsidian, Flame, Ember, Lava, Gold, Bone;
         }
 
-        private sealed class Kit
-        {
-            public GameObject Column, DungeonRock, MagicCircle;
-            public GameObject[] SharpRocks, BlockRocks;
-        }
-
         private static void Build(Transform level)
         {
-            var rng = new Random(4040);
+            var rng = new Random(S.seed);
+            variantRng = new Random(S.seed + 1);
             PrepareMeshAsset();
             mat = CreateMaterials();
-            kit = LoadKit();
             terrain = BuildTerrain(level);
 
             Lava(level);
@@ -189,12 +197,12 @@ namespace RiskOfMagic.Editor
         private static float Height(float x, float z)
         {
             var p = new Vector2(x, z);
-            float h = Ground + 1.4f * (Mathf.PerlinNoise(x * 0.03f + 5f, z * 0.03f + 11f) - 0.5f) * 2f
-                             + 0.4f * (Mathf.PerlinNoise(x * 0.11f, z * 0.11f + 3f) - 0.5f) * 2f;
+            float h = Ground + S.groundRelief * (Mathf.PerlinNoise(x * 0.03f + 5f, z * 0.03f + 11f) - 0.5f) * 2f
+                             + S.groundDetail * (Mathf.PerlinNoise(x * 0.11f, z * 0.11f + 3f) - 0.5f) * 2f;
 
             // Caldera rim closing the map.
             float edge = Mathf.Max(Mathf.Abs(x), Mathf.Abs(z));
-            h += 26f * Smooth(88f, 112f, edge) + 4f * Smooth(88f, 112f, edge) * Mathf.PerlinNoise(x * 0.08f, z * 0.08f);
+            h += S.rimHeight * Smooth(88f, 112f, edge) + S.rimRoughness * Smooth(88f, 112f, edge) * Mathf.PerlinNoise(x * 0.08f, z * 0.08f);
 
             // Flat cave floors and mesa bases.
             foreach (var cave in Caves)
@@ -354,14 +362,14 @@ namespace RiskOfMagic.Editor
                     WallZ(option, 11f, -6.6f, 24.6f, new[] { (-3f, 1f) }, rng, 4f, 8.5f);
                     NotWalkable(option.gameObject);
                 },
-                option =>
+                When(S.templeEastBreach, option =>
                 {
                     // Collapsed: a breach opens the east vault (treasure without the crushers).
                     WallZ(option, 11f, -6.6f, 24.6f, new[] { (-3f, 1f), (5f, 11f) }, rng, 3f, 8f);
                     NotWalkable(option.gameObject);
                     for (int i = 0; i < 5; i++)
-                        Prop(option, Pick(rng, kit.BlockRocks), new Vector3(Range(rng, 12.5f, 14.5f), f, Range(rng, 4f, 12f)), Range(rng, 0f, 360f), Range(rng, 0.8f, 1.6f), mat.Temple);
-                });
+                        Prop(option, Pick(rng, S.assets.blockRocks), new Vector3(Range(rng, 12.5f, 14.5f), f, Range(rng, 4f, 12f)), Range(rng, 0f, 360f), Range(rng, 0.8f, 1.6f), mat.Temple);
+                }));
 
             // Inner walls: entrance hall | crusher corridor + side vaults | sanctum.
             foreach (float s in new[] { -1f, 1f })
@@ -381,10 +389,10 @@ namespace RiskOfMagic.Editor
             var columns = Group(level, "TempleColumns");
             NotWalkable(columns.gameObject);
             foreach (var p in new[] { new Vector3(-8.4f, 0f, -4.4f), new Vector3(8.4f, 0f, -4.4f), new Vector3(-8.4f, 0f, 2.6f), new Vector3(8.4f, 0f, 2.6f) })
-                Prop(columns, kit.Column, p + Vector3.up * f, 0f, rng.NextDouble() < 0.3 ? Range(rng, 2f, 4f) : 7f);
+                Prop(columns, Column(), p + Vector3.up * f, 0f, rng.NextDouble() < S.brokenColumnShare ? Range(rng, 2f, 4f) : 7f);
             foreach (var p in new[] { new Vector3(-8.5f, 0f, 16f), new Vector3(8.5f, 0f, 16f) })
-                Prop(columns, kit.Column, p + Vector3.up * f, 0f, 8.5f);
-            for (int i = 0; i < 6; i++)
+                Prop(columns, Column(), p + Vector3.up * f, 0f, 8.5f);
+            for (int i = 0; i < S.fallenDrums; i++)
             {
                 var p = new Vector3(Range(rng, -14f, 14f), f + 0.5f, rng.NextDouble() < 0.5 ? Range(rng, -12f, -8f) : Range(rng, 25f, 25.5f));
                 if (Mathf.Abs(p.x) < 4f)
@@ -393,13 +401,19 @@ namespace RiskOfMagic.Editor
             }
 
             Sanctum(level, walkable);
-            FireVents(level);
-            Crushers(level);
-            SpikeTraps(level);
-            Treasure(level, new Vector3(-7.5f, f, 9f), rng);
-            Treasure(level, new Vector3(7.5f, f, 9f), rng);
-            Treasure(level, new Vector3(-9f, f, 22.4f), rng);
-            Treasure(level, new Vector3(9f, f, 22.4f), rng);
+            if (S.fireVents)
+                FireVents(level);
+            if (S.crushers)
+                Crushers(level);
+            if (S.spikes)
+                SpikeTraps(level);
+            if (S.goldHoards)
+            {
+                Treasure(level, new Vector3(-7.5f, f, 9f), rng);
+                Treasure(level, new Vector3(7.5f, f, 9f), rng);
+                Treasure(level, new Vector3(-9f, f, 22.4f), rng);
+                Treasure(level, new Vector3(9f, f, 22.4f), rng);
+            }
         }
 
         private static void Sanctum(Transform level, Transform walkable)
@@ -427,11 +441,12 @@ namespace RiskOfMagic.Editor
             Visual(statue, "Bowl", new Vector3(0f, b + 0.35f, 19.6f), new Vector3(3f, 0.7f, 1.4f), mat.Metal, Quaternion.identity);
             var molten = Visual(statue, "BowlLava", new Vector3(0f, b + 0.72f, 19.6f), new Vector3(2.6f, 0.06f, 1.1f), mat.Lava, Quaternion.identity);
             molten.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
-            PointLight(statue, new Vector3(0f, b + 2f, 19f), new Color(1f, 0.45f, 0.15f), 12f, 5f);
-            PointLight(statue, new Vector3(0f, b + 8f, 20.5f), new Color(1f, 0.3f, 0.1f), 6f, 3f);
-            if (kit.MagicCircle != null)
+            PointLight(statue, new Vector3(0f, b + 2f, 19f), new Color(1f, 0.45f, 0.15f), 12f, 5f * S.lavaGlow);
+            PointLight(statue, new Vector3(0f, b + 8f, 20.5f), new Color(1f, 0.3f, 0.1f), 6f, 3f * S.lavaGlow);
+            var magicCircle = MapSettingsAssets.One(variantRng, S.assets.magicCircles?.Where(c => c != null).ToArray());
+            if (magicCircle != null)
             {
-                var circle = (GameObject)PrefabUtility.InstantiatePrefab(kit.MagicCircle, statue);
+                var circle = (GameObject)PrefabUtility.InstantiatePrefab(magicCircle, statue);
                 circle.transform.position = new Vector3(0f, f + 0.05f, 16.8f);
                 circle.transform.localScale = Vector3.one * 1.4f;
             }
@@ -472,15 +487,15 @@ namespace RiskOfMagic.Editor
                 var trap = trapGo.AddComponent<PeriodicTrap>();
                 ConfigureTrap(trap, so =>
                 {
-                    so.FindProperty("period").floatValue = 3.2f;
-                    so.FindProperty("phaseOffset").floatValue = offset;
+                    so.FindProperty("period").floatValue = S.fireVentPeriod;
+                    so.FindProperty("phaseOffset").floatValue = offset * S.fireVentPeriod / 3.2f;
                     so.FindProperty("warnDuration").floatValue = 0.7f;
                     so.FindProperty("activeDuration").floatValue = 1.1f;
                     so.FindProperty("warnVisual").objectReferenceValue = warn;
                     so.FindProperty("activeVisual").objectReferenceValue = active;
                     so.FindProperty("zoneCenter").vector3Value = new Vector3(0f, 1.6f, 0f);
                     so.FindProperty("zoneSize").vector3Value = new Vector3(20.8f, 3.2f, 2.4f);
-                    so.FindProperty("damagePercent").floatValue = 0.06f;
+                    so.FindProperty("damagePercent").floatValue = S.fireVentDamage;
                     so.FindProperty("flatDamage").floatValue = 4f;
                     so.FindProperty("tickInterval").floatValue = 0.35f;
                     so.FindProperty("damageType").intValue = (int)RiskOfMagic.Combat.DamageType.Fire;
@@ -509,8 +524,8 @@ namespace RiskOfMagic.Editor
                 var trap = trapGo.AddComponent<PeriodicTrap>();
                 ConfigureTrap(trap, so =>
                 {
-                    so.FindProperty("period").floatValue = 3.9f;
-                    so.FindProperty("phaseOffset").floatValue = offset;
+                    so.FindProperty("period").floatValue = S.crusherPeriod;
+                    so.FindProperty("phaseOffset").floatValue = offset * S.crusherPeriod / 3.9f;
                     so.FindProperty("warnDuration").floatValue = 0.9f;
                     so.FindProperty("activeDuration").floatValue = 0.9f;
                     so.FindProperty("mover").objectReferenceValue = mover.transform;
@@ -521,7 +536,7 @@ namespace RiskOfMagic.Editor
                     so.FindProperty("warnShake").floatValue = 0.06f;
                     so.FindProperty("zoneCenter").vector3Value = new Vector3(0f, 1.2f, 0f);
                     so.FindProperty("zoneSize").vector3Value = new Vector3(6.8f, 2.4f, 2.7f);
-                    so.FindProperty("damagePercent").floatValue = 0.35f;
+                    so.FindProperty("damagePercent").floatValue = S.crusherDamage;
                     so.FindProperty("flatDamage").floatValue = 10f;
                     so.FindProperty("tickInterval").floatValue = 0f;
                     so.FindProperty("damageType").intValue = (int)RiskOfMagic.Combat.DamageType.Physical;
@@ -555,8 +570,8 @@ namespace RiskOfMagic.Editor
                 var trap = trapGo.AddComponent<PeriodicTrap>();
                 ConfigureTrap(trap, so =>
                 {
-                    so.FindProperty("period").floatValue = 2.6f;
-                    so.FindProperty("phaseOffset").floatValue = s < 0 ? 0f : 1.3f;
+                    so.FindProperty("period").floatValue = S.spikePeriod;
+                    so.FindProperty("phaseOffset").floatValue = s < 0 ? 0f : S.spikePeriod * 0.5f;
                     so.FindProperty("warnDuration").floatValue = 0.55f;
                     so.FindProperty("activeDuration").floatValue = 0.8f;
                     so.FindProperty("mover").objectReferenceValue = mover.transform;
@@ -567,11 +582,11 @@ namespace RiskOfMagic.Editor
                     so.FindProperty("warnShake").floatValue = 0f;
                     so.FindProperty("zoneCenter").vector3Value = new Vector3(0f, 0.8f, 0f);
                     so.FindProperty("zoneSize").vector3Value = new Vector3(5f, 1.6f, 2.8f);
-                    so.FindProperty("damagePercent").floatValue = 0.2f;
+                    so.FindProperty("damagePercent").floatValue = S.spikeDamage;
                     so.FindProperty("flatDamage").floatValue = 8f;
                     so.FindProperty("tickInterval").floatValue = 0f;
                     so.FindProperty("damageType").intValue = (int)RiskOfMagic.Combat.DamageType.Physical;
-                    so.FindProperty("playerLaunch").floatValue = 7f;
+                    so.FindProperty("playerLaunch").floatValue = S.spikeLaunch;
                 });
             }
         }
@@ -650,25 +665,27 @@ namespace RiskOfMagic.Editor
             var westEnd = new Vector3(-22f, IslandY, Island.y);
             Variants(walkable, "Bridge_West", false,
                 option => PlankBridge(option, level, westStart, westEnd, 0f, 1f),
-                option =>
+                When(S.westBridgeBroken, option =>
                 {
                     PlankBridge(option, level, westStart, westEnd, 0f, 0.44f);
                     PlankBridge(option, level, westStart, westEnd, 0.55f, 1f);
-                });
+                }));
 
             // North: long footbridge (only on some stages).
             var northStart = OnTerrain(0f, 53f);
             var northEnd = new Vector3(0f, IslandY, 31.5f);
-            Variants(walkable, "Bridge_North", true, option => PlankBridge(option, level, northStart, northEnd, 0f, 1f));
+            if (S.northBridge)
+                Variants(walkable, "Bridge_North", true, option => PlankBridge(option, level, northStart, northEnd, 0f, 1f));
         }
 
         private static void RiverBridges(Transform level, Transform walkable)
         {
             // Stone bridge on the middle stretch (always), plank bridge upstream (some stages).
-            var (stoneA, stoneB) = AcrossRiver(1, 0.5f, 11f);
+            var (stoneA, stoneB) = AcrossRiver(1, 0.5f, RiverHalfWidth + 5f);
             StoneBridge(level, walkable, "Bridge_River", stoneA, stoneB, 5f);
-            var (plankA, plankB) = AcrossRiver(0, 0.55f, 10.5f);
-            Variants(walkable, "Bridge_RiverPlanks", true, option => PlankBridge(option, level, plankA, plankB, 0f, 1f));
+            var (plankA, plankB) = AcrossRiver(0, 0.55f, RiverHalfWidth + 4.5f);
+            if (S.riverPlankBridge)
+                Variants(walkable, "Bridge_RiverPlanks", true, option => PlankBridge(option, level, plankA, plankB, 0f, 1f));
         }
 
         /// <summary>Bank points across the river at a fraction of one of its segments.</summary>
@@ -750,11 +767,11 @@ namespace RiskOfMagic.Editor
             HighWalkway(walkable, level, "Walkway_PillarB", pillar, b, 0f, 1f);
             Variants(walkable, "Walkway_APillar", false,
                 option => HighWalkway(option, level, "Walkway", a, pillar, 0f, 1f),
-                option =>
+                When(S.highWalkwayBroken, option =>
                 {
                     HighWalkway(option, level, "WalkwayA", a, pillar, 0f, 0.42f);
                     HighWalkway(option, level, "WalkwayB", a, pillar, 0.55f, 1f);
-                });
+                }));
 
             // Low route: stepping stones along the south shore of the lake.
             var stones = Group(walkable, "LakeStones");
@@ -772,7 +789,7 @@ namespace RiskOfMagic.Editor
             {
                 var seep = Visual(seeps, "Seep", new Vector3(p.x, (MesaTop - 3f + LavaY) * 0.5f, p.z), new Vector3(1.6f, MesaTop - 3f - LavaY, 0.2f), mat.Lava, Quaternion.Euler(0f, yaw, 0f));
                 seep.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
-                PointLight(seeps, new Vector3(p.x, Ground + 2f, p.z) + Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * 2f, new Color(1f, 0.45f, 0.1f), 12f, 3f);
+                PointLight(seeps, new Vector3(p.x, Ground + 2f, p.z) + Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * 2f, new Color(1f, 0.45f, 0.1f), 12f, 3f * S.lavaGlow);
             }
         }
 
@@ -792,12 +809,12 @@ namespace RiskOfMagic.Editor
                 float h = Range(rng, MesaTop - Ground - 5f, MesaTop - Ground - 0.6f); // never above the top (walkway, ramp landings)
                 Box(deco, "BasaltColumn", new Vector3(foot.x, Ground - 1f + h * 0.5f, foot.y), new Vector3(Range(rng, 1.6f, 2.6f), h + 2f, Range(rng, 1.6f, 2.6f)), mat.Basalt, Range(rng, 0f, 90f));
             }
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < S.mesaRocks; i++)
             {
                 var p = new Vector3(Range(rng, area.xMin + 3f, area.xMax - 3f), MesaTop, Range(rng, area.yMin + 3f, area.yMax - 3f));
                 if (NearSpotOrWalkway(new Vector2(p.x, p.z), 5f))
                     continue;
-                Prop(deco, Pick(rng, kit.SharpRocks), p, Range(rng, 0f, 360f), Range(rng, 1.5f, 3f), mat.Basalt);
+                Prop(deco, Pick(rng, S.assets.sharpRocks), p, Range(rng, 0f, 360f), Range(rng, 1.5f, 3f), mat.Basalt);
             }
             Brazier(deco, new Vector3(area.center.x, MesaTop, area.yMax - 2f), 16f);
         }
@@ -908,12 +925,12 @@ namespace RiskOfMagic.Editor
                 if (cave.Entrances.Any(e => Vector2.Distance(e.p, p) < 7f) || Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.y)) > 96f || NearRamp(p, 6f))
                     continue;
                 var foot = p + outward * Range(rng, 0.5f, 1.5f);
-                Prop(dressing, Pick(rng, kit.SharpRocks), new Vector3(foot.x, OnTerrain(foot.x, foot.y).y - 0.6f, foot.y), Range(rng, 0f, 360f), Range(rng, 6.5f, 10f), mat.Basalt);
+                Prop(dressing, Pick(rng, S.assets.sharpRocks), new Vector3(foot.x, OnTerrain(foot.x, foot.y).y - 0.6f, foot.y), Range(rng, 0f, 360f), Range(rng, 6.5f, 10f), mat.Basalt);
             }
-            for (int i = 0; i < 7; i++)
+            for (int i = 0; i < S.caveRoofBoulders; i++)
             {
                 var p = new Vector3(Range(rng, cave.Area.xMin + 3f, cave.Area.xMax - 3f), Ground + CaveHeight + 1.6f, Range(rng, cave.Area.yMin + 3f, cave.Area.yMax - 3f));
-                Prop(dressing, Pick(rng, kit.BlockRocks), p, Range(rng, 0f, 360f), Range(rng, 3f, 7f), mat.Basalt);
+                Prop(dressing, Pick(rng, S.assets.blockRocks), p, Range(rng, 0f, 360f), Range(rng, 3f, 7f), mat.Basalt);
             }
             foreach (var (c, r) in cave.Chambers)
             {
@@ -923,7 +940,7 @@ namespace RiskOfMagic.Editor
                     var p = c + Dir(Range(rng, 0f, 360f)) * (r - 0.5f);
                     if (cave.Tunnels.Any(t => DistanceToSegment(p, t.a, t.b) < TunnelRadius + 0.5f) || cave.Pools.Any(pool => Vector2.Distance(p, pool.c) < pool.r + 1.5f))
                         continue;
-                    Prop(dressing, Pick(rng, kit.SharpRocks), new Vector3(p.x, Ground - 0.2f, p.y), Range(rng, 0f, 360f), Range(rng, 1f, 2.4f), mat.Basalt);
+                    Prop(dressing, Pick(rng, S.assets.sharpRocks), new Vector3(p.x, Ground - 0.2f, p.y), Range(rng, 0f, 360f), Range(rng, 1f, 2.4f), mat.Basalt);
                 }
             }
             foreach (var (p, yaw) in cave.Entrances)
@@ -938,7 +955,7 @@ namespace RiskOfMagic.Editor
 
             // Light: lava pools, chambers, tunnels.
             foreach (var (c, _) in cave.Pools)
-                PointLight(root, new Vector3(c.x, Ground + 1.5f, c.y), new Color(1f, 0.42f, 0.1f), 14f, 6f);
+                PointLight(root, new Vector3(c.x, Ground + 1.5f, c.y), new Color(1f, 0.42f, 0.1f), 14f, 6f * S.lavaGlow);
             foreach (var (c, r) in cave.Chambers)
                 PointLight(root, new Vector3(c.x, Ground + CaveHeight - 1.2f, c.y), new Color(1f, 0.6f, 0.35f), r + 6f, 2f);
             foreach (var (a, b) in cave.Tunnels)
@@ -954,23 +971,24 @@ namespace RiskOfMagic.Editor
         {
             var root = Group(level, "SouthRuins");
             NotWalkable(root.gameObject);
-            for (int i = 0; i < 7; i++)
+            for (int i = 0; i < S.southObelisks; i++)
             {
-                var p = SouthRuins + Dir(i * 360f / 7f + 10f) * 10f;
+                var p = SouthRuins + Dir(i * 360f / S.southObelisks + 10f) * 10f;
                 var foot = OnTerrain(p.x, p.y);
-                bool broken = rng.NextDouble() < 0.45;
+                bool broken = rng.NextDouble() < S.brokenObeliskShare;
                 float h = broken ? Range(rng, 1.5f, 3.5f) : Range(rng, 5f, 7f);
                 Box(root, "Obelisk", foot + Vector3.up * (h * 0.5f - 0.3f), new Vector3(1.4f, h, 1.4f), mat.Temple, Range(rng, 0f, 90f));
             }
-            Variants(level, "SouthRuinsCover", true,
-                option =>
-                {
-                    for (int i = 0; i < 4; i++)
+            if (S.southRuinsCover)
+                Variants(level, "SouthRuinsCover", true,
+                    option =>
                     {
-                        var p = SouthRuins + Dir(Range(rng, 0f, 360f)) * Range(rng, 4f, 7f);
-                        Box(option, "FallenBlock", OnTerrain(p.x, p.y) + Vector3.up * 0.7f, new Vector3(Range(rng, 2f, 3.5f), 1.6f, Range(rng, 1.5f, 2.5f)), mat.Temple, Range(rng, 0f, 180f));
-                    }
-                });
+                        for (int i = 0; i < 4; i++)
+                        {
+                            var p = SouthRuins + Dir(Range(rng, 0f, 360f)) * Range(rng, 4f, 7f);
+                            Box(option, "FallenBlock", OnTerrain(p.x, p.y) + Vector3.up * 0.7f, new Vector3(Range(rng, 2f, 3.5f), 1.6f, Range(rng, 1.5f, 2.5f)), mat.Temple, Range(rng, 0f, 180f));
+                        }
+                    });
             Brazier(root, OnTerrain(SouthRuins.x + 3f, SouthRuins.y - 3f), 14f);
         }
 
@@ -979,12 +997,12 @@ namespace RiskOfMagic.Editor
             var root = Group(level, "Spires");
             NotWalkable(root.gameObject);
             int placed = 0;
-            for (int attempt = 0; attempt < 400 && placed < 34; attempt++)
+            for (int attempt = 0; attempt < 400 + S.spires * 8 && placed < S.spires; attempt++)
             {
                 var p = new Vector2(Range(rng, -92f, 92f), Range(rng, -92f, 92f));
                 if (!Clear(p, 7f))
                     continue;
-                Prop(root, Pick(rng, kit.SharpRocks), OnTerrain(p.x, p.y) - Vector3.up * 0.5f, Range(rng, 0f, 360f), Range(rng, 4f, 11f), mat.Basalt);
+                Prop(root, Pick(rng, S.assets.sharpRocks), OnTerrain(p.x, p.y) - Vector3.up * 0.5f, Range(rng, 0f, 360f), Range(rng, S.spireMinHeight, Mathf.Max(S.spireMinHeight, S.spireMaxHeight)), mat.Basalt);
                 placed++;
             }
         }
@@ -1038,14 +1056,14 @@ namespace RiskOfMagic.Editor
         {
             var root = Group(level, "LavaGlow");
             for (float a = 0f; a < 360f; a += 30f)
-                PointLight(root, new Vector3(Island.x, LavaY + 2.5f, Island.y) + Polar(LakeRadius - 6f, a), new Color(1f, 0.4f, 0.1f), 22f, 4f);
+                PointLight(root, new Vector3(Island.x, LavaY + 2.5f, Island.y) + Polar(LakeRadius - 6f, a), new Color(1f, 0.4f, 0.1f), 22f, 4f * S.lavaGlow);
             for (float a = 0f; a < 360f; a += 60f)
-                PointLight(root, new Vector3(NeLake.x, LavaY + 2.5f, NeLake.y) + Polar(NeLakeRadius - 5f, a), new Color(1f, 0.4f, 0.1f), 18f, 3.5f);
+                PointLight(root, new Vector3(NeLake.x, LavaY + 2.5f, NeLake.y) + Polar(NeLakeRadius - 5f, a), new Color(1f, 0.4f, 0.1f), 18f, 3.5f * S.lavaGlow);
             for (int s = 0; s < River.Length - 1; s++)
                 for (float t = 0.25f; t < 1f; t += 0.5f)
                 {
                     var p = Vector2.Lerp(River[s], River[s + 1], t);
-                    PointLight(root, new Vector3(p.x, LavaY + 2.5f, p.y), new Color(1f, 0.4f, 0.1f), 18f, 3.5f);
+                    PointLight(root, new Vector3(p.x, LavaY + 2.5f, p.y), new Color(1f, 0.4f, 0.1f), 18f, 3.5f * S.lavaGlow);
                 }
             var braziers = Group(level, "Braziers");
             NotWalkable(braziers.gameObject);
@@ -1058,6 +1076,8 @@ namespace RiskOfMagic.Editor
         /// <summary>Embers drifting up from the lakes.</summary>
         private static void Embers(Transform level)
         {
+            if (S.embers <= 0f)
+                return;
             var root = Group(level, "Embers");
             foreach (var (c, size) in new[] { (Island, LakeRadius * 2f), (NeLake, NeLakeRadius * 2f) })
             {
@@ -1068,10 +1088,10 @@ namespace RiskOfMagic.Editor
                 main.startLifetime = new ParticleSystem.MinMaxCurve(3f, 6f);
                 main.startSpeed = new ParticleSystem.MinMaxCurve(0.5f, 1.5f);
                 main.startSize = new ParticleSystem.MinMaxCurve(0.05f, 0.14f);
-                main.maxParticles = 600;
+                main.maxParticles = Mathf.CeilToInt(600 * Mathf.Max(1f, S.embers));
                 main.simulationSpace = ParticleSystemSimulationSpace.World;
                 var emission = ps.emission;
-                emission.rateOverTime = size * 1.5f;
+                emission.rateOverTime = size * 1.5f * S.embers;
                 var shape = ps.shape;
                 shape.shapeType = ParticleSystemShapeType.Box;
                 shape.scale = new Vector3(size, 0.5f, size);
@@ -1132,7 +1152,9 @@ namespace RiskOfMagic.Editor
             foreach (var (type, p) in SpotList())
                 MapTools.AddSpot(root.gameObject, type, float.IsNaN(p.y) ? OnTerrain(p.x, p.z) : p);
             // Gold hoards around the cave and mesa nooks (the temple ones are placed with the temple).
-            var rng = new Random(77);
+            if (!S.goldHoards)
+                return;
+            var rng = new Random(S.seed + 1);
             foreach (var (type, p) in SpotList())
                 if (type == SpawnSpotType.Treasure && Mathf.Abs(p.x) > 20f)
                     Treasure(level, p, rng);
@@ -1175,21 +1197,21 @@ namespace RiskOfMagic.Editor
         {
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogColor = new Color(0.28f, 0.13f, 0.08f);
-            RenderSettings.fogDensity = 0.009f;
+            RenderSettings.fogColor = S.fogColor;
+            RenderSettings.fogDensity = S.fogDensity;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.45f, 0.26f, 0.2f);
-            RenderSettings.ambientEquatorColor = new Color(0.3f, 0.16f, 0.1f);
-            RenderSettings.ambientGroundColor = new Color(0.25f, 0.08f, 0.03f);
+            RenderSettings.ambientSkyColor = S.ambientSky;
+            RenderSettings.ambientEquatorColor = S.ambientEquator;
+            RenderSettings.ambientGroundColor = S.ambientGround;
             RenderSettings.skybox = SkyMaterial();
             foreach (var light in Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude))
             {
                 if (light.type != LightType.Directional)
                     continue;
-                light.color = new Color(1f, 0.62f, 0.45f);
-                light.intensity = 0.75f;
+                light.color = S.sunColor;
+                light.intensity = S.sunIntensity;
                 light.shadows = LightShadows.Soft;
-                light.transform.rotation = Quaternion.Euler(38f, 125f, 0f);
+                light.transform.rotation = Quaternion.Euler(S.sunPitch, S.sunYaw, 0f);
             }
         }
 
@@ -1211,42 +1233,17 @@ namespace RiskOfMagic.Editor
 
         // ================================================================ Props
 
-        private static Kit LoadKit()
-        {
-            GameObject P(string path)
-            {
-                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-                if (prefab == null)
-                    Debug.LogWarning($"[Volcano map] Missing prefab {path}: skipped.");
-                return prefab;
-            }
-            GameObject[] Folder(string folder)
-            {
-                if (!AssetDatabase.IsValidFolder(folder))
-                {
-                    Debug.LogWarning($"[Volcano map] Missing folder {folder}: skipped.");
-                    return Array.Empty<GameObject>();
-                }
-                return AssetDatabase.FindAssets("t:Prefab", new[] { folder })
-                    .Select(guid => AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid)))
-                    .Where(p => p != null).OrderBy(p => p.name).ToArray();
-            }
-            var k = new Kit
-            {
-                Column = P("Assets/LowPolyDungeonsLite/Prefabs/Column_01.prefab"),
-                DungeonRock = P("Assets/LowPolyDungeonsLite/Prefabs/Rock_01.prefab"),
-                MagicCircle = P("Assets/Hovl Studio/Magic effects pack/Prefabs/Magic circles/Magic circle.prefab"),
-                SharpRocks = Folder($"{HqpRocks}/Sharp Rocks/Sharp Rocks"),
-                BlockRocks = Folder($"{HqpRocks}/Block Rocks/Block Rocks")
-            };
-            if (k.BlockRocks.Length == 0 && k.DungeonRock != null)
-                k.BlockRocks = new[] { k.DungeonRock };
-            if (k.SharpRocks.Length == 0)
-                k.SharpRocks = k.BlockRocks;
-            return k;
-        }
+        /// <summary>Picks among the column and magic circle prefabs (own sequence: never moves the layout).</summary>
+        private static Random variantRng;
 
-        private static GameObject Pick(Random rng, GameObject[] prefabs) => prefabs == null || prefabs.Length == 0 ? null : prefabs[rng.Next(prefabs.Length)];
+        private static GameObject Column() => MapSettingsAssets.One(variantRng ??= new Random(S.seed + 1), S.assets.columns?.Where(c => c != null).ToArray());
+
+        /// <summary>Random prefab of a category (always draws once, so emptying a list moves nothing else).</summary>
+        private static GameObject Pick(Random rng, GameObject[] prefabs)
+        {
+            int i = rng.Next(Math.Max(1, prefabs?.Length ?? 0));
+            return prefabs == null || prefabs.Length == 0 ? null : prefabs[i];
+        }
 
         /// <summary>Pack prop standing on p, scaled to the given height; optional material override; always solid.</summary>
         private static void Prop(Transform parent, GameObject prefab, Vector3 p, float yaw, float height, Material material = null)
@@ -1297,7 +1294,7 @@ namespace RiskOfMagic.Editor
             var flame = Sphere(root.transform, "Flame", p + Vector3.up * 1.7f, 1f, mat.Flame);
             flame.transform.localScale = new Vector3(0.6f, 0.8f, 0.6f);
             flame.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
-            PointLight(root.transform, p + Vector3.up * 2.2f, new Color(1f, 0.62f, 0.3f), range, 5f);
+            PointLight(root.transform, p + Vector3.up * 2.2f, new Color(1f, 0.62f, 0.3f), range * S.brazierRange, 5f);
         }
 
         private static void PointLight(Transform parent, Vector3 p, Color color, float range, float intensity)
@@ -1373,6 +1370,9 @@ namespace RiskOfMagic.Editor
             return go.transform;
         }
 
+        /// <summary>The option when enabled in the settings, else null (dropped by Variants).</summary>
+        private static Action<Transform> When(bool enabled, Action<Transform> option) => enabled ? option : null;
+
         private static void Variants(Transform parent, string name, bool allowNone, params Action<Transform>[] options)
         {
             var group = Group(parent, name);
@@ -1380,6 +1380,7 @@ namespace RiskOfMagic.Editor
             var so = new SerializedObject(variant);
             so.FindProperty("allowNone").boolValue = allowNone;
             so.ApplyModifiedPropertiesWithoutUndo();
+            options = options.Where(o => o != null).ToArray(); // disabled options
             for (int i = 0; i < options.Length; i++)
                 options[i](Group(group, $"Option{(char)('A' + i)}"));
         }
@@ -1624,7 +1625,8 @@ namespace RiskOfMagic.Editor
             }
             material.SetTexture("_BaseMap", texture);
             material.mainTexture = texture;
-            material.SetColor("_BaseColor", new Color(1.9f, 1.9f, 1.9f, 1f)); // HDR: feeds the bloom
+            float hdr = S.lavaBrightness;
+            material.SetColor("_BaseColor", new Color(hdr, hdr, hdr, 1f)); // HDR: feeds the bloom
             EditorUtility.SetDirty(material);
             return material;
         }

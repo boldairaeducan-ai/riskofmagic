@@ -28,15 +28,18 @@ namespace RiskOfMagic.Editor
     {
         public const string SceneName = "Map_MountainPeak";
         private const string Label = "Mountain map";
-        private const string HqpRocks = "Assets/HQP STUDIOS/Rocks and Terrains Pack - Low Poly/Prefabs/Rocks";
         private const string WindSettingsPath = "Assets/_Project/Configs/Maps/WindGust_MountainPeak.asset";
 
         // Terrain: 260 m square centered on the origin; its floor (near 0) stays under the sea of clouds.
         private const float TerrainSize = 320f, TerrainHeight = 160f;
         private const int Resolution = 513;
-        private const float Cliff = 7f;          // horizontal width of a peak's cliff
+        private static float Cliff => S.cliffWidth; // horizontal width of a peak's cliff
         private const float CloudY = 12f;        // top of the opaque cloud sea (the kill height is 15)
         private const float NoNavBelow = 24f;    // nobody walks or spawns down there
+
+        /// <summary>Tuning (Configs/Maps/MountainPeakMapSettings.asset, window Tools → Risk of Magic → Maps → Map Generators).</summary>
+        private static MountainPeakMapSettings S => settings != null ? settings : settings = MountainPeakMapSettings.Load();
+        private static MountainPeakMapSettings settings;
 
         private sealed class Peak
         {
@@ -92,13 +95,13 @@ namespace RiskOfMagic.Editor
             float dz = z - MassifFace(x);
             float rise = Smooth(-6f, 14f, dz);
             float Ridged(float u, float v) => 1f - Mathf.Abs(2f * Mathf.PerlinNoise(u, v) - 1f);
-            float top = (78f + 32f * Ridged(x * 0.022f + 3f, z * 0.02f + 8f) + 18f * Ridged(x * 0.06f + 1f, z * 0.05f + 4f)
+            float top = S.massifHeight * (78f + 32f * Ridged(x * 0.022f + 3f, z * 0.02f + 8f) + 18f * Ridged(x * 0.06f + 1f, z * 0.05f + 4f)
                          + 28f * Smooth(15f, 80f, dz)) * (1f - 0.55f * Smooth(100f, 160f, Mathf.Abs(x)));
             float h = top * rise + rise * (1f - rise) * 14f * (Mathf.PerlinNoise(x * 0.12f, z * 0.12f + 2f) - 0.5f);
             return Mathf.Min(h, TerrainHeight - 2f);
         }
 
-        private const float RidgeHalfWidth = 2.6f;
+        private static float RidgeHalfWidth => S.ridgeHalfWidth;
 
         /// <summary>Directions (degrees) of the links leaving a peak.</summary>
         private static IEnumerable<float> LinkAngles(Peak peak)
@@ -189,12 +192,19 @@ namespace RiskOfMagic.Editor
             if (File.Exists(MapTools.ScenePathFor(SceneName)) && !EditorUtility.DisplayDialog("Pic de la montagne",
                     $"{SceneName} existe déjà : la régénérer (le level design fait à la main dans cette scène sera perdu) ?", "Régénérer", "Annuler"))
                 return;
-            MapTools.CreateMapScene(Spec());
+            GenerateNow();
             EditorSceneManager.OpenScene(MapTools.ScenePathFor(SceneName));
         }
 
+        /// <summary>Generates Map_MountainPeak with the current settings (no confirmation); returns the scene path.</summary>
+        internal static string GenerateNow() => MapTools.CreateMapScene(Spec());
+
+        /// <summary>King's hall (fortress floor): every spawn and spot must walk there (Map Generators validation).</summary>
+        internal static Vector3 ValidationReference => new(0f, FloorY, 2f);
+
         internal static MapTools.MapSpec Spec()
         {
+            settings = null; // reload the asset
             var spec = new MapTools.MapSpec
             {
                 SceneName = SceneName,
@@ -216,7 +226,6 @@ namespace RiskOfMagic.Editor
         // ================================================================ Build
 
         private static Materials mat;
-        private static Kit kit;
         private static Terrain terrain;
         private static WindGustSettings wind;
 
@@ -226,17 +235,11 @@ namespace RiskOfMagic.Editor
             public Material CloudSea, CloudVeil, CloudWisps, CloudPuff;
         }
 
-        private sealed class Kit
-        {
-            public GameObject[] BlockRocks, SharpRocks;
-        }
-
         private static void Build(Transform level)
         {
-            var rng = new Random(5150);
+            var rng = new Random(S.seed);
             Begin("MountainPeak", "Mountain");
             mat = CreateMaterials();
-            kit = LoadKit();
             wind = LoadWindSettings();
             terrain = CreateTerrain(level);
 
@@ -275,7 +278,7 @@ namespace RiskOfMagic.Editor
                 float k = Smooth(peak.R, peak.R + width, d);
                 float cliff = Mathf.Lerp(peak.Top, 0f, k) + k * (1f - k) * 8f * (Mathf.PerlinNoise(x * 0.17f + 7f, z * 0.17f) - 0.5f);
                 // Wide rocky foot, kept under the clouds (a fall never stops above the kill height).
-                float foot = 10f * (1f - Smooth(peak.R + Cliff, peak.R + Cliff + 18f, d)) * (0.7f + 0.3f * Mathf.PerlinNoise(x * 0.08f, z * 0.08f));
+                float foot = Mathf.Min(S.peakFootHeight, CloudY) * (1f - Smooth(peak.R + Cliff, peak.R + Cliff + 18f, d)) * (0.7f + 0.3f * Mathf.PerlinNoise(x * 0.08f, z * 0.08f));
                 h = Mathf.Max(h, Mathf.Max(cliff, foot));
             }
             // Snowy knife-edge ridges between some peaks: a flat 5 m crest dropping steeply on both sides.
@@ -335,9 +338,9 @@ namespace RiskOfMagic.Editor
         private static void Clouds(Transform level)
         {
             var root = Group(level, "Clouds");
-            CloudLayer(root, "CloudSea", CloudY, 2400f, 40f, mat.CloudSea, new Vector2(0.0015f, 0.0008f));
-            CloudLayer(root, "CloudVeil", CloudY + 5f, 2400f, 26f, mat.CloudVeil, new Vector2(0.004f, 0.002f));
-            CloudLayer(root, "CloudWisps", CloudY + 9f, 1200f, 10f, mat.CloudWisps, new Vector2(-0.003f, 0.0045f));
+            CloudLayer(root, "CloudSea", CloudY, 2400f, 40f, mat.CloudSea, new Vector2(0.0015f, 0.0008f) * S.cloudDrift);
+            CloudLayer(root, "CloudVeil", CloudY + 5f, 2400f, 26f, mat.CloudVeil, new Vector2(0.004f, 0.002f) * S.cloudDrift);
+            CloudLayer(root, "CloudWisps", CloudY + 9f, 1200f, 10f, mat.CloudWisps, new Vector2(-0.003f, 0.0045f) * S.cloudDrift);
 
             var ps = new GameObject("CloudPuffs").AddComponent<ParticleSystem>();
             ps.transform.SetParent(root, false);
@@ -349,11 +352,11 @@ namespace RiskOfMagic.Editor
             main.startSpeed = 0f;
             main.startSize = new ParticleSystem.MinMaxCurve(30f, 70f);
             main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
-            main.startColor = new Color(1f, 1f, 1f, 0.45f);
+            main.startColor = new Color(1f, 1f, 1f, S.cloudPuffOpacity);
             main.maxParticles = 320;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             var emission = ps.emission;
-            emission.rateOverTime = 6f;
+            emission.rateOverTime = S.cloudPuffs;
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Box;
             shape.scale = new Vector3(520f, 8f, 520f);
@@ -418,7 +421,7 @@ namespace RiskOfMagic.Editor
 
             // Near: slender, between the peaks; tops from just above the clouds to above the plateaus.
             int near = 0;
-            for (int attempt = 0; attempt < 1500 && near < 40; attempt++)
+            for (int attempt = 0; attempt < 1500 + Mathf.Max(0, S.nearNeedles - 40) * 40 && near < S.nearNeedles; attempt++)
             {
                 var p = new Vector2(Range(rng, -115f, 115f), Range(rng, -115f, 115f));
                 float radius = Range(rng, 2f, 6.5f);
@@ -450,7 +453,7 @@ namespace RiskOfMagic.Editor
             }
             // Far: a crown of tall needles and broken summits up to the horizon.
             int far = 0;
-            for (int attempt = 0; attempt < 1500 && far < 110; attempt++)
+            for (int attempt = 0; attempt < 1500 + Mathf.Max(0, S.farNeedles - 110) * 15 && far < S.farNeedles; attempt++)
             {
                 float distance = Range(rng, 125f, 520f);
                 var p = Dir(Range(rng, 0f, 360f)) * distance;
@@ -483,7 +486,7 @@ namespace RiskOfMagic.Editor
             const int sides = 9, rings = 10;
             var lean = new Vector3(Range(rng, -1f, 1f), 0f, Range(rng, -1f, 1f)) * radius * 0.6f;
             float exponent = Range(rng, 0.6f, 1.3f);
-            bool broken = rng.NextDouble() < 0.3; // snapped top
+            bool broken = rng.NextDouble() < S.brokenNeedleShare; // snapped top
             var grid = new Vector3[rings + 1, sides];
             for (int r = 0; r <= rings; r++)
             {
@@ -568,7 +571,7 @@ namespace RiskOfMagic.Editor
         {
             var ends = Bridges.Where(l => l.kind == LinkKind.CuttableBridge).Select(l => Ends(l.a, l.b)).ToArray();
             var options = new List<Action<Transform>> { option => { foreach (var (a, b) in ends) Planks(option, a, b, 0f, 1f); } };
-            for (int i = 0; i < ends.Length; i++)
+            for (int i = 0; i < (S.cutBridges ? ends.Length : 0); i++)
             {
                 int cut = i;
                 options.Add(option =>
@@ -612,8 +615,8 @@ namespace RiskOfMagic.Editor
                 {
                     var p = Vector3.Lerp(a, b, d / span);
                     foreach (float s in new[] { -1f, 1f })
-                        if (r.NextDouble() < 0.6)
-                            PropFit(deco, Pick(r, kit.SharpRocks), p + side * (s * Range(r, 4.2f, 5.5f)) - Vector3.up * Range(r, 2.5f, 4f),
+                        if (r.NextDouble() < S.ridgeRocks)
+                            PropFit(deco, Pick(r, S.assets.sharpRocks), p + side * (s * Range(r, 4.2f, 5.5f)) - Vector3.up * Range(r, 2.5f, 4f),
                                 Range(r, 0f, 360f), Range(r, 2.5f, 4.5f), mat.Rock);
                 }
                 return;
@@ -689,6 +692,8 @@ namespace RiskOfMagic.Editor
         /// <summary>WindGustZone at center blowing along direction, box size = (across the wind, height, along the wind), with snow streaks.</summary>
         private static void GustZone(Transform level, string name, Vector3 center, Vector3 direction, Vector3 size, float phase)
         {
+            if (!S.windZones)
+                return;
             var go = new GameObject(name);
             go.transform.SetParent(level, false);
             go.transform.SetPositionAndRotation(center, Quaternion.LookRotation(direction));
@@ -812,7 +817,7 @@ namespace RiskOfMagic.Editor
             foreach (var (a, b, _) in Tunnels.Skip(1))
             {
                 var m = (a + b) * 0.5f;
-                PointLight(root, Flat(m, FloorY + 3.2f), new Color(1f, 0.62f, 0.32f), 9f, 1.6f);
+                PointLight(root, Flat(m, FloorY + 3.2f), new Color(1f, 0.62f, 0.32f), 9f, 1.6f * S.torchIntensity);
             }
         }
 
@@ -893,10 +898,10 @@ namespace RiskOfMagic.Editor
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             go.AddComponent<MeshRenderer>().sharedMaterials = new[] { mat.Rock, mat.Snow };
             go.AddComponent<MeshCollider>().sharedMesh = mesh;
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < S.balconyBoulders; i++)
             {
                 var p = new Vector3(Range(rng, Fort.xMin + 3f, Fort.xMax - 3f), RoofY, BalconyBack + 1.2f);
-                PropFit(plug, Pick(rng, kit.BlockRocks), p, Range(rng, 0f, 360f), Range(rng, 2.5f, 4f), mat.Rock);
+                PropFit(plug, Pick(rng, S.assets.blockRocks), p, Range(rng, 0f, 360f), Range(rng, 2.5f, 4f), mat.Rock);
             }
         }
 
@@ -975,18 +980,18 @@ namespace RiskOfMagic.Editor
             // Collapsed on some stages: rubble fills the gate, the way in is through the mine exits.
             Variants(level, "GateState", false,
                 _ => { },
-                option =>
+                When(S.gateCollapse, option =>
                 {
                     NotWalkable(option.gameObject);
                     var r = new Random(91);
                     for (int i = 0; i < 6; i++)
                     {
                         var p = new Vector3(Range(r, -3f, 3f), FloorY, Fort.yMin + Range(r, -2.5f, 1.5f));
-                        PropFit(option, Pick(r, kit.BlockRocks), p, Range(r, 0f, 360f), Range(r, 3f, 5f), mat.Rock);
+                        PropFit(option, Pick(r, S.assets.blockRocks), p, Range(r, 0f, 360f), Range(r, 3f, 5f), mat.Rock);
                     }
                     Box(option, "Rubble", new Vector3(0f, FloorY + 2.5f, Fort.yMin), new Vector3(7.5f, 5f, 3f), mat.Rock);
                     Box(option, "RubbleSlope", new Vector3(0f, FloorY + 1f, Fort.yMin - 2.6f), new Vector3(8f, 2f, 3f), mat.Rock, 0f);
-                });
+                }));
         }
 
         private static void Stairs(Transform walkable, Transform root)
@@ -1076,9 +1081,12 @@ namespace RiskOfMagic.Editor
                 var cornice = Sphere(root, $"Cornice_{c.name}", head + Vector3.up * 0.5f, 1f, mat.Snow);
                 cornice.transform.localScale = new Vector3(6f, 1.8f, 5f);
                 foreach (float s in new[] { -1f, 1f })
-                    PropFit(root, Pick(r, kit.SharpRocks), head + side * (s * 4.2f) - Vector3.up * 0.5f, Range(r, 0f, 360f), Range(r, 3.5f, 5f), mat.Rock);
+                    PropFit(root, Pick(r, S.assets.sharpRocks), head + side * (s * 4.2f) - Vector3.up * 0.5f, Range(r, 0f, 360f), Range(r, 3.5f, 5f), mat.Rock);
             }
-            var options = new[] { new[] { 0 }, new[] { 1 }, new[] { 2 }, new[] { 0, 1 }, new[] { 1, 2 }, new[] { 0, 2 } };
+            if (!S.avalanches)
+                return;
+            var options = new[] { new[] { 0 }, new[] { 1 }, new[] { 2 }, new[] { 0, 1 }, new[] { 1, 2 }, new[] { 0, 2 } }
+                .Where(set => S.twoAvalanches || set.Length == 1).ToArray();
             Variants(level, "Avalanches", false, options.Select(set => (Action<Transform>)(option =>
             {
                 foreach (int i in set)
@@ -1107,9 +1115,9 @@ namespace RiskOfMagic.Editor
 
             var trap = go.AddComponent<PeriodicTrap>();
             var so = new SerializedObject(trap);
-            so.FindProperty("period").floatValue = 12f;
+            so.FindProperty("period").floatValue = S.avalanchePeriod;
             so.FindProperty("phaseOffset").floatValue = phase;
-            so.FindProperty("warnDuration").floatValue = 2.5f;
+            so.FindProperty("warnDuration").floatValue = S.avalancheWarning;
             so.FindProperty("activeDuration").floatValue = 1.8f;
             so.FindProperty("mover").objectReferenceValue = wave.transform;
             so.FindProperty("restLocalPosition").vector3Value = new Vector3(0f, RoofY - FloorY - 1f, -CouloirLength * 0.5f - 2f);
@@ -1127,7 +1135,7 @@ namespace RiskOfMagic.Editor
             so.FindProperty("damageType").intValue = (int)RiskOfMagic.Combat.DamageType.Physical;
             so.FindProperty("hitsEnemies").boolValue = true;
             so.FindProperty("playerLaunch").floatValue = 0f;
-            so.FindProperty("playerPushLocal").vector3Value = new Vector3(0f, 2.5f, 18f);
+            so.FindProperty("playerPushLocal").vector3Value = new Vector3(0f, 2.5f, S.avalanchePush);
             so.FindProperty("enemyPushDistance").floatValue = 2.5f;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
@@ -1164,7 +1172,7 @@ namespace RiskOfMagic.Editor
             var c = peak.Center + Polar(9f, angle);
             var facing = Quaternion.LookRotation(-Polar(1f, angle));
             Variants(level, $"Camp_{peak.Name}", true,
-                option =>
+                When(S.campTents, option =>
                 {
                     NotWalkable(option.gameObject);
                     foreach (float s in new[] { -1f, 1f })
@@ -1174,8 +1182,8 @@ namespace RiskOfMagic.Editor
                         Box(option, "Crate", c + facing * new Vector3(-5.5f + i * 0.2f, 0.5f, -2.5f - i * 1.1f), Vector3.one * 1f, mat.Wood, Range(rng, 0f, 90f));
                     Box(option, "Crate", c + facing * new Vector3(-5.4f, 1.5f, -3.0f), Vector3.one * 0.9f, mat.Wood, 30f);
                     Box(option, "Windbreak", c + facing * new Vector3(0f, 0.7f, -5.5f), new Vector3(6f, 1.4f, 0.5f), mat.Planks, YawOf(facing * Vector3.forward));
-                },
-                option =>
+                }),
+                When(S.campBarricades, option =>
                 {
                     NotWalkable(option.gameObject);
                     for (int i = -1; i <= 1; i++)
@@ -1184,7 +1192,7 @@ namespace RiskOfMagic.Editor
                         Box(option, "Barricade", p + Vector3.up * 0.65f, new Vector3(3.6f, 1.3f, 0.6f), mat.Planks, YawOf(facing * Vector3.forward) + i * 35f);
                     }
                     Campfire(option, c);
-                });
+                }));
         }
 
         private static void Tent(Transform parent, Vector3 p, Quaternion rotation)
@@ -1258,17 +1266,18 @@ namespace RiskOfMagic.Editor
                     var toward = Flat((other.C - peak.C).normalized, 0f);
                     var windFrom = -Vector3.Cross(Vector3.up, Flat((b.C - a.C).normalized, 0f)) * side;
                     var p = peak.Center + toward * (peak.R - 4.5f) + windFrom * 3.4f;
-                    PropFit(root, Pick(rng, kit.BlockRocks), p - Vector3.up * 0.3f, Range(rng, 0f, 360f), Range(rng, 2.2f, 3f), mat.Rock);
+                    PropFit(root, Pick(rng, S.assets.blockRocks), p - Vector3.up * 0.3f, Range(rng, 0f, 360f), Range(rng, 2.2f, 3f), mat.Rock);
                 }
                 if (peak.R < 15f)
                     continue;
                 int placed = 0;
-                for (int attempt = 0; attempt < 60 && placed < (peak == Central ? 8 : 3); attempt++)
+                int wanted = peak == Central ? S.terraceBoulders : S.peakBoulders;
+                for (int attempt = 0; attempt < 60 + Mathf.Max(0, wanted - 8) * 10 && placed < wanted; attempt++)
                 {
                     var p2 = peak.C + Dir(Range(rng, 0f, 360f)) * Range(rng, peak == Central ? 25f : 8f, peak.R - 4f);
                     if (!FreeGround(peak, p2))
                         continue;
-                    PropFit(root, Pick(rng, kit.BlockRocks), Flat(p2, peak.Top - 0.3f), Range(rng, 0f, 360f), Range(rng, 2f, 3.8f), mat.Rock);
+                    PropFit(root, Pick(rng, S.assets.blockRocks), Flat(p2, peak.Top - 0.3f), Range(rng, 0f, 360f), Range(rng, 2f, 3.8f), mat.Rock);
                     placed++;
                 }
             }
@@ -1350,6 +1359,8 @@ namespace RiskOfMagic.Editor
             foreach (var (type, p) in SpotList())
                 MapTools.AddSpot(root.gameObject, type, p);
             // Gold around the ledge and ice cave nooks.
+            if (!S.goldHoards)
+                return;
             var rng = new Random(77);
             foreach (var (type, p) in SpotList())
                 if (type == SpawnSpotType.Treasure)
@@ -1406,22 +1417,24 @@ namespace RiskOfMagic.Editor
         {
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogColor = new Color(0.84f, 0.88f, 0.94f);
-            RenderSettings.fogDensity = 0.0045f;
+            RenderSettings.fogColor = S.fogColor;
+            RenderSettings.fogDensity = S.fogDensity;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.62f, 0.7f, 0.82f);
-            RenderSettings.ambientEquatorColor = new Color(0.5f, 0.55f, 0.62f);
-            RenderSettings.ambientGroundColor = new Color(0.3f, 0.32f, 0.38f);
+            RenderSettings.ambientSkyColor = S.ambientSky;
+            RenderSettings.ambientEquatorColor = S.ambientEquator;
+            RenderSettings.ambientGroundColor = S.ambientGround;
             RenderSettings.skybox = SkyMaterial();
             foreach (var light in Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude))
             {
                 if (light.type != LightType.Directional)
                     continue;
-                light.color = new Color(0.95f, 0.97f, 1f);
-                light.intensity = 1.1f;
+                light.color = S.sunColor;
+                light.intensity = S.sunIntensity;
                 light.shadows = LightShadows.Soft;
-                light.transform.rotation = Quaternion.Euler(24f, 210f, 0f);
+                light.transform.rotation = Quaternion.Euler(S.sunPitch, S.sunYaw, 0f);
             }
+            if (!S.blizzard)
+                return;
 
             // Periodic blizzard (fog thickens, snow around the camera).
             var weather = new GameObject("Weather_Blizzard");
@@ -1472,18 +1485,6 @@ namespace RiskOfMagic.Editor
 
         // ================================================================ Props and materials
 
-        private static Kit LoadKit()
-        {
-            var k = new Kit
-            {
-                BlockRocks = LoadPrefabFolder($"{HqpRocks}/Block Rocks/Block Rocks", Label),
-                SharpRocks = LoadPrefabFolder($"{HqpRocks}/Sharp Rocks/Sharp Rocks", Label)
-            };
-            if (k.SharpRocks.Length == 0)
-                k.SharpRocks = k.BlockRocks;
-            return k;
-        }
-
         private static void Brazier(Transform parent, Vector3 p, float range)
         {
             var root = Group(parent, "Brazier");
@@ -1493,7 +1494,7 @@ namespace RiskOfMagic.Editor
             var flame = Sphere(root, "Flame", p + Vector3.up * 1.7f, 1f, mat.Flame);
             flame.transform.localScale = new Vector3(0.6f, 0.8f, 0.6f);
             flame.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
-            PointLight(root, p + Vector3.up * 2.2f, new Color(1f, 0.65f, 0.35f), range, 4f);
+            PointLight(root, p + Vector3.up * 2.2f, new Color(1f, 0.65f, 0.35f), range * S.brazierRange, 4f);
         }
 
         private static Materials CreateMaterials()

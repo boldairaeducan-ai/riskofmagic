@@ -100,7 +100,7 @@ site are preferred. `SpawnSpotType.Treasure` nooks get chests first. `LavaSurfac
 players back via `FallRecovery` and kills enemies; `PeriodicTrap` (fire vents, crushers, spikes, push-only avalanches)
 runs on server time, no NetworkObject. `WindGustZone` (tuning in a `WindGustSettings` asset, `Configs/Maps`) adds a gust
 drift to the local player in `PlayerMotor`, blocked by obstacles upwind. New generators use the shared helpers of
-`Editor/MapGeometry` (`using static`); the volcano one still has its own copies. `TextureScroll` drifts cloud layers. The Grim Forest and Necropolis generators are tuned in *Maps → Map Generators* (`MapGeneratorsWindow`, one tab per map; settings assets `Configs/Maps/*MapSettings.asset`; generate + path validation over every variant combination).
+`Editor/MapGeometry` (`using static`); the volcano one still has its own copies. `TextureScroll` drifts cloud layers. The Grim Forest, Necropolis, Volcano Tomb and Mountain Peak generators are tuned in *Maps → Map Generators* (`MapGeneratorsWindow`, one tab per map; settings assets `Configs/Maps/*MapSettings.asset`; generate + path validation over every variant combination).
 
 **Flow.** `MainMenu` → `LobbyState` (replicated lobby) → `RunSettings` (static, read by the server in the game scene)
 → `GameFlow.StartGame` loads `Prototype` through `NetworkSceneManager`. `PersistentNetworkManager` keeps one

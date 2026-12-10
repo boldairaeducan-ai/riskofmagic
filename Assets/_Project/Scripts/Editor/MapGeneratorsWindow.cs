@@ -53,14 +53,26 @@ namespace RiskOfMagic.Editor
                     var ritual = FindAnyObjectByType<SkullRitual>();
                     return ritual != null ? ritual.transform.position : Vector3.zero;
                 }
+            },
+            new()
+            {
+                Label = "Tombe du volcan", SceneName = VolcanoTombMapGenerator.SceneName, Load = create => VolcanoTombMapSettings.Load(create),
+                Generate = VolcanoTombMapGenerator.GenerateNow, ReferenceName = "l'entrée du temple",
+                Reference = () => VolcanoTombMapGenerator.ValidationReference
+            },
+            new()
+            {
+                Label = "Pic de la montagne", SceneName = MountainPeakMapGenerator.SceneName, Load = create => MountainPeakMapSettings.Load(create),
+                Generate = MountainPeakMapGenerator.GenerateNow, ReferenceName = "la salle du roi",
+                Reference = () => MountainPeakMapGenerator.ValidationReference
             }
         };
 
         [SerializeField] private int tab;
         [SerializeField] private bool autoRegenerate;
-        private ScriptableObject settings;
-        private SerializedObject serialized;
-        private int loadedTab = -1;
+        [NonSerialized] private ScriptableObject settings;
+        [NonSerialized] private SerializedObject serialized;
+        [NonSerialized] private int loadedTab = -1;
         private Vector2 scroll;
         private double regenerateAt = -1;
         private string report = "";
@@ -77,7 +89,7 @@ namespace RiskOfMagic.Editor
 
         private void EnsureLoaded()
         {
-            if (loadedTab == tab && settings != null)
+            if (loadedTab == tab && settings != null && serialized != null && serialized.targetObject != null)
                 return;
             settings = Current.Load(true);
             serialized = new SerializedObject(settings);

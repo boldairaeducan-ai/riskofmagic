@@ -50,6 +50,9 @@ namespace RiskOfMagic.Editor
         }
 
         /// <summary>LayoutVariantGroup with one child per option (OptionA, OptionB...), one picked per stage.</summary>
+        /// <summary>The option when enabled in the settings, else null (dropped by Variants).</summary>
+        public static Action<Transform> When(bool enabled, Action<Transform> option) => enabled ? option : null;
+
         public static void Variants(Transform parent, string name, bool allowNone, params Action<Transform>[] options)
         {
             var group = Group(parent, name);
@@ -57,6 +60,7 @@ namespace RiskOfMagic.Editor
             var so = new SerializedObject(variant);
             so.FindProperty("allowNone").boolValue = allowNone;
             so.ApplyModifiedPropertiesWithoutUndo();
+            options = options.Where(o => o != null).ToArray(); // disabled options
             for (int i = 0; i < options.Length; i++)
                 options[i](Group(group, $"Option{(char)('A' + i)}"));
         }
