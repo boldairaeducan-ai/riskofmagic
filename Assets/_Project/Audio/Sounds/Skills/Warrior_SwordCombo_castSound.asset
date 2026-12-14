@@ -12,9 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Warrior_SwordCombo_castSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 92dc3717c03a76a453743046548f52ec, type: 3}
+  - {fileID: 8300000, guid: 6057c66af4ed52e8ad53cab61e3f6f54, type: 3}
+  - {fileID: 8300000, guid: f3f1a111da205ae8682271573362282b, type: 3}
+  - {fileID: 8300000, guid: 50c8c8454853dbec6f53d26a188f1e39, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.75, y: 0.83}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

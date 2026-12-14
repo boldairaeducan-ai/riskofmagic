@@ -127,6 +127,7 @@ namespace RiskOfMagic.Combat
         private float SpeedBonus => (Has(StatusType.Rally) ? rallyBonus : 0f) + GetStacks(StatusType.Warhorn) * warhornBonusPerStack;
 
         private readonly Dictionary<StatusType, GameObject> attachedEffects = new();
+        private static readonly string[] NoSmoke = { "Smoke", "Dust" };
 
         private void Awake() => entries = new NetworkList<StatusEntry>();
 
@@ -289,6 +290,7 @@ namespace RiskOfMagic.Combat
                 if (active && current == null)
                 {
                     current = Instantiate(art.attachedEffect, transform);
+                    RiskOfMagic.Core.ArtLibrary.HideParts(current, NoSmoke); // effect packs: no smoke on characters
                     current.transform.localPosition = Vector3.zero;
                     current.transform.localRotation = Quaternion.identity;
                     current.transform.localScale = Vector3.one * Footprint() / Mathf.Max(0.0001f, transform.lossyScale.x);

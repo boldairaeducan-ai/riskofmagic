@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Projectile_ChaosBolt_fireSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: c3ea74ff4d08016df7cfe71ad63d24ac, type: 3}
+  - {fileID: 8300000, guid: b49b2bc3dd3c9d3e7f6646352b098899, type: 3}
+  - {fileID: 8300000, guid: 50b938d4619fe64cdb4b2c41febc0e0b, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.65, y: 0.73}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

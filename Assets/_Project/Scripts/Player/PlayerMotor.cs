@@ -40,6 +40,8 @@ namespace RiskOfMagic.Player
         public MovementConfig Config => config;
         public bool ControlEnabled { get; set; } = true;
         public bool IsGrounded { get; private set; }
+        /// <summary>Standing on ground steeper than MovementConfig.maxGroundAngle: sliding down, no ground jump.</summary>
+        public bool IsSliding { get; private set; }
         public bool IsSprinting { get; private set; }
         public bool IsDashing => Time.time < dashEndTime;
         public Vector3 Velocity => velocity + externalVelocity + windVelocity;
@@ -129,10 +131,13 @@ namespace RiskOfMagic.Player
             CarryOnPlatform();
 
             bool wasGrounded = IsGrounded;
-            IsGrounded = controller.isGrounded;
+            bool wasSliding = IsSliding;
+            // Touching only ground steeper than maxGroundAngle: not grounded, slides down (no climbing by jump spam).
+            IsSliding = controller.isGrounded && groundNormal != Vector3.zero && groundNormal.y <Mathf.Cos(config.maxGroundAngle * Mathf.Deg2Rad);
+            IsGrounded = controller.isGrounded && !IsSliding;
             if (IsGrounded && !wasGrounded)
             {
-                LastLandingSpeed = Mathf.Max(0f, -velocity.y);
+                LastLandingSpeed = wasSliding ? 0f : Mathf.Max(0f, -velocity.y); // the end of a slide is no fall
                 Landed?.Invoke();
             }
 
@@ -143,6 +148,16 @@ namespace RiskOfMagic.Player
             Vector3 horizontal = new(velocity.x, 0f, velocity.z);
             float acceleration = IsGrounded ? config.groundAcceleration : config.airAcceleration;
             horizontal = Vector3.MoveTowards(horizontal, wish, acceleration * dt);
+            Vector3 downhill = Vector3.zero;
+            if (IsSliding)
+            {
+                downhill = new Vector3(groundNormal.x, 0f, groundNormal.z).normalized;
+                float uphill = Vector3.Dot(horizontal, downhill);
+                if (uphill < 0f)
+                    horizontal -= downhill * uphill; // no progress up the slope
+                horizontal += downhill * (config.slideAcceleration * dt);
+                horizontal = Vector3.ClampMagnitude(horizontal, Mathf.Max(speed, config.maxSlideSpeed));
+            }
 
             // Vertical
             if (IsGrounded && velocity.y <= 0f)
@@ -173,6 +188,8 @@ namespace RiskOfMagic.Player
                 velocity.y = Mathf.MoveTowards(velocity.y, hoverClimbSpeed, config.gravity * dt); // Jump held: rises
             else if (IsHovering)
                 velocity.y = Mathf.MoveTowards(velocity.y, 0f, config.gravity * 0.5f * dt); // floats: rises a little, then holds
+            else if (IsSliding && velocity.y <= 0f)
+                velocity.y = Mathf.MoveTowards(velocity.y, -config.maxSlideSpeed, config.gravity * dt);
             else
                 velocity.y = Mathf.Max(velocity.y - config.gravity * dt, -config.maxFallSpeed);
             velocity.x = horizontal.x;
@@ -193,6 +210,7 @@ namespace RiskOfMagic.Player
                 RiskOfMagic.Maps.WindGustZone.Acceleration * dt);
 
             groundHit = null;
+            groundNormal = Vector3.zero;
             CollisionFlags flags = controller.Move((velocity + externalVelocity + windVelocity) * dt);
             if ((flags & CollisionFlags.Above) != 0 && velocity.y > 0f)
                 velocity.y = 0f;
@@ -200,11 +218,15 @@ namespace RiskOfMagic.Player
         }
 
         private Collider groundHit;
+        /// <summary>Most upward normal touched during the last move (zero = none).</summary>
+        private Vector3 groundNormal = Vector3.up;
 
         private void OnControllerColliderHit(ControllerColliderHit hit)
         {
             if (hit.normal.y > 0.5f)
                 groundHit = hit.collider;
+            if (hit.normal.y > groundNormal.y) // walls and ceilings never win over a floor touched in the same move
+                groundNormal = hit.normal;
         }
 
         /// <summary>Keeps the point of the moving rock under the player (and its turn) for the next frame.</summary>

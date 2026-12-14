@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: enemyKillImpact
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 586cb79c7b49f10c179e5aff88a9292e, type: 3}
+  - {fileID: 8300000, guid: 2169fb58114fdcca862363926af25872, type: 3}
+  - {fileID: 8300000, guid: 0f16e9602cf62c52e78e57b364f836dc, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.65, y: 0.73}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

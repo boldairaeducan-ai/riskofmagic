@@ -77,7 +77,7 @@ namespace RiskOfMagic.Characters
             MoveSpeedMultiplier = (1f + moveBonus) * statusMove;
             MaxHealth = (definition.maxHealth * (1f + definition.healthPerLevel * levelsAboveOne) + healthFlat) * (1f + healthPercent) * (status != null ? status.MaxHealthMultiplier : 1f)
                         * RiskOfMagic.Run.Runes.PlayerHealthMultiplier;
-            HealthRegen = definition.healthRegen * (1f + definition.regenPerLevel * levelsAboveOne) + regen;
+            HealthRegen = definition.healthRegen + definition.regenPerLevel * levelsAboveOne + regen;
             ExtraJumps = jumps;
             FlatDamageReduction = flatReduction;
             DamageTakenMultiplier = damageTaken;

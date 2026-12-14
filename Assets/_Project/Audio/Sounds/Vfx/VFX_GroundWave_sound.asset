@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: VFX_GroundWave_sound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 91b2bb87b84e5efaffe9f958d29cd862, type: 3}
+  - {fileID: 8300000, guid: 27b81302be02e0b16373dcd072e71763, type: 3}
+  - {fileID: 8300000, guid: 9a96624e6fe56358eb99eac25b10d873, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.75, y: 0.83}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

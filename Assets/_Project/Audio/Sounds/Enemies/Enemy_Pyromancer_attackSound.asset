@@ -12,10 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Enemy_Pyromancer_attackSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 16d8eaf0cb3d437689d6e8409d8c1e8e, type: 3}
+  - {fileID: 8300000, guid: b5318cabaad9ef20ecf7153bdb522143, type: 3}
+  - {fileID: 8300000, guid: ba3b6a87e8c8f6642a1a65f21af46b09, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
-  pitch: {x: 0.95, y: 1.05}
+  volume: {x: 0.6, y: 0.6799999999999999}
+  pitch: {x: 0.9, y: 1.1}
   spatial: 1
   minDistance: 2
   maxDistance: 40

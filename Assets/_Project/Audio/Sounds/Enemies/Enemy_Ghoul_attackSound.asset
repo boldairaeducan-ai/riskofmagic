@@ -12,10 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Enemy_Ghoul_attackSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: f6c6b1a53b5f89b1aa349d391b7470bb, type: 3}
+  - {fileID: 8300000, guid: 43718810ad74ed219628f0d75a7553db, type: 3}
+  - {fileID: 8300000, guid: 00d20f84f4979791d4b34efc98404343, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
-  pitch: {x: 0.95, y: 1.05}
+  volume: {x: 0.6, y: 0.6799999999999999}
+  pitch: {x: 0.9, y: 1.1}
   spatial: 1
   minDistance: 2
   maxDistance: 40

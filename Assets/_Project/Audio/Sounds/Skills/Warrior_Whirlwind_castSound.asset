@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Warrior_Whirlwind_castSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 16afee755a387842a942b059b747ab77, type: 3}
+  - {fileID: 8300000, guid: 72de80ed32a8727be231223cfbbe3b77, type: 3}
+  - {fileID: 8300000, guid: 0269a1ef1e2ab4743f99205a3d852ce1, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.75, y: 0.83}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

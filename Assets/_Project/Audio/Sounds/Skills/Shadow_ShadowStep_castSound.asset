@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Shadow_ShadowStep_castSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: adaf0d4e2a81a6add57439fa42e5a7fb, type: 3}
+  - {fileID: 8300000, guid: 54fe76bc7c2fa86a12f7eb9fb5c3bcfa, type: 3}
+  - {fileID: 8300000, guid: c8d3ab74b63c65b94f09a9448b58d365, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.65, y: 0.73}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

@@ -115,7 +115,11 @@ mask replicated on `PlayerAvatar` (lobby → `RunSettings` → server; the owner
 **Audio.** Local only, never replicated: `GameAudioEvents` maps replicated events (Health, wallet, inventory, teleporter,
 game over) to sounds; definitions carry `SoundEvent` slots played where their feedback already runs. Slot assets are
 generated empty by `Editor/AudioSlots.cs` (never overwritten, re-linked after each build); `AudioService.Pick` treats a
-clip-less slot as unset.
+clip-less slot as unset. Placeholder SFX/music are synthesized by `node Tools/Sfx/generate.mjs` (recipes in
+`Tools/Sfx/recipes.mjs`, slot → recipe rules in `generate.mjs`) into `Audio/Generated` and plugged into empty slots
+(slots holding hand-plugged clips are never touched). Enemy footsteps: `EnemyAnimationDriver` (stride from size,
+`AudioConfig.enemyFootstep/Heavy`, `EnemyDefinition.footstepSound` override). `ArtLibrary.PrefabArt.hiddenParts` hides
+effect-pack children by name (Smoke, Dust) — AoE effects carry no smoke.
 
 **Animation.** Cosmetic only. `PlayerAnimationDriver` / `EnemyAnimationDriver` spawn the `modelPrefab` (+ player
 `viewModelPrefab`) of the definitions and drive their Animators on every peer through `AnimatorBridge` (only sets the
@@ -131,7 +135,7 @@ charge draw and a keyed motion per executed skill.
 
 **Rendering.** URP (Forward+, MSAA 4x, SSAO, HDR grading). `Editor/PostProcessBuilder` creates the volume profiles once in
 `Settings/PostProcess` (global grade + one mood per `Map_*` scene + main menu, never overwritten) and adds a `PostProcess`
-volume object to generated scenes; `PostProcessCamera.Enable` turns post on for screen cameras; `CombatPostFx` adds
+volume object to generated scenes; `PostProcessCamera.Enable` turns post on for screen cameras; generated maps get a Game view camera set up like the player's and baked environment lighting (`Editor/AmbiencePreview`, also *Maps → Preview Ambience As In Game*: without it a runtime-loaded scene has no skybox reflections and looks different from the editor); `CombatPostFx` adds
 local hit / low-health volumes. Unlit effect materials are HDR (×1.8) so spells bloom.
 
 **UI.** Menus (main menu, lobby, options, journal, pause, hold-Tab info screen, loading) are **UI Toolkit**: hand-written UXML/USS in

@@ -12,9 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Druid_PoisonDart_castSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: e6b92db0b27483dc249806f2ace50482, type: 3}
+  - {fileID: 8300000, guid: 44b6f0683ac2458feed0000d303fb08f, type: 3}
+  - {fileID: 8300000, guid: 6e29e8884a40f07f59ce3782c78e5567, type: 3}
+  - {fileID: 8300000, guid: e1da195c4e675339e87013f0430273e2, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.25, y: 0.33}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

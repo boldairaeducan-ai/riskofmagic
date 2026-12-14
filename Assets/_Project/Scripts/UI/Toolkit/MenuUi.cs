@@ -30,6 +30,7 @@ namespace RiskOfMagic.UI
             element.RemoveFromClassList(Hidden);
             if (!animate)
                 return;
+            MenuSounds.PlayOpen();
             element.AddToClassList(Enter);
             element.schedule.Execute(() => element.RemoveFromClassList(Enter)).StartingIn(20);
         }

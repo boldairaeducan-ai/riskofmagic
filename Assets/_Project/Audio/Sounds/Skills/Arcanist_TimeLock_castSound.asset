@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Arcanist_TimeLock_castSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 831aea6b9fcbc96993398d5930e2987c, type: 3}
+  - {fileID: 8300000, guid: 41df2c141462995ae6b94669f720e4de, type: 3}
+  - {fileID: 8300000, guid: 5857c0aac6dcb5b4aaed618af94261c5, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.75, y: 0.83}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

@@ -662,7 +662,6 @@ namespace RiskOfMagic.Editor
                 Character("Character_Druid", "Druide", "Maître de la nature, à distance : saignements, foudre et flammes. Kit poison en alternative.",
                     new Color(0.25f, 0.55f, 0.2f), 100f, Movement("Movement_Druid", 6.12f, 1), vineWhip, lightning, ravens, breath)
             };
-            characters[0].healthRegen = 0.6f; // archer
             var warrior = characters[1];
             warrior.baseDamage = 11f;
             warrior.usesFury = true;
@@ -1145,7 +1144,8 @@ namespace RiskOfMagic.Editor
             c.maxHealth = health;
             c.damagePerLevel = 0.15f; // RoR2: 0.2; lower because levels come faster here (see PlayerExperience)
             c.healthPerLevel = 0.3f;
-            c.regenPerLevel = 0.2f;
+            c.healthRegen = 0.5f;
+            c.regenPerLevel = 1f; // HP/s per level
             c.baseDamage = 10f;
             c.movement = movement;
             c.primary = primary;

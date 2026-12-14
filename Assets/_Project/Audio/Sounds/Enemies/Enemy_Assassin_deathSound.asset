@@ -12,10 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Enemy_Assassin_deathSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: a65007242a038fc958b17c714df33947, type: 3}
+  - {fileID: 8300000, guid: a5c5a6240a4533ac477e3782a92118b1, type: 3}
+  - {fileID: 8300000, guid: bf484b91961dec46e4794038cb74be6d, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
-  pitch: {x: 0.95, y: 1.05}
+  volume: {x: 0.7, y: 0.7799999999999999}
+  pitch: {x: 0.9, y: 1.1}
   spatial: 1
   minDistance: 2
   maxDistance: 40

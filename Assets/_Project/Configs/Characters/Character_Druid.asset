@@ -16,9 +16,9 @@ MonoBehaviour:
   description: "Ma\xEEtre de la nature, \xE0 distance : saignements, foudre et flammes.
     Kit poison en alternative."
   bodyColor: {r: 0.25, g: 0.55, b: 0.2, a: 1}
-  portrait: {fileID: 0}
+  portrait: {fileID: 21300000, guid: 894e49441af591a459d821930c2b0d2d, type: 3}
   maxHealth: 100
-  healthRegen: 0
+  healthRegen: 0.5
   baseDamage: 10
   attackSpeed: 0.64
   critChance: 0.01
@@ -26,7 +26,7 @@ MonoBehaviour:
   usesFury: 0
   damagePerLevel: 0.15
   healthPerLevel: 0.3
-  regenPerLevel: 0.2
+  regenPerLevel: 1
   modelPrefab: {fileID: 0}
   viewModelPrefab: {fileID: 0}
   proceduralViewModel: {fileID: 11400000, guid: 5dc101991d1959a428ec4eb63b81fedd, type: 2}

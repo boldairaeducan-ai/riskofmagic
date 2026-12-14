@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Projectile_ArcaneBolt_impactSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 0d393015bb6c112a087dc7fc634312e2, type: 3}
+  - {fileID: 8300000, guid: a1edf1bd89bc1c1edadf5eeabddbb4f2, type: 3}
+  - {fileID: 8300000, guid: 780351e7b6b1082e8de917daf65a5c7f, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.65, y: 0.73}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Projectile_FireBolt_fireSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 67cf7e34be3c98d057e14a069dea826a, type: 3}
+  - {fileID: 8300000, guid: 291d9ca1d3fee1790e070d7f19b066e8, type: 3}
+  - {fileID: 8300000, guid: bf3585f1bc75918ee40ebf808cf9cd72, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.65, y: 0.73}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: VFX_FlameBreath_sound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: ee629bf3b3815dc8e5da16093ac326a4, type: 3}
+  - {fileID: 8300000, guid: 639c9a82a7fd023eafebf0c7c1c75e30, type: 3}
+  - {fileID: 8300000, guid: 8600c2855407b111c78d5b1747172fd3, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.75, y: 0.83}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

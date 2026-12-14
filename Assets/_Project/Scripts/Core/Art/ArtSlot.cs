@@ -35,6 +35,7 @@ namespace RiskOfMagic.Core
 
             var art = Instantiate(entry.model, transform, false);
             art.name = "Art";
+            ArtLibrary.HideParts(art, entry.hiddenParts);
             // The placeholder root is often scaled (a 0.15 sphere for an arrow): the model keeps its own size.
             Vector3 rootScale = transform.localScale;
             Vector3 inverse = new(1f / Mathf.Max(0.0001f, rootScale.x), 1f / Mathf.Max(0.0001f, rootScale.y), 1f / Mathf.Max(0.0001f, rootScale.z));
@@ -71,6 +72,8 @@ namespace RiskOfMagic.Core
             float end = 0f;
             foreach (var system in art.GetComponentsInChildren<ParticleSystem>(true))
             {
+                if (IsHidden(system.transform, art.transform))
+                    continue; // hidden part (ArtLibrary hiddenParts): does not extend the effect
                 var main = system.main;
                 if (main.duration < timed.Lifetime)
                     continue;
@@ -78,6 +81,14 @@ namespace RiskOfMagic.Core
                 end = Mathf.Max(end, main.startDelay.constantMax + main.duration + main.startLifetime.constantMax);
             }
             timed.ExtendLifetime(Mathf.Min(end, 4f));
+        }
+
+        private static bool IsHidden(Transform part, Transform root)
+        {
+            for (var t = part; t != null && t != root; t = t.parent)
+                if (!t.gameObject.activeSelf)
+                    return true;
+            return false;
         }
     }
 }

@@ -12,18 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2a1e98b7d64f46e42bfb1913709f5097, type: 3}
   m_Name: Projectile_ArrowPiercingShot
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Combat.Projectiles.ProjectileDefinition
-  visualPrefab: {fileID: 0}
-  impactVfx: {fileID: 0}
-  fireSound: {fileID: 0}
-  impactSound: {fileID: 0}
-  speed: 60
-  gravity: 0
-  lifetime: 3
+  visualPrefab: {fileID: 239941982671720315, guid: c160d9efa0e1a1a40b9e29a3b0227120, type: 3}
+  impactVfx: {fileID: 8674038745230358592, guid: 69fbc1a48ed772e468aebc8c5cd6fbc7, type: 3}
+  fireSound: {fileID: 11400000, guid: 3f4b62b8d59f01a46a00443ef72816e2, type: 2}
+  impactSound: {fileID: 11400000, guid: 9aea85c372b3f974786e98c9b6bd678a, type: 2}
+  speed: 110
+  gravity: 6
+  lifetime: 2
   maxRange: 0
-  radius: 0.15
+  radius: 0.1
   homingTurnRate: 0
   returnsToShooter: 0
-  pierceCount: 0
+  pierceCount: 1
   explosionRadius: 0
   explodeOnExpire: 0
   hitMask:

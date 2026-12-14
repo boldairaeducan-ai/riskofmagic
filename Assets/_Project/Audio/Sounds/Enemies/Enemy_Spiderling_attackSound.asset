@@ -12,10 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Enemy_Spiderling_attackSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: c55ee3046294a5e1ce2732d93791aa6f, type: 3}
+  - {fileID: 8300000, guid: a9b9f50b3a24ce5696df863189497f5e, type: 3}
+  - {fileID: 8300000, guid: d94ad8997f31a0f260cd9627b74c4c3b, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
-  pitch: {x: 0.95, y: 1.05}
+  volume: {x: 0.6, y: 0.6799999999999999}
+  pitch: {x: 0.9, y: 1.1}
   spatial: 1
   minDistance: 2
   maxDistance: 40

@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: VFX_Grapple_sound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 14a42381e33dd4add6468c765d9a80bd, type: 3}
+  - {fileID: 8300000, guid: eb764aa05afc860b96fb2a38c0e0b740, type: 3}
+  - {fileID: 8300000, guid: e1a68f3a17906aa2bec8256d314a7a7c, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.55, y: 0.63}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

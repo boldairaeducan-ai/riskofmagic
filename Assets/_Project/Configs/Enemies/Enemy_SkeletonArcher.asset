@@ -16,7 +16,7 @@ MonoBehaviour:
   feminineName: 0
   isBoss: 0
   maxHealth: 60
-  moveSpeed: 4.6
+  moveSpeed: 3.91
   acceleration: 20
   angularSpeed: 540
   controlResistance: 0

@@ -12,10 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: goldGained
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 9d6b37c4c2d33c1f13d8baf544924b15, type: 3}
+  - {fileID: 8300000, guid: d2b9a1d885f66875a44c1bc17d44a0e3, type: 3}
+  - {fileID: 8300000, guid: 87c13af1d6725f3631ab1ebd4aa12c8c, type: 3}
+  - {fileID: 8300000, guid: 4c4a7862281eba31bfc92b1957ca5f57, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
-  pitch: {x: 0.95, y: 1.05}
+  volume: {x: 0.25, y: 0.33}
+  pitch: {x: 0.95, y: 1.15}
   spatial: 0
   minDistance: 2
   maxDistance: 40

@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Equipment_HowlingSkull_activateSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 4aabea6bdb72c510b0fe8f9fd68b7d8f, type: 3}
+  - {fileID: 8300000, guid: 9436061890d22d0067b61e505dba70b5, type: 3}
+  - {fileID: 8300000, guid: d4650626105b064fea542a1ca836d2ea, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.8, y: 0.88}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: VFX_LightningStrike_sound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 2355597efc039787f0f5e50d00e61991, type: 3}
+  - {fileID: 8300000, guid: 3dd9f166aae3cf48fb1704856232b9ce, type: 3}
+  - {fileID: 8300000, guid: fff0019659d6ab694c71e9b257677282, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.85, y: 0.9299999999999999}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

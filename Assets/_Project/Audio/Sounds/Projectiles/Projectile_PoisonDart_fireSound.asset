@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Projectile_PoisonDart_fireSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 08c904800495d809cc10d887d3cf310b, type: 3}
+  - {fileID: 8300000, guid: 2702f36cc97a259819c2b3477ca4119b, type: 3}
+  - {fileID: 8300000, guid: 1e997444e42fdff43c6036dafdf91498, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.65, y: 0.73}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

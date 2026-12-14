@@ -16,7 +16,7 @@ namespace RiskOfMagic.Characters
 
         [Header("Stats")]
         [Min(1f)] public float maxHealth = 110f;
-        [Min(0f), Tooltip("HP per second.")] public float healthRegen = 1f;
+        [Min(0f), Tooltip("HP per second at level 1.")] public float healthRegen = 0.5f;
         [Min(0f)] public float baseDamage = 12f;
         [Min(0.1f)] public float attackSpeed = 1f;
         [Range(0f, 1f)] public float critChance = 0.01f;
@@ -26,7 +26,7 @@ namespace RiskOfMagic.Characters
         [Header("Per level (above 1, RoR2-style)")]
         [Min(0f), Tooltip("Base damage gained per level (fraction of baseDamage).")] public float damagePerLevel = 0.15f;
         [Min(0f), Tooltip("Max health gained per level (fraction of maxHealth).")] public float healthPerLevel = 0.3f;
-        [Min(0f), Tooltip("Regen gained per level (fraction of healthRegen).")] public float regenPerLevel = 0.2f;
+        [Min(0f), Tooltip("HP per second gained per level above 1.")] public float regenPerLevel = 1f;
 
         [Header("Models (optional, replace the placeholder capsule)")]
         [Tooltip("Third-person body seen by other players (shadow only for its owner). Animator inside = driven by PlayerAnimationDriver.")]

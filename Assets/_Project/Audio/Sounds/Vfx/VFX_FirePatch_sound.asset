@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: VFX_FirePatch_sound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: edd2549c562f427ae9f495a9fbe481d9, type: 3}
+  - {fileID: 8300000, guid: 50e560d19753c0cc94e220c413923964, type: 3}
+  - {fileID: 8300000, guid: 26f19b7906d4281a127ab69abd57e660, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.45, y: 0.53}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

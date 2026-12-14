@@ -286,6 +286,7 @@ namespace RiskOfMagic.Editor
             AddMapMusic(spec.SceneName);
             PostProcessBuilder.AddVolumes(scene, spec.SceneName);
 
+            AmbiencePreview.SetupCamera(scene);
             Physics.SyncTransforms();
             surface.BuildNavMesh();
             EditorSceneManager.SaveScene(scene, path);
@@ -296,6 +297,7 @@ namespace RiskOfMagic.Editor
                 AssetDatabase.CreateAsset(surface.navMeshData, navPath);
                 EditorSceneManager.SaveScene(scene, path);
             }
+            AmbiencePreview.BakeEnvironment(scene); // skybox reflections / ambient as in the game
 
             var buildScenes = EditorBuildSettings.scenes.ToList();
             if (!buildScenes.Any(s => s.path == path))

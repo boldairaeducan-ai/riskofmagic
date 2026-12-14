@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Arcanist_FrostOrb_castSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 5ff878d879652da582b184f1fc9074cc, type: 3}
+  - {fileID: 8300000, guid: 91744a0c183ac0cd766d1b09419d97bd, type: 3}
+  - {fileID: 8300000, guid: 925b218a0b77f69176d5be0de4920a63, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.35, y: 0.43}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

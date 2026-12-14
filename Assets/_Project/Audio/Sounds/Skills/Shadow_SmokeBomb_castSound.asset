@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Shadow_SmokeBomb_castSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 8aba4cff203754ef1d2512f8d0a8248b, type: 3}
+  - {fileID: 8300000, guid: 557f15472f6fab98157652ef5b94915e, type: 3}
+  - {fileID: 8300000, guid: c49a026564ab1c9073cf0c5d2ae49086, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.85, y: 0.9299999999999999}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

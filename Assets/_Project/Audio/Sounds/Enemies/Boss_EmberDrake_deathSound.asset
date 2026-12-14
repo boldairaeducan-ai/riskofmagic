@@ -12,12 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Boss_EmberDrake_deathSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 6fc136e3927163c781439e1452fa7308, type: 3}
+  - {fileID: 8300000, guid: 19844ed9e64e9666142ff64ed9e29b33, type: 3}
+  - {fileID: 8300000, guid: e2546a0d1c55a26a92bfcff1f48c3282, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.9, y: 0.98}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2
-  maxDistance: 40
+  maxDistance: 80
   cooldown: 0
   maxSimultaneous: 4

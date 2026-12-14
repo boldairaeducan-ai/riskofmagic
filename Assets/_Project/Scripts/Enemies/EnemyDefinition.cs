@@ -61,5 +61,8 @@ namespace RiskOfMagic.Enemies
         [Tooltip("Attack start (windup), every peer.")] public SoundEvent attackSound;
         [SoundSlot(Cooldown = 0.08f, MaxSimultaneous = 4)] public SoundEvent hurtSound;
         [SoundSlot(MaxSimultaneous = 4)] public SoundEvent deathSound;
+        [SoundSlot(Optional = true), Tooltip("Empty = AudioConfig.enemyFootstep (or enemyFootstepHeavy for big enemies and bosses).")]
+        public SoundEvent footstepSound;
+        [Min(0f), Tooltip("Metres walked between two steps (0 = from the enemy's size).")] public float footstepStride;
     }
 }

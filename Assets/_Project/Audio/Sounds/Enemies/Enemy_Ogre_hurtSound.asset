@@ -12,10 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Enemy_Ogre_hurtSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 3096ef6dfadd7524154a7a5f04520cc6, type: 3}
+  - {fileID: 8300000, guid: cd18a52c6a3dca5e404bec6bd46c446e, type: 3}
+  - {fileID: 8300000, guid: d23b8d09dbda5a262a4b5a1dde1cf2b4, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
-  pitch: {x: 0.95, y: 1.05}
+  volume: {x: 0.5, y: 0.58}
+  pitch: {x: 0.9, y: 1.1}
   spatial: 1
   minDistance: 2
   maxDistance: 40

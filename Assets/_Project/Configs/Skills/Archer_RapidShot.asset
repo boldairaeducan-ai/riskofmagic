@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: Archer_RapidShot
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Skills.Types.ProjectileSkill
   displayName: Tir rapide
-  description: "Fl\xE8ches en continu. 120% de d\xE9g\xE2ts. Une fl\xE8che sur trois transperce un ennemi."
+  description: "Fl\xE8ches en continu. 120% de d\xE9g\xE2ts. Une fl\xE8che sur trois
+    transperce un ennemi."
   icon: {fileID: 21300000, guid: 5bbca44050388b340b33b3e6003ad454, type: 3}
   activationMode: 1
   cooldown: 0
@@ -41,6 +42,8 @@ MonoBehaviour:
   muzzleOffset: {x: 0.25, y: -0.2, z: 0.5}
   burstCount: 1
   burstInterval: 0.08
+  specialShotEvery: 3
+  specialProjectile: {fileID: 11400000, guid: 1e5ecd86497693549b22381b07f77698, type: 2}
   minChargeCoefficient: 2
   maxChargeCoefficient: 6
   minChargeScale: 1

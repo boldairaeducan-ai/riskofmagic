@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Druid_Rooting_castSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: e84aea276db2bacef7a868dca43ab1ed, type: 3}
+  - {fileID: 8300000, guid: 7f2b615fe947b6632a5d8a094e96f120, type: 3}
+  - {fileID: 8300000, guid: fc2b7f78ed10e22d853954f8064baced, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.75, y: 0.83}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

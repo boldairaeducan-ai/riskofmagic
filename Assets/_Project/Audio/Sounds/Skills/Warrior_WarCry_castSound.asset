@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Warrior_WarCry_castSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 34e041de101e0839a1c79b478bd2c00a, type: 3}
+  - {fileID: 8300000, guid: 155e23d84584f3bfe653e91d94ed3f05, type: 3}
+  - {fileID: 8300000, guid: d1590277c625f4b51a4b12cd9913e302, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.85, y: 0.9299999999999999}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

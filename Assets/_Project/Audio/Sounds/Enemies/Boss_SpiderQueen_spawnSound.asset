@@ -12,12 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Boss_SpiderQueen_spawnSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 7eb4a952007626de06a5bb75b04ac452, type: 3}
+  - {fileID: 8300000, guid: 75edbc4d3bf207de335da9f9f75b4192, type: 3}
+  - {fileID: 8300000, guid: a843829f9d60ae82921fe95497458cf6, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.85, y: 0.9299999999999999}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2
-  maxDistance: 40
+  maxDistance: 80
   cooldown: 0
   maxSimultaneous: 6

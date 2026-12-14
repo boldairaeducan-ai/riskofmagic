@@ -15,9 +15,9 @@ MonoBehaviour:
   displayName: Arcaniste
   description: "Projectiles chercheurs, contr\xF4le et protection."
   bodyColor: {r: 0.6, g: 0.35, b: 0.95, a: 1}
-  portrait: {fileID: 0}
+  portrait: {fileID: 21300000, guid: c93168c1fa286dc429e17172d490261b, type: 3}
   maxHealth: 90
-  healthRegen: 0
+  healthRegen: 0.5
   baseDamage: 10
   attackSpeed: 0.8
   critChance: 0.01
@@ -25,7 +25,7 @@ MonoBehaviour:
   usesFury: 0
   damagePerLevel: 0.15
   healthPerLevel: 0.3
-  regenPerLevel: 0.2
+  regenPerLevel: 1
   modelPrefab: {fileID: 0}
   viewModelPrefab: {fileID: 0}
   proceduralViewModel: {fileID: 11400000, guid: 589930582d18d294eb78c9e09835e712, type: 2}

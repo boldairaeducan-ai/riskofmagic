@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Projectile_Axe_fireSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: d4b31ac22ddd6fdef61c4c767b2860d1, type: 3}
+  - {fileID: 8300000, guid: 0e8cd51d13cbe1b5c8485f440d9fabe7, type: 3}
+  - {fileID: 8300000, guid: 7244c83c770c8755e1b7b0350611a053, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.75, y: 0.83}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

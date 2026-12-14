@@ -31,28 +31,28 @@ MonoBehaviour:
     visible: 1
     debuff: 0
     aboveEnemies: 0
-    attachedEffect: {fileID: 0}
+    attachedEffect: {fileID: 2790453049482571525, guid: c4af6be39e87b634d9e26d8ce65b529b, type: 3}
   - name: Cor de guerre
     status: 2
     icon: {fileID: 21300000, guid: acb43d362f712fa4ea5fc825e270b1e4, type: 3}
     visible: 1
     debuff: 0
     aboveEnemies: 0
-    attachedEffect: {fileID: 0}
+    attachedEffect: {fileID: 9193915884290050384, guid: 44a5acc7be8b9294ab3e52ef93fa09df, type: 3}
   - name: Gel
     status: 3
     icon: {fileID: 21300000, guid: d16ef7e8333a7c34782f9d8e921931d2, type: 3}
     visible: 1
     debuff: 1
     aboveEnemies: 0
-    attachedEffect: {fileID: 0}
+    attachedEffect: {fileID: 7045889733438899885, guid: 14078f8f7064d894fad9a68275c46f31, type: 3}
   - name: "Fl\xE9trissement"
     status: 4
     icon: {fileID: 21300000, guid: 0eb749440e3c50c4492e3330cbc51aa9, type: 3}
     visible: 1
     debuff: 1
     aboveEnemies: 0
-    attachedEffect: {fileID: 0}
+    attachedEffect: {fileID: 1758640513163058458, guid: 9b99dafe7fbb348489619e9393e4bcfa, type: 3}
   - name: Canalisation
     status: 5
     icon: {fileID: 21300000, guid: 3713d9737316ec44eb30dfa35bbb5c81, type: 3}
@@ -66,14 +66,14 @@ MonoBehaviour:
     visible: 1
     debuff: 1
     aboveEnemies: 0
-    attachedEffect: {fileID: 0}
+    attachedEffect: {fileID: 3632712385227303547, guid: 324fc9687c94a5f4585d7728801af43d, type: 3}
   - name: "Adr\xE9naline"
     status: 7
     icon: {fileID: 21300000, guid: aff6a6d197ebc3145876a6a3117318c4, type: 3}
     visible: 1
     debuff: 0
     aboveEnemies: 0
-    attachedEffect: {fileID: 0}
+    attachedEffect: {fileID: 4718697377525663345, guid: 0d3a2dc2176fee345b9d92ac7a089808, type: 3}
   - name: "Banni\xE8re de guerre"
     status: 8
     icon: {fileID: 21300000, guid: 34f1b2269426bd8458a00b9cb3185bc5, type: 3}
@@ -115,7 +115,7 @@ MonoBehaviour:
     visible: 1
     debuff: 0
     aboveEnemies: 0
-    attachedEffect: {fileID: 0}
+    attachedEffect: {fileID: 6007584933065334475, guid: 45c1a9f607b571349b0186f437fb0702, type: 3}
   - name: "Entrav\xE9"
     status: 14
     icon: {fileID: 21300000, guid: 63e038f9720fdbc4eb5516284e0887ef, type: 3}
@@ -150,7 +150,7 @@ MonoBehaviour:
     visible: 1
     debuff: 0
     aboveEnemies: 0
-    attachedEffect: {fileID: 0}
+    attachedEffect: {fileID: 3438277244574041817, guid: 6fec832863289f04a854167bc2650d9b, type: 3}
   - name: "Armure bris\xE9e"
     status: 19
     icon: {fileID: 21300000, guid: e71c2f0c5842c7f41a4975671d4c35fc, type: 3}
@@ -160,45 +160,45 @@ MonoBehaviour:
     attachedEffect: {fileID: 0}
   - name: Pacte sombre
     status: 20
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 7af3f4e2fa485a142ae0eae06f40a3ae, type: 3}
     visible: 1
     debuff: 0
     aboveEnemies: 0
-    attachedEffect: {fileID: 0}
+    attachedEffect: {fileID: 678138013338386963, guid: 658d046b38b9935498936eaed505d73f, type: 3}
   - name: Confusion
     status: 21
     icon: {fileID: 21300000, guid: 4d8312f5d237f4d46a4b969ab5e45c82, type: 3}
     visible: 1
     debuff: 1
     aboveEnemies: 1
-    attachedEffect: {fileID: 0}
+    attachedEffect: {fileID: 6007584933065334475, guid: 45c1a9f607b571349b0186f437fb0702, type: 3}
   - name: Fureur
     status: 22
     icon: {fileID: 21300000, guid: 359b50ec9e0e0974a8bf4a3c7af90131, type: 3}
     visible: 1
     debuff: 0
     aboveEnemies: 0
-    attachedEffect: {fileID: 0}
+    attachedEffect: {fileID: 4718697377525663345, guid: 0d3a2dc2176fee345b9d92ac7a089808, type: 3}
   rarities:
   - name: Commun
     rarity: 0
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 0038c07c43785c04faa15ecb8093fe89, type: 3}
     beam: {fileID: 0}
   - name: Inhabituel
     rarity: 1
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 72a9f27299fd66646b205ecd69abd54b, type: 3}
     beam: {fileID: 0}
   - name: Rare
     rarity: 2
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 341e922fbff1ebe4daf1ca0c2ca9ce27, type: 3}
     beam: {fileID: 0}
   - name: "L\xE9gendaire"
     rarity: 3
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 57fddcef572254749ad949b7a07b3e07, type: 3}
     beam: {fileID: 0}
   - name: Boss
     rarity: 4
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 68703c8b6c24ca0448d6df3e5e171649, type: 3}
     beam: {fileID: 0}
   elites:
   - name: "\xC9lite ardent"
@@ -225,37 +225,37 @@ MonoBehaviour:
     icon: {fileID: 21300000, guid: 85f6db0efa996b342ac40bb7aa6eb2f9, type: 3}
   juice:
     goldOrb:
-      prefab: {fileID: 0}
-      scale: 1
+      prefab: {fileID: 2790453049482571525, guid: c4af6be39e87b634d9e26d8ce65b529b, type: 3}
+      scale: 0.25
       lifetime: 2
     experienceOrb:
-      prefab: {fileID: 0}
-      scale: 1
+      prefab: {fileID: 7045889733438899885, guid: 14078f8f7064d894fad9a68275c46f31, type: 3}
+      scale: 0.25
       lifetime: 2
     itemPickup:
-      prefab: {fileID: 0}
-      scale: 1
-      lifetime: 2
+      prefab: {fileID: 4535006216103734310, guid: 98c4704d0fd7211449bcf5c451095a60, type: 3}
+      scale: 0.6
+      lifetime: 1.5
     itemLanding:
-      prefab: {fileID: 0}
-      scale: 1
-      lifetime: 2
+      prefab: {fileID: 1758473627833946668, guid: 9b21333b068a5084ba09535839bee3c8, type: 3}
+      scale: 0.4
+      lifetime: 1.5
     chestOpen:
-      prefab: {fileID: 0}
-      scale: 1
+      prefab: {fileID: 496913248247719083, guid: c483142edbf33dc4d9014c13724a0175, type: 3}
+      scale: 0.8
       lifetime: 2
     landingDust:
       prefab: {fileID: 0}
       scale: 1
       lifetime: 2
     teleporterCharged:
-      prefab: {fileID: 0}
-      scale: 1
-      lifetime: 2
+      prefab: {fileID: 2944396702758532163, guid: e190bf97c041e58448af6b043116cba0, type: 3}
+      scale: 2
+      lifetime: 3
     teleporterReady:
-      prefab: {fileID: 0}
-      scale: 1
-      lifetime: 2
+      prefab: {fileID: 8500920156052182585, guid: 830e92a3f95c4b04caf8edd648aed9bd, type: 3}
+      scale: 2
+      lifetime: 3
     teleporterPillar: {fileID: 0}
   vfx:
   - name: VFX_Impact
@@ -265,6 +265,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: VFX_FrostBurst
     model: {fileID: 161766660727748596, guid: 05ce920d629922a4eb4795ef7494ce5c, type: 3}
     keepPlaceholder: 0
@@ -272,6 +275,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: VFX_Area
     model: {fileID: 4994997792314849709, guid: 3dd50886582244645be87adb42aa8528, type: 3}
     keepPlaceholder: 0
@@ -279,6 +285,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: VFX_Swing
     model: {fileID: 2060900179291159282, guid: ca6705a3f9070d14d819d179493bcfa0, type: 3}
     keepPlaceholder: 0
@@ -286,6 +295,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: VFX_Blink
     model: {fileID: 7761031033666763820, guid: 1eb833340b41fb444b576c4dced8d4dc, type: 3}
     keepPlaceholder: 0
@@ -293,6 +305,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: VFX_Lightning
     model: {fileID: 0}
     keepPlaceholder: 0
@@ -300,6 +315,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: VFX_Explosion
     model: {fileID: 358637981425055526, guid: 8eb503696b886e04faff8fc0f480d473, type: 3}
     keepPlaceholder: 0
@@ -307,6 +325,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: VFX_FireBurst
     model: {fileID: 8378648546881499446, guid: 867c572a5be680d42a042d2349f10143, type: 3}
     keepPlaceholder: 0
@@ -314,6 +335,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: VFX_ArcaneBurst
     model: {fileID: 8974203713140315807, guid: 709b0bd6b0b625249a98409dd7a87343, type: 3}
     keepPlaceholder: 0
@@ -321,13 +345,19 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: VFX_PoisonCloud
-    model: {fileID: 5034656251238326012, guid: 9de2fa19f0390d44491264d9cab8cec5, type: 3}
+    model: {fileID: 7986504087968017091, guid: 12a56ee4630040c4eb17ae9707ed4cef, type: 3}
     keepPlaceholder: 0
     offset: {x: 0, y: 0, z: 0}
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: VFX_PoisonBurst
     model: {fileID: 6823302871133167919, guid: 3138a83bedbd6ad4481ba0b061da2eb6, type: 3}
     keepPlaceholder: 0
@@ -335,13 +365,19 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: VFX_DashBurst
-    model: {fileID: 5610010966355794069, guid: 803ecf87f61d9fb4f84ba6319ba95c9c, type: 3}
+    model: {fileID: 8500920156052182585, guid: 830e92a3f95c4b04caf8edd648aed9bd, type: 3}
     keepPlaceholder: 0
     offset: {x: 0, y: 0, z: -1}
     rotation: {x: 0, y: 0, z: 0}
-    scale: 1
+    scale: 0.6
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: VFX_ShieldPulse
     model: {fileID: 1289543790355709915, guid: b99922c2f59b1a542bdd06ae8bee47ae, type: 3}
     keepPlaceholder: 0
@@ -349,6 +385,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: VFX_CursePulse
     model: {fileID: 3377181292992421420, guid: 48c5715f9603c3842a353516a8baefbb, type: 3}
     keepPlaceholder: 0
@@ -356,6 +395,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: VFX_RallyPulse
     model: {fileID: 7155335147208632822, guid: 97c43495f80a3244fad1301dfafbe252, type: 3}
     keepPlaceholder: 0
@@ -363,6 +405,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: VFX_Shockwave
     model: {fileID: 1758473627833946668, guid: 9b21333b068a5084ba09535839bee3c8, type: 3}
     keepPlaceholder: 0
@@ -370,6 +415,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: VFX_TimePulse
     model: {fileID: 3744133877081091469, guid: a2a060732547fe64581bb0cb3c2bdf1d, type: 3}
     keepPlaceholder: 0
@@ -377,20 +425,29 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: VFX_Telegraph
-    model: {fileID: 0}
-    keepPlaceholder: 0
+    model: {fileID: 3438277244574041817, guid: 6fec832863289f04a854167bc2650d9b, type: 3}
+    keepPlaceholder: 1
     offset: {x: 0, y: 0, z: 0}
     rotation: {x: 0, y: 0, z: 0}
-    scale: 1
+    scale: 0.8
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: VFX_GroundWave
-    model: {fileID: 0}
-    keepPlaceholder: 0
+    model: {fileID: 1758473627833946668, guid: 9b21333b068a5084ba09535839bee3c8, type: 3}
+    keepPlaceholder: 1
     offset: {x: 0, y: 0, z: 0}
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: VFX_VoidBeam
     model: {fileID: 0}
     keepPlaceholder: 0
@@ -398,13 +455,19 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: VFX_FirePatch
-    model: {fileID: 0}
-    keepPlaceholder: 0
+    model: {fileID: 3438277244574041817, guid: 6fec832863289f04a854167bc2650d9b, type: 3}
+    keepPlaceholder: 1
     offset: {x: 0, y: 0, z: 0}
     rotation: {x: 0, y: 0, z: 0}
-    scale: 1
+    scale: 0.5
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: VFX_Aura_Burning
     model: {fileID: 3438277244574041817, guid: 6fec832863289f04a854167bc2650d9b, type: 3}
     keepPlaceholder: 0
@@ -412,6 +475,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: VFX_Aura_Blizzard
     model: {fileID: 4932088507883938021, guid: 0e5709a7ddb77924090c112cf73bb98a, type: 3}
     keepPlaceholder: 0
@@ -419,6 +485,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: VFX_Aura_Storm
     model: {fileID: 7131401307255788800, guid: 4d9a3b35b3bc07649b697df7fb497b6d, type: 3}
     keepPlaceholder: 0
@@ -426,6 +495,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: VFX_Aura_Spectral
     model: {fileID: 6063518424537689786, guid: bad5794a53f5c3645bb444b3a040ba01, type: 3}
     keepPlaceholder: 0
@@ -433,6 +505,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: VFX_Bolas
     model: {fileID: 0}
     keepPlaceholder: 0
@@ -440,6 +515,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: VFX_Aura_Curse
     model: {fileID: 6126188424833946103, guid: a58aa9a78f2b45b45bb0f3e2e1e3ad3c, type: 3}
     keepPlaceholder: 0
@@ -447,6 +525,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: VFX_VineWhip
     model: {fileID: 0}
     keepPlaceholder: 0
@@ -454,6 +535,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: VFX_LightningStrike
     model: {fileID: 5381896847641579219, guid: d0ceac32e5d8b4949862f335c862e6ae, type: 3}
     keepPlaceholder: 0
@@ -461,6 +545,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0.5
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: VFX_RavenSwarm
     model: {fileID: 0}
     keepPlaceholder: 0
@@ -468,6 +555,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: VFX_FlameBreath
     model: {fileID: 368423538064698208, guid: 50dcdc1aa03ce7d4daced3e935c4be32, type: 3}
     keepPlaceholder: 0
@@ -475,6 +565,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 4.5
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: VFX_ArrowRain
     model: {fileID: 0}
     keepPlaceholder: 0
@@ -482,6 +575,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: VFX_Grapple
     model: {fileID: 0}
     keepPlaceholder: 0
@@ -489,6 +585,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   projectiles:
   - name: Projectile_Arrow
     model: {fileID: 7689144012477797116, guid: ad1ae1938a2039e4292dd5278d0b7781, type: 3}
@@ -497,6 +596,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 90, z: 90}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Projectile_PiercingArrow
     model: {fileID: 2940241529925636610, guid: 7a3cc8e2504e49d42ba15b7b05fc288f, type: 3}
     keepPlaceholder: 0
@@ -504,6 +606,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Projectile_FireBolt
     model: {fileID: 4950011398366637647, guid: b47ad05af5bffa94587c2de476295311, type: 3}
     keepPlaceholder: 0
@@ -511,146 +616,219 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Projectile_FrostOrb
-    model: {fileID: 0}
-    keepPlaceholder: 0
+    model: {fileID: 8822187405165230804, guid: fb66a85d95aa25e439cb3c7792564804, type: 3}
+    keepPlaceholder: 1
     offset: {x: 0, y: 0, z: 0}
     rotation: {x: 0, y: 0, z: 0}
-    scale: 1
+    scale: 0.5
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Projectile_EnemyBolt
-    model: {fileID: 0}
-    keepPlaceholder: 0
+    model: {fileID: 3438277244574041817, guid: 6fec832863289f04a854167bc2650d9b, type: 3}
+    keepPlaceholder: 1
     offset: {x: 0, y: 0, z: 0}
     rotation: {x: 0, y: 0, z: 0}
-    scale: 1
+    scale: 0.5
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Projectile_ArcaneMissile
-    model: {fileID: 0}
-    keepPlaceholder: 0
+    model: {fileID: 678138013338386963, guid: 658d046b38b9935498936eaed505d73f, type: 3}
+    keepPlaceholder: 1
     offset: {x: 0, y: 0, z: 0}
     rotation: {x: 0, y: 0, z: 0}
-    scale: 1
+    scale: 0.5
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Projectile_Firebomb
-    model: {fileID: 0}
-    keepPlaceholder: 0
+    model: {fileID: 3438277244574041817, guid: 6fec832863289f04a854167bc2650d9b, type: 3}
+    keepPlaceholder: 1
     offset: {x: 0, y: 0, z: 0}
     rotation: {x: 0, y: 0, z: 0}
-    scale: 1
+    scale: 0.5
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Projectile_ArcaneBolt
-    model: {fileID: 0}
-    keepPlaceholder: 0
+    model: {fileID: 678138013338386963, guid: 658d046b38b9935498936eaed505d73f, type: 3}
+    keepPlaceholder: 1
     offset: {x: 0, y: 0, z: 0}
     rotation: {x: 0, y: 0, z: 0}
-    scale: 1
+    scale: 0.5
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Projectile_PoisonDart
-    model: {fileID: 0}
-    keepPlaceholder: 0
+    model: {fileID: 3632712385227303547, guid: 324fc9687c94a5f4585d7728801af43d, type: 3}
+    keepPlaceholder: 1
     offset: {x: 0, y: 0, z: 0}
     rotation: {x: 0, y: 0, z: 0}
-    scale: 1
+    scale: 0.5
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Projectile_SpiderSpit
-    model: {fileID: 0}
-    keepPlaceholder: 0
+    model: {fileID: 1758640513163058458, guid: 9b99dafe7fbb348489619e9393e4bcfa, type: 3}
+    keepPlaceholder: 1
     offset: {x: 0, y: 0, z: 0}
     rotation: {x: 0, y: 0, z: 0}
-    scale: 1
+    scale: 0.5
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Projectile_Boulder
-    model: {fileID: 0}
+    model: {fileID: 1262055826022217275, guid: 22fb6a8eab434d1438b9ef699f43343f, type: 3}
     keepPlaceholder: 0
     offset: {x: 0, y: 0, z: 0}
     rotation: {x: 0, y: 0, z: 0}
-    scale: 1
+    scale: 0.5
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Projectile_ChaosBolt
-    model: {fileID: 0}
-    keepPlaceholder: 0
+    model: {fileID: 678138013338386963, guid: 658d046b38b9935498936eaed505d73f, type: 3}
+    keepPlaceholder: 1
     offset: {x: 0, y: 0, z: 0}
     rotation: {x: 0, y: 0, z: 0}
-    scale: 1
+    scale: 0.5
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Projectile_Meteor
-    model: {fileID: 0}
-    keepPlaceholder: 0
+    model: {fileID: 3438277244574041817, guid: 6fec832863289f04a854167bc2650d9b, type: 3}
+    keepPlaceholder: 1
     offset: {x: 0, y: 0, z: 0}
     rotation: {x: 0, y: 0, z: 0}
-    scale: 1
+    scale: 0.5
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Projectile_FireArrow
-    model: {fileID: 0}
+    model: {fileID: 7689144012477797116, guid: ad1ae1938a2039e4292dd5278d0b7781, type: 3}
     keepPlaceholder: 0
     offset: {x: 0, y: 0, z: 0}
-    rotation: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 90, z: 90}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Projectile_FrostArrow
-    model: {fileID: 0}
+    model: {fileID: 7689144012477797116, guid: ad1ae1938a2039e4292dd5278d0b7781, type: 3}
     keepPlaceholder: 0
     offset: {x: 0, y: 0, z: 0}
-    rotation: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 90, z: 90}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Projectile_ExplosiveArrow
-    model: {fileID: 0}
+    model: {fileID: 4950011398366637647, guid: b47ad05af5bffa94587c2de476295311, type: 3}
     keepPlaceholder: 0
     offset: {x: 0, y: 0, z: 0}
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Projectile_Axe
-    model: {fileID: 0}
+    model: {fileID: 1000420120444672, guid: b238123dbc1aed34a8709fdddbb2cee1, type: 3}
     keepPlaceholder: 0
     offset: {x: 0, y: 0, z: 0}
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Projectile_ArcaneShard
-    model: {fileID: 0}
-    keepPlaceholder: 0
+    model: {fileID: 919012162133337528, guid: e4a831baccba453479bb744202efc891, type: 3}
+    keepPlaceholder: 1
     offset: {x: 0, y: 0, z: 0}
     rotation: {x: 0, y: 0, z: 0}
-    scale: 1
+    scale: 0.5
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Projectile_ArcaneFrostOrb
-    model: {fileID: 0}
-    keepPlaceholder: 0
+    model: {fileID: 8822187405165230804, guid: fb66a85d95aa25e439cb3c7792564804, type: 3}
+    keepPlaceholder: 1
     offset: {x: 0, y: 0, z: 0}
     rotation: {x: 0, y: 0, z: 0}
-    scale: 1
+    scale: 0.5
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Projectile_HolyHammer
-    model: {fileID: 0}
+    model: {fileID: 1686146858560614, guid: 96f584cfb28a8be42b861d450e5d6793, type: 3}
     keepPlaceholder: 0
     offset: {x: 0, y: 0, z: 0}
     rotation: {x: 0, y: 0, z: 0}
-    scale: 1
+    scale: 1.2
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Projectile_RadiantWave
-    model: {fileID: 0}
-    keepPlaceholder: 0
+    model: {fileID: 9193915884290050384, guid: 44a5acc7be8b9294ab3e52ef93fa09df, type: 3}
+    keepPlaceholder: 1
     offset: {x: 0, y: 0, z: 0}
     rotation: {x: 0, y: 0, z: 0}
-    scale: 1
+    scale: 0.5
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Projectile_ThrowingDagger
-    model: {fileID: 0}
+    model: {fileID: 1897967234485176, guid: 897bdb5422ec2454399229cc7f5251cb, type: 3}
     keepPlaceholder: 0
     offset: {x: 0, y: 0, z: 0}
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Projectile_HeavyDagger
-    model: {fileID: 0}
+    model: {fileID: 1947175122113050, guid: 18db737595bc3834899dfa3116d49618, type: 3}
+    keepPlaceholder: 0
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: 1.3
+    lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
+  - name: Projectile_ArrowPiercingShot
+    model: {fileID: 2940241529925636610, guid: 7a3cc8e2504e49d42ba15b7b05fc288f, type: 3}
     keepPlaceholder: 0
     offset: {x: 0, y: 0, z: 0}
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   interactables:
   - name: ItemPickup
     model: {fileID: 0}

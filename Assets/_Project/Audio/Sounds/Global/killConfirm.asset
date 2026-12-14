@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: killConfirm
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 34f9e2a832073e3fb99fae75a162a881, type: 3}
+  - {fileID: 8300000, guid: 23a5fd905767b1206a7de88ce3b1edad, type: 3}
+  - {fileID: 8300000, guid: 4542d7955d0d867157f2c9a13c6e2a4c, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.42, y: 0.5}
   pitch: {x: 0.95, y: 1.05}
   spatial: 0
   minDistance: 2

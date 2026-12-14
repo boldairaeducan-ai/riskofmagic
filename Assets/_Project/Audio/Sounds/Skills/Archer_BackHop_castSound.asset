@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Archer_BackHop_castSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 2144deea2f86603d053c04a64b921e72, type: 3}
+  - {fileID: 8300000, guid: f1bbcdae76b5dc04c939e870a5ee541e, type: 3}
+  - {fileID: 8300000, guid: d0c1a98ab38df199b759146a766b733b, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.6, y: 0.6799999999999999}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

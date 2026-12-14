@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Druid_WildLeap_castSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: bbd5cc021a05f830547e26c077683cfa, type: 3}
+  - {fileID: 8300000, guid: e8d1549c76ee714e15d8efa3cd217b75, type: 3}
+  - {fileID: 8300000, guid: 1d29ba274aacef7dd416396c8b699c6b, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.7, y: 0.7799999999999999}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

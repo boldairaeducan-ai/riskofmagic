@@ -12,10 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Enemy_SkeletonArcher_attackSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 72597bc275a9adef567203c82e4c0544, type: 3}
+  - {fileID: 8300000, guid: 7835757a4fdeffb2350fe9bb7d46f9e6, type: 3}
+  - {fileID: 8300000, guid: 4a7cb8d5abb773c11cc9834265d970e0, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
-  pitch: {x: 0.95, y: 1.05}
+  volume: {x: 0.6, y: 0.6799999999999999}
+  pitch: {x: 0.9, y: 1.1}
   spatial: 1
   minDistance: 2
   maxDistance: 40

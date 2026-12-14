@@ -12,12 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Boss_BoneColossus_hurtSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 89fe1f033ed88bcd20c9ffe907e56876, type: 3}
+  - {fileID: 8300000, guid: 5428976575ee1034340be254461789ef, type: 3}
+  - {fileID: 8300000, guid: 99fe6d32ad6aa0b9589a9ff175465bde, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.7, y: 0.7799999999999999}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2
-  maxDistance: 40
+  maxDistance: 80
   cooldown: 0.08
   maxSimultaneous: 4

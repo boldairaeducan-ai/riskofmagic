@@ -12,12 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Boss_ChaosAvatar_spawnSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 91b9e2554a5fc58ff9f9289c18abbe86, type: 3}
+  - {fileID: 8300000, guid: ab9e1de2469fe32f11f1dc8ba182036a, type: 3}
+  - {fileID: 8300000, guid: 9bd1c523a73f2d9e3c3af4fe9227eec5, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.85, y: 0.9299999999999999}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2
-  maxDistance: 40
+  maxDistance: 80
   cooldown: 0
   maxSimultaneous: 6

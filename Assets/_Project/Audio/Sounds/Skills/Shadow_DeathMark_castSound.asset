@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Shadow_DeathMark_castSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 0129d093e9a49f08a551e789ec46f372, type: 3}
+  - {fileID: 8300000, guid: 3322b803234bd21ea0cf9d6cf927af9c, type: 3}
+  - {fileID: 8300000, guid: a594e6de841c99a160270ae577686849, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.75, y: 0.83}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

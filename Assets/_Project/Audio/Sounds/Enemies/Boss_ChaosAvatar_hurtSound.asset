@@ -12,12 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Boss_ChaosAvatar_hurtSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 2fb70c070b301f04419af94eaa300a04, type: 3}
+  - {fileID: 8300000, guid: a1e70001d8a0b836c5482bc84753af1f, type: 3}
+  - {fileID: 8300000, guid: fea6d1068021d04aafa002ba73723e8a, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.7, y: 0.7799999999999999}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2
-  maxDistance: 40
+  maxDistance: 80
   cooldown: 0.08
   maxSimultaneous: 4

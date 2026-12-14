@@ -21,6 +21,12 @@ namespace RiskOfMagic.Player
         [Min(0f)] public float coyoteTime = 0.12f;
         [Min(0f)] public float jumpBufferTime = 0.12f;
 
+        [Header("Steep slopes")]
+        [Tooltip("Beyond this angle (degrees) the ground is not walkable: no jump, the player slides down.")]
+        [Range(20f, 89f)] public float maxGroundAngle = 45f; // = CharacterController.slopeLimit of the player prefab
+        [Min(0f)] public float slideAcceleration = 30f;
+        [Min(0f)] public float maxSlideSpeed = 14f;
+
         [Header("External forces (dash, knockback)")]
         [Min(0f)] public float externalDrag = 8f;
 

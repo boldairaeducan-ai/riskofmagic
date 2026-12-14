@@ -17,7 +17,7 @@ MonoBehaviour:
     50%."
   rarity: 1
   pickupSound: {fileID: 0}
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: cdba1506788764c4d81ac7b4d8b585b1, type: 3}
   modifiers: []
   maxStacks: 5
   duration: 2

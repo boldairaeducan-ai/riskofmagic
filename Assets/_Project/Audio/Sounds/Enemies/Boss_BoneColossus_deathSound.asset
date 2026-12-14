@@ -12,12 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Boss_BoneColossus_deathSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: fc8b582e133152b60ead269404433f95, type: 3}
+  - {fileID: 8300000, guid: af81772c3b29dfe0bd1f766c17cf4053, type: 3}
+  - {fileID: 8300000, guid: d6ada8402b8877a97b57d2b23e57a3c0, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.9, y: 0.98}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2
-  maxDistance: 40
+  maxDistance: 80
   cooldown: 0
   maxSimultaneous: 4

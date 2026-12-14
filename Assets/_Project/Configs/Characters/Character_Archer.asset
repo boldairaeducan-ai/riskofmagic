@@ -15,9 +15,9 @@ MonoBehaviour:
   displayName: Archer
   description: "Agile, double saut, d\xE9g\xE2ts \xE0 distance."
   bodyColor: {r: 0.3, g: 0.75, b: 0.35, a: 1}
-  portrait: {fileID: 0}
+  portrait: {fileID: 21300000, guid: c7563785c7dbdf241a735caeaa48ecca, type: 3}
   maxHealth: 95
-  healthRegen: 0.6
+  healthRegen: 0.5
   baseDamage: 10
   attackSpeed: 0.8
   critChance: 0.01
@@ -25,7 +25,7 @@ MonoBehaviour:
   usesFury: 0
   damagePerLevel: 0.15
   healthPerLevel: 0.3
-  regenPerLevel: 0.2
+  regenPerLevel: 1
   modelPrefab: {fileID: 7082102314383619577, guid: 6269f41bd9aee7e41b035370f33fa14e, type: 3}
   viewModelPrefab: {fileID: 0}
   proceduralViewModel: {fileID: 11400000, guid: 0143241f06ae38d4c9f8bbc92e76a7c0, type: 2}

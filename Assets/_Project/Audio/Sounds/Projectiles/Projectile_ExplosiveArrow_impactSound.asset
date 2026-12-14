@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Projectile_ExplosiveArrow_impactSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: bb00b41b3e670f10bb21463eee5eff94, type: 3}
+  - {fileID: 8300000, guid: 6ba46c2b03be6bfe8a22ca648ce29b9c, type: 3}
+  - {fileID: 8300000, guid: 4af697ebcec9c3b245a920d84fae1390, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.75, y: 0.83}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

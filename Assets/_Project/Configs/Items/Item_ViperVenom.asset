@@ -17,7 +17,7 @@ MonoBehaviour:
     ou est empoisonn\xE9."
   rarity: 1
   pickupSound: {fileID: 0}
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 3f4ed634430fc504fa19c6b408cd40c1, type: 3}
   modifiers: []
   condition: 2
   bonusFirstStack: 0.2

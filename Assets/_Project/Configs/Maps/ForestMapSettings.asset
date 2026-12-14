@@ -12,14 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 62b5ea3a1eaaf914d900e2a02bf00ad9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: RiskOfMagic.Editor::RiskOfMagic.Editor.ForestMapSettings
-  terrainSeed: 0
-  decorSeed: 4242
-  mapSize: 220
-  baseHeight: 4
-  hillAmplitude: 3
-  hillNoiseScale: 0.022
-  rimHeight: 26
-  rimStart: 92
+  mapScale: 1
+  terrainSeed: 29
+  decorSeed: 4168
+  mapSize: 320
+  baseHeight: 5.92
+  hillAmplitude: 5.88
+  hillNoiseScale: 0.0265
+  rimHeight: 36.93
+  rimStart: 135.9
   hillHeight: 9
   hillRadius: 30
   plateauHeight: 12
@@ -29,23 +30,23 @@ MonoBehaviour:
   ravineBottom: 3
   ravineBanks: 14
   ravineWiggle: 0
-  grottoRingHeight: 8
-  grottoInnerRadius: 13
-  grottoEntranceWidth: 16
-  spireHeight: 14
-  trees: 520
-  firShare: 0.62
+  grottoRingHeight: 10.77
+  grottoInnerRadius: 15.46
+  grottoEntranceWidth: 11.62
+  spireHeight: 17.65
+  trees: 174
+  firShare: 0.59
   firHeight: {x: 11, y: 18}
   leafTreeHeight: {x: 8, y: 12}
-  clearings: 0.32
-  pathClearance: 4
+  clearings: 0.442
+  pathClearance: 5.9
   ravineClearance: 4
   stumpShare: 0.08
-  groundCover: 700
+  groundCover: 620
   thickets: 1
-  treesPerThicket: 9
-  bigMushrooms: 8
-  smallMushrooms: 25
+  treesPerThicket: 8
+  bigMushrooms: 10
+  smallMushrooms: 21
   fogColor: {r: 0.36, g: 0.43, b: 0.38, a: 1}
   fogDensity: 0.012
   sunColor: {r: 1, g: 0.9, b: 0.72, a: 1}

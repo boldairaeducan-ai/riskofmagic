@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Druid_FatalBloom_castSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 8e76733c95c6a798b0d4b7143a1bdd30, type: 3}
+  - {fileID: 8300000, guid: 8e9076273b03d3e6a847588439cf5185, type: 3}
+  - {fileID: 8300000, guid: 54c6ce1f4c9032cca3a5645eb773de2a, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.85, y: 0.9299999999999999}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

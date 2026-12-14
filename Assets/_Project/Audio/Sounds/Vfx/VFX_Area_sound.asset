@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: VFX_Area_sound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: fd6c5aa7c3fca6ec45ab67b7af3969f6, type: 3}
+  - {fileID: 8300000, guid: e523cffce50a68675f396df8dc9722f8, type: 3}
+  - {fileID: 8300000, guid: 97f9496123ce09cc8213ed1eaaa1058e, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.45, y: 0.53}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

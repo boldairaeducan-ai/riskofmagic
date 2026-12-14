@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Projectile_ArcaneFrostOrb_impactSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 69e68f70f70a7930380c154ca696d13e, type: 3}
+  - {fileID: 8300000, guid: 617cf7cde467c6750f9fb05b8d8a02a3, type: 3}
+  - {fileID: 8300000, guid: a5ebac39ad966c52adcb594d41c9855f, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.75, y: 0.83}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

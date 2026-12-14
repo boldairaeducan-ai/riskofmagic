@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -22,11 +23,13 @@ namespace RiskOfMagic.Editor
         public const string GlobalPath = Folder + "/PP_Global.asset";
         private const string VolumeObjectName = "PostProcess";
 
-        // Global grade (maps write absolute values: an override replaces the global one).
-        private const float Exposure = 0.15f;
-        private const float Contrast = 18f;
-        private const float Saturation = 22f;
-        private const float Temperature = 4f;
+        // Global grade, grimdark (maps write absolute values: an override replaces the global one).
+        private const float Exposure = -0.1f;
+        private const float Contrast = 26f;
+        private const float Saturation = -18f;
+        private const float Temperature = -4f;
+
+        private static readonly string[] KnownMaps = { "GrimForest", "Necropolis", "MountainPeak", "VolcanoTomb", "ChaosSanctum" };
 
         // ---------------------------------------------------------------- Menu items
 
@@ -45,6 +48,36 @@ namespace RiskOfMagic.Editor
             if (!string.IsNullOrEmpty(current) && File.Exists(current))
                 EditorSceneManager.OpenScene(current, OpenSceneMode.Single);
             Debug.Log("[Risk of Magic] Post-process volumes added to every scene.");
+        }
+
+        /// <summary>Rewrites the global, menu and known map profiles in place (scene references kept) with the builder values.</summary>
+        [MenuItem("Tools/Risk of Magic/Post Process/Reset Profiles To Builder Values")]
+        public static void ResetProfiles()
+        {
+            if (!EditorUtility.DisplayDialog("Post Process",
+                    "Remplacer les réglages de PP_Global, PP_MainMenu et des profils de maps connues par les valeurs du builder ?",
+                    "Remplacer", "Annuler"))
+                return;
+            Refill(GlobalPath, FillGlobal);
+            Refill($"{Folder}/PP_MainMenu.asset", MenuMood);
+            foreach (string map in KnownMaps)
+                Refill($"{Folder}/PP_Map_{map}.asset", profile => MapMood(profile, map));
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Risk of Magic] Post-process profiles reset to builder values.");
+        }
+
+        private static void Refill(string path, Action<VolumeProfile> fill)
+        {
+            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
+            if (profile == null)
+                return;
+            foreach (var component in profile.components.ToArray())
+            {
+                profile.components.Remove(component);
+                Object.DestroyImmediate(component, true);
+            }
+            fill(profile);
+            EditorUtility.SetDirty(profile);
         }
 
         [MenuItem("Tools/Risk of Magic/Post Process/Apply Recommended URP Settings")]
@@ -126,9 +159,11 @@ namespace RiskOfMagic.Editor
 
         // ---------------------------------------------------------------- Profiles
 
-        private static VolumeProfile GlobalProfile() => Profile(GlobalPath, profile =>
+        private static VolumeProfile GlobalProfile() => Profile(GlobalPath, FillGlobal);
+
+        private static void FillGlobal(VolumeProfile profile)
         {
-            Add<Tonemapping>(profile).mode.Override(TonemappingMode.Neutral); // keeps saturated colors (ACES washes them)
+            Add<Tonemapping>(profile).mode.Override(TonemappingMode.ACES); // filmic: heavier shadows, muted highlights
 
             var color = Add<ColorAdjustments>(profile);
             color.postExposure.Override(Exposure);
@@ -137,23 +172,30 @@ namespace RiskOfMagic.Editor
 
             Add<WhiteBalance>(profile).temperature.Override(Temperature);
 
-            var split = Add<SplitToning>(profile); // cool violet shadows, warm golden highlights
-            split.shadows.Override(new Color(0.32f, 0.36f, 0.66f));
-            split.highlights.Override(new Color(1f, 0.86f, 0.62f));
-            split.balance.Override(-15f);
+            var split = Add<SplitToning>(profile); // cold steel shadows, tarnished gold highlights
+            split.shadows.Override(new Color(0.28f, 0.32f, 0.36f));
+            split.highlights.Override(new Color(0.9f, 0.78f, 0.6f));
+            split.balance.Override(-25f);
+
+            Add<LiftGammaGain>(profile).lift.Override(new Vector4(1f, 1f, 1f, -0.05f)); // crushed blacks
 
             var bloom = Add<Bloom>(profile); // HDR spells and emissives only
-            bloom.threshold.Override(1.05f);
-            bloom.intensity.Override(0.65f);
+            bloom.threshold.Override(1.1f);
+            bloom.intensity.Override(0.55f);
             bloom.scatter.Override(0.62f);
-            bloom.tint.Override(new Color(1f, 0.95f, 0.88f));
+            bloom.tint.Override(new Color(1f, 0.88f, 0.76f));
             bloom.highQualityFiltering.Override(true);
 
             var vignette = Add<Vignette>(profile);
-            vignette.color.Override(new Color(0.06f, 0.03f, 0.1f));
-            vignette.intensity.Override(0.24f);
-            vignette.smoothness.Override(0.45f);
-        });
+            vignette.color.Override(new Color(0.03f, 0.01f, 0.01f));
+            vignette.intensity.Override(0.38f);
+            vignette.smoothness.Override(0.5f);
+
+            var grain = Add<FilmGrain>(profile);
+            grain.type.Override(FilmGrainLookup.Medium2);
+            grain.intensity.Override(0.25f);
+            grain.response.Override(0.8f);
+        }
 
         private static VolumeProfile MoodProfile(string sceneName)
         {
@@ -167,7 +209,7 @@ namespace RiskOfMagic.Editor
 
         private static void MenuMood(VolumeProfile profile)
         {
-            Grade(profile, temperature: 12f, saturation: 6f, exposure: 0.05f);
+            Grade(profile, temperature: 8f, saturation: 4f, exposure: 0.05f);
             var dof = Add<DepthOfField>(profile); // soft background behind the menu
             dof.mode.Override(DepthOfFieldMode.Gaussian);
             dof.gaussianStart.Override(14f);
@@ -176,7 +218,7 @@ namespace RiskOfMagic.Editor
             dof.highQualitySampling.Override(true);
             var bloom = Add<Bloom>(profile);
             bloom.intensity.Override(0.9f);
-            Vignette(profile, 0.34f, new Color(0.08f, 0.03f, 0.08f));
+            Vignette(profile, 0.42f, new Color(0.04f, 0.01f, 0.01f));
         }
 
         /// <summary>Per-map mood, as offsets from the global grade. Unknown maps get an empty profile to tune.</summary>
@@ -184,31 +226,33 @@ namespace RiskOfMagic.Editor
         {
             switch (map)
             {
-                case "GrimForest": // damp green, teal shadows
-                    Grade(profile, temperature: -8f, tint: 8f, saturation: -6f, filter: new Color(0.93f, 1f, 0.95f));
-                    Split(profile, new Color(0.22f, 0.4f, 0.36f), new Color(0.95f, 1f, 0.75f));
+                case "GrimForest": // rotting bog, sickly green murk
+                    Grade(profile, temperature: -10f, tint: 6f, saturation: -8f, contrast: 4f, filter: new Color(0.9f, 0.97f, 0.9f));
+                    Split(profile, new Color(0.18f, 0.26f, 0.22f), new Color(0.85f, 0.88f, 0.7f));
+                    Vignette(profile, 0.42f, new Color(0.02f, 0.03f, 0.02f));
                     break;
-                case "Necropolis": // cold moonlit violet, heavy edges
-                    Grade(profile, temperature: -18f, saturation: -14f, contrast: 6f, filter: new Color(0.9f, 0.92f, 1.05f));
-                    Split(profile, new Color(0.38f, 0.26f, 0.58f), new Color(0.82f, 0.9f, 1f));
-                    Vignette(profile, 0.34f, new Color(0.05f, 0.02f, 0.1f));
+                case "Necropolis": // dead moonlight, bone grey
+                    Grade(profile, temperature: -18f, saturation: -14f, contrast: 8f, filter: new Color(0.88f, 0.9f, 1f));
+                    Split(profile, new Color(0.26f, 0.22f, 0.36f), new Color(0.78f, 0.84f, 0.92f));
+                    Vignette(profile, 0.45f, new Color(0.03f, 0.01f, 0.05f));
                     break;
-                case "MountainPeak": // bright, crisp, glittering snow
-                    Grade(profile, temperature: -12f, exposure: 0.25f, saturation: 4f);
+                case "MountainPeak": // overcast, frozen and bleak
+                    Grade(profile, temperature: -14f, exposure: 0.15f, saturation: -6f, filter: new Color(0.92f, 0.95f, 1f));
                     var snowBloom = Add<Bloom>(profile);
-                    snowBloom.threshold.Override(0.95f);
-                    snowBloom.intensity.Override(0.9f);
+                    snowBloom.threshold.Override(1f);
+                    snowBloom.intensity.Override(0.7f);
                     break;
-                case "VolcanoTomb": // ember heat, glowing lava
-                    Grade(profile, temperature: 25f, saturation: 6f, contrast: 4f, filter: new Color(1.05f, 0.92f, 0.85f));
-                    Split(profile, new Color(0.35f, 0.18f, 0.2f), new Color(1f, 0.7f, 0.4f));
-                    Add<Bloom>(profile).intensity.Override(1.1f);
+                case "VolcanoTomb": // ash and embers, lava still glows
+                    Grade(profile, temperature: 22f, saturation: 10f, contrast: 8f, filter: new Color(1.05f, 0.9f, 0.82f));
+                    Split(profile, new Color(0.3f, 0.12f, 0.1f), new Color(1f, 0.65f, 0.35f));
+                    Add<Bloom>(profile).intensity.Override(1f);
+                    Vignette(profile, 0.42f, new Color(0.08f, 0.01f, 0f));
                     break;
-                case "ChaosSanctum": // unstable magenta rift
-                    Grade(profile, temperature: -4f, saturation: 12f, contrast: 6f, filter: new Color(1f, 0.9f, 1.06f));
-                    Split(profile, new Color(0.35f, 0.15f, 0.45f), new Color(1f, 0.75f, 0.95f));
-                    Add<ChromaticAberration>(profile).intensity.Override(0.12f);
-                    Vignette(profile, 0.3f, new Color(0.15f, 0f, 0.12f));
+                case "ChaosSanctum": // bleeding crimson rift
+                    Grade(profile, temperature: -6f, saturation: 8f, contrast: 10f, filter: new Color(0.98f, 0.88f, 1f));
+                    Split(profile, new Color(0.3f, 0.08f, 0.18f), new Color(1f, 0.7f, 0.8f));
+                    Add<ChromaticAberration>(profile).intensity.Override(0.18f);
+                    Vignette(profile, 0.4f, new Color(0.12f, 0f, 0.04f));
                     break;
             }
         }

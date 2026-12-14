@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: VFX_VoidBeam_sound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: d5c775fa83cbf13163083c082ae053fa, type: 3}
+  - {fileID: 8300000, guid: 60da2dfe24e267144650008afe599b72, type: 3}
+  - {fileID: 8300000, guid: 2e17b2add0fcb8b6edbdbf36ce3e0cd4, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.55, y: 0.63}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

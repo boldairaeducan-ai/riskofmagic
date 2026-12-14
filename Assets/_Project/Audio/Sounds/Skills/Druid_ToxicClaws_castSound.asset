@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Druid_ToxicClaws_castSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 2e2e0f7de2124d8becebacc1ea32b017, type: 3}
+  - {fileID: 8300000, guid: 38e972b6c04c0d21fcc1a45083abc10c, type: 3}
+  - {fileID: 8300000, guid: 48e70f40d325757601e2a3e4aecb8205, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.6, y: 0.6799999999999999}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

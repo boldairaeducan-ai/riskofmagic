@@ -30,6 +30,26 @@ namespace RiskOfMagic.Core
             public float scale = 1f;
             [Min(0f), Tooltip("Effects only: minimum time (s) before the effect is released. 0 = automatic (Particle System durations). Needed for VFX Graph art.")]
             public float lifetime;
+            [Tooltip("Children of the model whose name contains one of these words are hidden (effect packs: Smoke, Dust).")]
+            public string[] hiddenParts = { "Smoke", "Dust" };
+        }
+
+        /// <summary>Deactivates the children of <paramref name="root"/> whose name contains one of <paramref name="words"/>.</summary>
+        public static void HideParts(GameObject root, string[] words)
+        {
+            if (root == null || words == null || words.Length == 0)
+                return;
+            foreach (var child in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (child == root.transform)
+                    continue;
+                foreach (string word in words)
+                    if (!string.IsNullOrEmpty(word) && child.name.IndexOf(word, StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        child.gameObject.SetActive(false);
+                        break;
+                    }
+            }
         }
 
         [Serializable]

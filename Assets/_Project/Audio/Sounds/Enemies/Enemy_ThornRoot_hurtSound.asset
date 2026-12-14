@@ -12,10 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Enemy_ThornRoot_hurtSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 1e3b3e2ec476d7a5d17581104081e078, type: 3}
+  - {fileID: 8300000, guid: d9623daacddb7ea310ae586fd510ea84, type: 3}
+  - {fileID: 8300000, guid: 16173d34fbcbe4915eb5372a4062594c, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
-  pitch: {x: 0.95, y: 1.05}
+  volume: {x: 0.5, y: 0.58}
+  pitch: {x: 0.9, y: 1.1}
   spatial: 1
   minDistance: 2
   maxDistance: 40

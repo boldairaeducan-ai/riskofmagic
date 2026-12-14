@@ -16,7 +16,7 @@ MonoBehaviour:
   feminineName: 1
   isBoss: 0
   maxHealth: 20
-  moveSpeed: 8.625
+  moveSpeed: 7.33
   acceleration: 20
   angularSpeed: 540
   controlResistance: 0
@@ -34,11 +34,12 @@ MonoBehaviour:
   wanderSpeedMultiplier: 0.4
   goldReward: 2
   despawnDelay: 2
-  modelPrefab: {fileID: 0}
-  modelHeight: 0
-  modelMaterial: {fileID: 0}
+  modelPrefab: {fileID: 100140, guid: bc600cce01eb57a409f4e69025868a2c, type: 3}
+  modelHeight: 1.2
+  modelMaterial: {fileID: 2100000, guid: 5f1d7c3e2b9a4e6f8a0b1c2d3e4f5a6b, type: 2}
   modelYaw: 0
   spawnSound: {fileID: 11400000, guid: c585a0775394ec84ea74c5b99ef71d72, type: 2}
   attackSound: {fileID: 11400000, guid: 038fe489638f5824c954e66572b1df94, type: 2}
   hurtSound: {fileID: 11400000, guid: 6288f1f26c8cdfd448d4457074f4d331, type: 2}
   deathSound: {fileID: 11400000, guid: a4d25de4b34a1b643b2dc305612a4eb1, type: 2}
+  footstepSound: {fileID: 11400000, guid: 9637a20a5cd3501b3eb3849e4582dc51, type: 2}

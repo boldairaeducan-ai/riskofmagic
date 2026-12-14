@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Archer_Roll_castSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: ae8922a55d263a475d55abd5c0950def, type: 3}
+  - {fileID: 8300000, guid: e7226d0e201a8f7fd38135d230b3ebe1, type: 3}
+  - {fileID: 8300000, guid: 57d5bf613fce1b40252e559904a14917, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.65, y: 0.73}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

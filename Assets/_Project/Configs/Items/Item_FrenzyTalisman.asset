@@ -17,7 +17,7 @@ MonoBehaviour:
     3 (+2) cumuls."
   rarity: 1
   pickupSound: {fileID: 0}
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: a8f5069b7b34701479975ec5452e2de2, type: 3}
   modifiers: []
   status: 18
   onOwner: 1

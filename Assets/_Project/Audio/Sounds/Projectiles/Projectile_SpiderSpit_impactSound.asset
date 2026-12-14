@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Projectile_SpiderSpit_impactSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 93ee4f60a4f9f6e17e112915ecff04b4, type: 3}
+  - {fileID: 8300000, guid: 8f6e4806d3c2a6a68cd170f27c736a1e, type: 3}
+  - {fileID: 8300000, guid: 8445875bb547acb2a9354fd3b2d0b057, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.55, y: 0.63}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

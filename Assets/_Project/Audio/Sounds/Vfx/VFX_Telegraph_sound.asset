@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: VFX_Telegraph_sound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: de6f408d661208468d5343ff5aaef7b3, type: 3}
+  - {fileID: 8300000, guid: a58d4eeb86258bd2e6dcbf709471a386, type: 3}
+  - {fileID: 8300000, guid: 1a692df8a23729ccaeec0105cbedc133, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.55, y: 0.63}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

@@ -16,7 +16,7 @@ MonoBehaviour:
   description: "+30% (+30%) de d\xE9g\xE2ts sur les coups critiques."
   rarity: 0
   pickupSound: {fileID: 0}
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 4661b6652c421224e8280d42e06d50af, type: 3}
   modifiers: []
   condition: 1
   bonusFirstStack: 0.3

@@ -1,3 +1,4 @@
+using RiskOfMagic.Audio;
 using RiskOfMagic.Combat;
 using RiskOfMagic.Enemies;
 using UnityEngine;
@@ -23,6 +24,7 @@ namespace RiskOfMagic.Animation
         private EnemyLeap leap;
         private Vector3 lastPosition;
         private Vector3 smoothedVelocity;
+        private float strideProgress;
         private bool spawned;
         private ProceduralHumanoidMotion procedural;
         private ProceduralRigidMotion rigid;
@@ -131,8 +133,10 @@ namespace RiskOfMagic.Animation
 
             float dt = Mathf.Max(Time.deltaTime, 0.0001f);
             Vector3 position = transform.position;
-            Vector3 velocity = (position - lastPosition) / dt;
+            Vector3 delta = position - lastPosition;
+            Vector3 velocity = delta / dt;
             lastPosition = position;
+            StepSounds(delta, dt);
             if (velocity.sqrMagnitude > 2500f)
                 velocity = Vector3.zero;
             smoothedVelocity = Vector3.Lerp(smoothedVelocity, velocity, 1f - Mathf.Exp(-12f * dt));
@@ -162,6 +166,29 @@ namespace RiskOfMagic.Animation
             animators.SetBool(AnimParams.Frozen, frozen);
             if (pauseWhenFrozen)
                 animators.SetSpeed(frozen ? 0f : 1f);
+        }
+
+        /// <summary>Footsteps on every peer from the (replicated) movement: one step every stride walked on the ground.</summary>
+        private void StepSounds(Vector3 delta, float dt)
+        {
+            var definition = actor.Definition;
+            if (definition == null || definition.moveSpeed <= 0f || !actor.IsSpawned || !actor.Health.IsAlive || actor.IsFrozen
+                || delta.sqrMagnitude > 4f || Mathf.Abs(delta.y) / dt > 4f) // teleport, leap, fall
+            {
+                strideProgress = 0f;
+                return;
+            }
+            float scale = transform.lossyScale.y;
+            float stride = definition.footstepStride > 0f ? definition.footstepStride : 1.8f * Mathf.Max(0.4f, scale);
+            strideProgress += new Vector2(delta.x, delta.z).magnitude;
+            if (strideProgress < stride)
+                return;
+            strideProgress = 0f;
+            var config = AudioService.Config;
+            SoundEvent fallback = null;
+            if (config != null)
+                fallback = definition.isBoss || scale >= 1.8f ? AudioService.Pick(config.enemyFootstepHeavy, config.enemyFootstep) : config.enemyFootstep;
+            AudioService.PlayAt(AudioService.Pick(definition.footstepSound, fallback), transform.position);
         }
 
         private void OnAttackStarted(int index, EnemyAttack attack)

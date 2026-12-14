@@ -17,7 +17,7 @@ MonoBehaviour:
     comp\xE9tences, sauf la principale."
   rarity: 1
   pickupSound: {fileID: 0}
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 632c7767ebf48d24c910a98544d8f70b, type: 3}
   modifiers: []
   secondsFirstStack: 0.5
   secondsPerExtraStack: 0.5

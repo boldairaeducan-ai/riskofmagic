@@ -34,6 +34,12 @@ namespace RiskOfMagic.Audio
         [Header("UI")]
         [SoundSlot(false, SoundCategory.UI)] public SoundEvent uiClick;
         [SoundSlot(false, SoundCategory.UI)] public SoundEvent uiHover;
+        [Tooltip("Back / cancel / leave buttons (falls back to uiClick).")]
+        [SoundSlot(false, SoundCategory.UI)] public SoundEvent uiBack;
+        [Tooltip("A menu screen or panel opens.")]
+        [SoundSlot(false, SoundCategory.UI, Cooldown = 0.2f, MaxSimultaneous = 1)] public SoundEvent uiOpen;
+        [Tooltip("Slider step (options).")]
+        [SoundSlot(false, SoundCategory.UI, Cooldown = 0.06f, MaxSimultaneous = 1)] public SoundEvent uiSlider;
 
         [Header("Combat (local player)")]
         [SoundSlot(false, Cooldown = 0.04f, MaxSimultaneous = 3)] public SoundEvent hitConfirm;
@@ -45,6 +51,10 @@ namespace RiskOfMagic.Audio
         [SoundSlot(MaxSimultaneous = 8)] public SoundEvent footstepSand;
         [SoundSlot(MaxSimultaneous = 8)] public SoundEvent footstepRock;
         [SoundSlot(MaxSimultaneous = 8)] public SoundEvent footstepWater;
+        [Tooltip("Enemy footsteps (default of EnemyDefinition.footstepSound).")]
+        [SoundSlot(Cooldown = 0.04f, MaxSimultaneous = 6, MaxDistance = 30f)] public SoundEvent enemyFootstep;
+        [Tooltip("Footsteps of big enemies (scale >= 1.8) and bosses.")]
+        [SoundSlot(Cooldown = 0.08f, MaxSimultaneous = 4, MaxDistance = 60f)] public SoundEvent enemyFootstepHeavy;
         [Tooltip("Jump of every character.")] [SoundSlot(MaxSimultaneous = 4)] public SoundEvent playerJump;
         [Tooltip("Landing of every character (after a real fall).")] [SoundSlot(MaxSimultaneous = 4)] public SoundEvent playerLand;
         [Tooltip("At the hit point of any enemy hit (layered with the enemy's own hurt sound).")]

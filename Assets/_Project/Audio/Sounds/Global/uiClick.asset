@@ -15,7 +15,7 @@ MonoBehaviour:
   clips:
   - {fileID: 8300000, guid: c230389cdba1a4d47bda71c4d0e2b6f9, type: 3}
   category: 1
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.32, y: 0.36}
   pitch: {x: 0.95, y: 1.05}
   spatial: 0
   minDistance: 2

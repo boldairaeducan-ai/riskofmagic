@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: VFX_PoisonCloud_sound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 4477da6f9dbd8cf7e3a9042184f99c43, type: 3}
+  - {fileID: 8300000, guid: d75dbe1c42397b57ab68e21db3c601d1, type: 3}
+  - {fileID: 8300000, guid: 3107ce340085a8fe926dc0dedd7f4994, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.55, y: 0.63}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

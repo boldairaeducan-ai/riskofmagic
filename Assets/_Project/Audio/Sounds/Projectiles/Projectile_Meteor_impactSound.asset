@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Projectile_Meteor_impactSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: f79681fff6a5ee83f261a197d8892549, type: 3}
+  - {fileID: 8300000, guid: 022c6441e68eff8232aaa3cbe4fb1e37, type: 3}
+  - {fileID: 8300000, guid: 8c5980b4fecd05047d7e3657b50c7113, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.95, y: 1}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

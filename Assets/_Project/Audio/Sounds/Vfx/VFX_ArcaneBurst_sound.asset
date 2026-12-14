@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: VFX_ArcaneBurst_sound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 28a38a925e1c2c26a2e572d3182c4fb3, type: 3}
+  - {fileID: 8300000, guid: ea4d2368185ffde5ef569508710607af, type: 3}
+  - {fileID: 8300000, guid: f24bb495da65ae7dd075ae47c7e8d9ab, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.75, y: 0.83}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

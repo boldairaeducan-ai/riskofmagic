@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: Druid_Epidemic_castSound
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 98aa4e79d5901b2142d71da5fea7a80e, type: 3}
+  - {fileID: 8300000, guid: 588011434d3f0bbb62f29a81d936d8a7, type: 3}
+  - {fileID: 8300000, guid: 93f3f7dc1b518fe5e41e65596d2ee4f3, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.75, y: 0.83}
   pitch: {x: 0.95, y: 1.05}
   spatial: 1
   minDistance: 2

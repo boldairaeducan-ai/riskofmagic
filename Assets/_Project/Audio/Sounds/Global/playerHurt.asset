@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2842f52d2a2764e4e844bc304e9d4b8e, type: 3}
   m_Name: playerHurt
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Audio.SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: be1b4fbee99f18d648acdfc184fbc62a, type: 3}
+  - {fileID: 8300000, guid: 752e30d7f5f20d499f79fc1144def5a0, type: 3}
+  - {fileID: 8300000, guid: 76f70f4df6d6210e848fe1a19ae77379, type: 3}
   category: 0
-  volume: {x: 0.9, y: 1}
+  volume: {x: 0.65, y: 0.73}
   pitch: {x: 0.95, y: 1.05}
   spatial: 0
   minDistance: 2
