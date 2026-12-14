@@ -54,8 +54,26 @@ namespace RiskOfMagic.Editor
         private const float GrottoGapA = 135f, GrottoGapB = 20f; // entrance angles (degrees, from +x toward +z)
         /// <summary>Grotto radii shift with the inner radius (13 m by default: ring 13–25 m).</summary>
         private static float GrottoShift => S.grottoInnerRadius - 13f;
-        private static readonly float[] AllRampAngles = { 225f, 270f, 180f, 247.5f };
-        private static float[] RampAngles => AllRampAngles.Take(S.plateauRamps).ToArray();
+        /// <summary>
+        /// Plateau ramps: ledges hugging the cliff, rising from the foot angle toward foot + side × arc (degrees, around the
+        /// plateau). They stay within the ledge band, so nothing sticks out behind the plateau.
+        /// </summary>
+        private static readonly (float foot, float side)[] AllRamps = { (225f, -1f), (270f, 1f), (135f, -1f), (0f, 1f) };
+        private static int RampCount => Mathf.Clamp(S.plateauRamps, 1, AllRamps.Length);
+        private const float RampWidth = 7f, RampSlope = 25f, RampLanding = 5f;
+        /// <summary>Radius of the ledge centre line.</summary>
+        private static float RampRadius => PlateauRadius + 1f + RampWidth * 0.5f;
+        private static float MetersToDegrees(float meters) => meters / RampRadius * Mathf.Rad2Deg;
+        /// <summary>Arc (degrees) of the rising part (~25° slope).</summary>
+        private static float RampArc => MetersToDegrees(PlateauHeight / Mathf.Tan(RampSlope * Mathf.Deg2Rad));
+        /// <summary>Rising part + level landing at the top.</summary>
+        private static float RampEnd => RampArc + MetersToDegrees(RampLanding);
+        /// <summary>Degrees from ramp <paramref name="index"/>'s foot toward its top, for a direction around the plateau.</summary>
+        private static float RampProgress(int index, float angle) => Mathf.DeltaAngle(AllRamps[index].foot, angle) * AllRamps[index].side;
+        private static Vector2 RampPoint(int index, float degrees, float radius) =>
+            Plateau + Dir(AllRamps[index].foot + AllRamps[index].side * degrees) * radius;
+        /// <summary>Approach point a few metres before the ramp starts (end of the forest paths).</summary>
+        private static Vector2 RampFoot(int index) => RampPoint(index, -MetersToDegrees(8f), RampRadius);
 
         // Optional thickets closing a path (layout variants).
         private static readonly Vector2[] ThicketCenters = { new(12f, 15f), new(-45f, 44f), new(30f, -28f) };
@@ -87,8 +105,8 @@ namespace RiskOfMagic.Editor
         private static Vector2[][] Paths => paths ??= new[]
         {
             new[] { Spawn, new Vector2(-40f, -45f), new Vector2(-15f, -20f), Hill },
-            new[] { Hill, new Vector2(20f, 20f), Ramp(0).a },
-            new[] { Hill, new Vector2(35f, -5f), Ramp(Mathf.Min(1, RampAngles.Length - 1)).a },
+            new[] { Hill, new Vector2(20f, 20f), RampFoot(0) },
+            new[] { Hill, new Vector2(35f, -5f), RampFoot(Mathf.Min(1, RampCount - 1)) },
             new[] { Hill, new Vector2(-30f, 30f), Mushrooms },
             new[] { Hill, Merchant, new Vector2(35f, -35f), Grotto + Dir(GrottoGapA) * (26f + GrottoShift) },
             new[] { Mushrooms, new Vector2(-40f, 70f), Spire },
@@ -152,13 +170,6 @@ namespace RiskOfMagic.Editor
 
         // ================================================================ Height field
 
-        private static (Vector2 a, Vector2 b) Ramp(int index)
-        {
-            var dir = Dir(RampAngles[index]);
-            // Full height right at the cliff edge (the plateau falls off from PlateauRadius).
-            return (Plateau + dir * (PlateauRadius + 26f), Plateau + dir * (PlateauRadius + 1f));
-        }
-
         /// <summary>Ground height (m) at world x, z.</summary>
         private static float Height(float x, float z)
         {
@@ -169,18 +180,20 @@ namespace RiskOfMagic.Editor
             // Central hill (smooth top: stone circle).
             h += HillHeight * (1f - Smooth(0f, HillRadius, Vector2.Distance(p, Hill)));
 
-            // Cliff plateau, reached by two ramps.
+            // Cliff plateau, reached by ledges climbing along the cliff.
             float rPlateau = Vector2.Distance(p, Plateau);
             float plateau = PlateauHeight * (1f - Smooth(PlateauRadius, PlateauRadius + 3f, rPlateau));
-            for (int i = 0; i < RampAngles.Length; i++)
+            float ledge = 1f - Smooth(RampRadius + RampWidth * 0.5f - 0.5f, RampRadius + RampWidth * 0.5f + 2f, rPlateau);
+            if (ledge > 0f)
             {
-                var (a, b) = Ramp(i);
-                float t = Project(p, a, b, out float lateral);
-                if (t < 0f)
-                    continue;
-                t = Mathf.Min(t, 1f); // past the top the causeway stays level and merges with the plateau
-                float mask = 1f - Smooth(3f, 5f, lateral);
-                plateau = Mathf.Max(plateau, PlateauHeight * t * mask); // ~25° causeway
+                float around = Mathf.Atan2(p.y - Plateau.y, p.x - Plateau.x) * Mathf.Rad2Deg;
+                for (int i = 0; i < RampCount; i++)
+                {
+                    float along = RampProgress(i, around);
+                    float rise = Mathf.Clamp01(along / RampArc);
+                    float end = 1f - Smooth(RampEnd, RampEnd + MetersToDegrees(2.5f), along); // the landing ends on a drop
+                    plateau = Mathf.Max(plateau, PlateauHeight * rise * end * ledge); // inside, the plateau is higher anyway
+                }
             }
             h += plateau;
 
@@ -416,23 +429,24 @@ namespace RiskOfMagic.Editor
             var cliff = Group(level, "PlateauCliff");
             for (float a = 0f; a < 360f; a += 8f)
             {
-                if (RampAngles.Any(r => Mathf.Abs(Mathf.DeltaAngle(a, r)) < 26f)) // boulders are ~1.4x wider than tall
+                float angle = a;
+                // Boulders are ~1.4x wider than tall: keep the ledge and its approach clear.
+                if (Enumerable.Range(0, RampCount).Any(i => RampProgress(i, angle) > -MetersToDegrees(7f)
+                                                            && RampProgress(i, angle) < RampEnd + MetersToDegrees(2f)))
                     continue;
                 var p = Plateau + Dir(a + Range(rng, -2f, 2f)) * (PlateauRadius + Range(rng, 1.5f, 3.5f));
                 Place(cliff, Pick(rng, rng.NextDouble() < 0.6 ? kit.BlockRocks : kit.SharpRocks), terrain, p, Range(rng, 0f, 360f),
                     height: Range(rng, 5f, 8f), sink: 0.3f);
             }
-            // Ramp edges.
-            for (int i = 0; i < RampAngles.Length; i++)
+            // Ramp ledges: no trees on them, a low parapet of flat rocks on the outer edge.
+            float step = MetersToDegrees(3f);
+            for (int i = 0; i < RampCount; i++)
             {
-                var (a, b) = Ramp(i);
-                for (float t = 0f; t <= 1f; t += 0.1f)
-                    occupy(Vector2.Lerp(a, b, t), 4f); // keep trees off the ramp
-                var side = Perpendicular(b - a);
-                for (float t = 0.15f; t <= 0.85f; t += 0.23f)
-                    foreach (float s in new[] { -1f, 1f })
-                        Place(cliff, Pick(rng, kit.FlatRocks), terrain, Vector2.Lerp(a, b, t) + side * (5.5f * s), Range(rng, 0f, 360f),
-                            height: Range(rng, 1f, 2f), sink: 0.3f);
+                for (float d = -MetersToDegrees(8f); d <= RampEnd; d += step)
+                    occupy(RampPoint(i, d, RampRadius), 4.5f);
+                for (float t = 0.2f; t <= 0.9f; t += 0.175f)
+                    Place(cliff, Pick(rng, kit.FlatRocks), terrain, RampPoint(i, t * RampArc, RampRadius + RampWidth * 0.5f - 0.8f),
+                        Range(rng, 0f, 360f), height: Range(rng, 0.8f, 1.5f), sink: 0.3f);
             }
         }
 
@@ -689,7 +703,7 @@ namespace RiskOfMagic.Editor
                 (PointOnPolyline(Ravine, length * 0.42f + 4f), "Ravine_FallenTree"),
                 (PointOnPolyline(Ravine, length * 0.9f), "Ravine_East"),
                 (Hill + Dir(200f) * 11.5f, "StoneCircle_Behind"),
-                (Plateau + Dir(300f) * (PlateauRadius + 6f), "Plateau_CliffFoot"),
+                (Plateau + Dir(345f) * (RampRadius + RampWidth * 0.5f + 4f), "Plateau_CliffFoot"),
                 (Grotto + Dir(90f) * (12f + GrottoShift), "Grotto_Back"),
                 (Spawn + Dir(250f) * 16f, "Camp_Rocks"),
                 (new Vector2(-88f, -10f), "WestRim"),

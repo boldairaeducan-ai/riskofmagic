@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: RiskOfMagic.Editor::RiskOfMagic.Editor.ForestMapSettings
   mapScale: 1
-  terrainSeed: 29
-  decorSeed: 4168
+  terrainSeed: 661
+  decorSeed: 3926
   mapSize: 320
   baseHeight: 5.92
   hillAmplitude: 5.88
@@ -23,8 +23,8 @@ MonoBehaviour:
   rimStart: 135.9
   hillHeight: 9
   hillRadius: 30
-  plateauHeight: 12
-  plateauRadius: 26
+  plateauHeight: 13.5
+  plateauRadius: 25.41
   plateauRamps: 2
   ravineDepth: 5
   ravineBottom: 3

@@ -12,20 +12,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5290deff5ec854d42a824af31717d5eb, type: 3}
   m_Name: ChaosSanctumMapSettings
   m_EditorClassIdentifier: RiskOfMagic.Editor::RiskOfMagic.Editor.ChaosSanctumMapSettings
+  mapScale: 1
   seed: 749
-  groundRoughness: 0.673
-  cliffWidth: 2.78
-  wallHeight: 55.7
+  groundRoughness: 1.062
+  cliffWidth: 2
+  wallHeight: 63.44
   floatingRocks: 1
-  rockPeriod: 16
-  rockFormedShare: 0.45
-  rockScatter: 9
+  rockPeriod: 13.64
+  rockFormedShare: 0.4909
+  rockScatter: 12.1
   driftingDebris: 45
   brokenGulfBridge: 1
   cityRubble: 1
   extraIslandBridge: 1
-  pylons: 7
-  pylonHeight: 60
+  pylons: 6
+  pylonHeight: 66
   pylonArcs: 1
   cages: 12
   burningTombs: 18

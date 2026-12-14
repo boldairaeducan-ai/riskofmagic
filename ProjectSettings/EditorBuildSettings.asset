@@ -29,4 +29,7 @@ EditorBuildSettings:
   - enabled: 0
     path: Assets/_Project/Scenes/Maps/Map_Forest.unity
     guid: 537ab44386d0de54d955af2905938b42
+  - enabled: 1
+    path: Assets/_Project/Scenes/Maps/Map_New.unity
+    guid: 01f867c19b4c95d4ba5c52753f78ac13
   m_configObjects: {}
