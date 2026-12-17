@@ -407,6 +407,7 @@ namespace RiskOfMagic.Editor
                 case FreezeOnHitItem f: v.Proc += f.chanceFirstStack * f.damageCoefficient; break;
                 case MeteorOnHitItem m: v.Proc += m.chanceFirstStack * m.damageCoefficient * 2f; break;
                 case ExecutionerItem x: v.Damage += x.bonusPerStack * (x.aboveThreshold ? 0.2f : 0.3f); break;
+                case BossEliteDamageItem b: v.Damage += b.bossBonusFirstStack * 0.25f + b.eliteBonusFirstStack * 0.2f; break;
                 case AdrenalineItem a: v.AttackSpeed += a.bonusFirstStack * 0.5f; break;
                 case SoulHarvestItem s: v.Damage += s.maxPercent / 100f * 0.5f; break;
                 case BannerItem: v.Damage += 0.2f; break;

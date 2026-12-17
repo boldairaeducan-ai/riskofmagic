@@ -39,15 +39,20 @@ MonoBehaviour:
   peakBoulders: 3
   balconyBoulders: 5
   goldHoards: 1
-  fogColor: {r: 0.84, g: 0.88, b: 0.94, a: 1}
+  fogColor: {r: 0.72, g: 0.78, b: 0.88, a: 1}
   fogDensity: 0.0045
-  sunColor: {r: 0.95, g: 0.97, b: 1, a: 1}
-  sunIntensity: 1.1
-  sunPitch: 24
+  sunColor: {r: 1, g: 0.93, b: 0.82, a: 1}
+  sunIntensity: 1.2
+  sunPitch: 18
   sunYaw: 210
-  ambientSky: {r: 0.62, g: 0.7, b: 0.82, a: 1}
-  ambientEquator: {r: 0.5, g: 0.55, b: 0.62, a: 1}
+  ambientSky: {r: 0.5, g: 0.6, b: 0.78, a: 1}
+  ambientEquator: {r: 0.55, g: 0.6, b: 0.68, a: 1}
   ambientGround: {r: 0.3, g: 0.32, b: 0.38, a: 1}
+  skybox: {fileID: 2100000, guid: 2d796ced94d61438fbab81b194038162, type: 2}
+  skyTint: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  skyExposure: 1
+  alignSkyToLight: 1
+  skyRotation: 0
   blizzard: 1
   brazierRange: 1
   torchIntensity: 1

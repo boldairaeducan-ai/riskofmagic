@@ -56,6 +56,7 @@ namespace RiskOfMagic.Core
         public IReadOnlyList<EliteAffix> Elites => elites;
         public IReadOnlyList<ChallengeDefinition> Challenges => challenges;
         public IReadOnlyList<EnemyDefinition> Enemies => enemies;
+        public IReadOnlyList<GameObject> Effects => effects;
         public EliteAffix GetElite(int index) => Get(elites, index);
         public int IndexOf(EliteAffix affix) => elites.IndexOf(affix);
 

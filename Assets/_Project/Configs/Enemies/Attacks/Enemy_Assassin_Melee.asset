@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Enemy_Assassin_Melee
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Enemies.MeleeAttackData
   range: 2
+  minDistance: 0
   cooldown: 0.9
   maxHeightDifference: 2.5
   selectionWeight: 1
@@ -26,3 +27,5 @@ MonoBehaviour:
   hitMask:
     serializedVersion: 2
     m_Bits: 4294967291
+  recoilDistance: 0
+  recoilDuration: 0.3

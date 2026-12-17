@@ -50,6 +50,17 @@ namespace RiskOfMagic.Run.Sanctum
         public ItemRarity rewardRarity = ItemRarity.Uncommon;
         [Range(0, 3), Tooltip("Objets par joueur.")] public int rewardsPerPlayer = 1;
 
+        [Header("Chaînes célestes (repère visible de loin, appliqué en jeu)")]
+        [Range(0, 8), Tooltip("Chaînes qui plongent du ciel sur l'autel (0 = aucune).")] public int chainCount = 4;
+        [Range(20f, 200f), Tooltip("Hauteur d'où tombent les chaînes (m).")] public float chainHeight = 95f;
+        [Range(0f, 80f), Tooltip("Écart horizontal de leur point d'attache dans le ciel (m).")] public float chainSpread = 26f;
+        [Range(0.4f, 5f), Tooltip("Taille d'un maillon (m).")] public float chainLinkSize = 1.8f;
+        [Range(0f, 4f), Tooltip("Distance de l'axe de l'autel où les chaînes mordent (m).")] public float chainAnchorRadius = 0.9f;
+        [Range(0f, 8f), Tooltip("Hauteur du point d'attache sur l'autel (m, x échelle).")] public float chainAnchorHeight = 2.4f;
+        [Range(0.5f, 8f), Tooltip("Luminosité HDR (bloom, perce le brouillard).")] public float chainGlow = 3.5f;
+        [Tooltip("Couleur par barrière (0 Gouffre, 1 Cité de Dis / Forges, 2 Archipel).")]
+        public Color[] chainColors = { new(1f, 0.12f, 0.08f), new(1f, 0.5f, 0.08f), new(0.65f, 0.2f, 1f) };
+
         [Header("Apparence (appliquée en reconstruisant le prefab)")]
         [Range(0.5f, 2.5f)] public float scale = 1f;
         public Color heartColor = new(1f, 0.22f, 0.08f);

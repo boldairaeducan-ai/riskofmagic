@@ -62,15 +62,21 @@ namespace RiskOfMagic.Editor
         public bool goldHoards = true;
 
         [Header("Ambiance")]
-        public Color fogColor = new(0.28f, 0.13f, 0.08f);
-        [Range(0f, 0.04f)] public float fogDensity = 0.009f;
-        public Color sunColor = new(1f, 0.62f, 0.45f);
-        [Range(0f, 3f)] public float sunIntensity = 0.75f;
-        [Range(5f, 90f)] public float sunPitch = 38f;
+        public Color fogColor = new(0.2f, 0.1f, 0.09f);
+        [Range(0f, 0.04f)] public float fogDensity = 0.01f;
+        public Color sunColor = new(1f, 0.5f, 0.32f);
+        [Range(0f, 3f)] public float sunIntensity = 1f;
+        [Range(5f, 90f)] public float sunPitch = 22f;
         [Range(0f, 360f)] public float sunYaw = 125f;
-        public Color ambientSky = new(0.45f, 0.26f, 0.2f);
-        public Color ambientEquator = new(0.3f, 0.16f, 0.1f);
-        public Color ambientGround = new(0.25f, 0.08f, 0.03f);
+        public Color ambientSky = new(0.46f, 0.32f, 0.34f);
+        public Color ambientEquator = new(0.4f, 0.24f, 0.18f);
+        public Color ambientGround = new(0.36f, 0.14f, 0.06f);
+        [Tooltip("Skybox (6 Sided). Vide : ciel AllSkyFree par défaut de la carte. Copiée dans la map avec la teinte et l'exposition ci-dessous.")]
+        public Material skybox;
+        [Tooltip("Teinte du ciel (0,5 gris = neutre).")] public Color skyTint = new(0.55f, 0.46f, 0.44f);
+        [Range(0f, 3f)] public float skyExposure = 1.3f;
+        [Tooltip("Tourne le ciel pour placer son soleil / sa lune dans l'axe de la lumière directionnelle.")] public bool alignSkyToLight = true;
+        [Range(0f, 360f), Tooltip("Rotation du ciel (ajoutée à l'alignement si coché).")] public float skyRotation;
         [Range(0.5f, 4f), Tooltip("Luminosité HDR de la lave (bloom).")] public float lavaBrightness = 1.9f;
         [Range(0f, 3f), Tooltip("Multiplicateur d'intensité des lueurs de lave.")] public float lavaGlow = 1f;
         [Range(0.2f, 3f), Tooltip("Multiplicateur de portée des braseros.")] public float brazierRange = 1f;

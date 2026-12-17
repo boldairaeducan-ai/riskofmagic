@@ -70,6 +70,7 @@ namespace RiskOfMagic.Editor
             BuildDamageNumbers(worldLayer);
             BuildLockOn(worldLayer);
             BuildEnemyStatusIcons(worldLayer);
+            BuildTeleporterMarker(worldLayer);
 
             var gameplay = Stretch("Gameplay", rootRect);
             var gameplayGroup = gameplay.gameObject.AddComponent<CanvasGroup>();
@@ -831,6 +832,31 @@ namespace RiskOfMagic.Editor
                 so.FindProperty("markerTemplate").objectReferenceValue = marker;
                 so.FindProperty("nextTargetMarker").objectReferenceValue = next;
                 so.FindProperty("counterLabel").objectReferenceValue = counter;
+            });
+        }
+
+        /// <summary>Open teleporter: diamond marker + distance, stuck to the screen edge with an arrow when off screen.</summary>
+        private static void BuildTeleporterMarker(RectTransform parent)
+        {
+            var layer = Stretch("TeleporterMarker", parent);
+            var marker = Rect("Marker", layer, Center, Center, Vector2.zero, new Vector2(80f, 80f));
+            var icon = Rect("Icon", marker, Center, Center, Vector2.zero, new Vector2(26f, 26f));
+            icon.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            Themed(icon, HudSprite.Frame, HudColor.Accent);
+            var arrow = Rect("Arrow", marker, Center, Center, Vector2.zero, new Vector2(16f, 16f));
+            Themed(arrow, HudSprite.LockOn, HudColor.Accent);
+            arrow.gameObject.SetActive(false);
+            var distance = Text(Rect("Distance", marker, Center, TopCenter, new Vector2(0f, -20f), new Vector2(160f, 28f)), null,
+                "0 m", 20f, HudFont.Numbers, HudColor.Accent, TextAlignmentOptions.Center);
+            distance.fontStyle = FontStyles.Bold;
+
+            var widget = layer.gameObject.AddComponent<TeleporterMarkerWidget>();
+            Props(widget, so =>
+            {
+                so.FindProperty("theme").objectReferenceValue = theme;
+                so.FindProperty("marker").objectReferenceValue = marker;
+                so.FindProperty("arrow").objectReferenceValue = arrow;
+                so.FindProperty("distanceLabel").objectReferenceValue = distance;
             });
         }
 

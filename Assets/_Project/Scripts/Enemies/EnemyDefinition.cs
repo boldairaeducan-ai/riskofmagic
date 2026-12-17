@@ -48,6 +48,15 @@ namespace RiskOfMagic.Enemies
         [Header("Lifecycle")]
         [Min(0f)] public float despawnDelay = 2f;
 
+        [Header("Apparition (waves, events, summons; not the stage population)")]
+        public EnemySpawnStyle spawnStyle = EnemySpawnStyle.Emerge;
+        [Min(0f), Tooltip("Ground sign before the enemy shows (hidden and invulnerable meanwhile).")] public float spawnTelegraph = 0.6f;
+        [Min(0.05f), Tooltip("Appearance animation (visible and hittable, no movement nor attack).")] public float spawnDuration = 1f;
+        [Tooltip("Local effect shown during the ground sign (every peer).")] public GameObject spawnTelegraphVfx;
+        [Tooltip("Local effect when the enemy shows (every peer).")] public GameObject spawnBurstVfx;
+        [Min(0.1f)] public float spawnVfxScale = 1f;
+        [Range(0f, 1f), Tooltip("Camera shake of nearby players when the enemy shows (bosses).")] public float spawnShake;
+
         [Header("Model (optional, replaces the placeholder capsule; hitboxes stay)")]
         [Tooltip("Animator inside = driven by EnemyAnimationDriver. Authored at scale 1, feet at the pivot.")] public GameObject modelPrefab;
         [Min(0f), Tooltip("Model scaled to this height in meters (0 = as authored). A humanoid model without Animator Controller is animated by code.")]

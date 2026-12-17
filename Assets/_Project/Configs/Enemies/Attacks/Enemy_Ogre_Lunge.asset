@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Enemy_Ogre_Lunge
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Enemies.LungeAttackData
   range: 12
+  minDistance: 0
   cooldown: 4
   maxHeightDifference: 3
   selectionWeight: 1

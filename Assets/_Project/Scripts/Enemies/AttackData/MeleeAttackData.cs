@@ -15,5 +15,7 @@ namespace RiskOfMagic.Enemies
         public Vector3 hitOffset = new(0f, 1f, 1f);
         [Min(0.1f)] public float hitRadius = 1f;
         public LayerMask hitMask = Physics.DefaultRaycastLayers;
+        [Min(0f), Tooltip("Jumps back this far after the hit (kiting enemies: archer). 0 = none.")] public float recoilDistance;
+        [Min(0.05f)] public float recoilDuration = 0.3f;
     }
 }

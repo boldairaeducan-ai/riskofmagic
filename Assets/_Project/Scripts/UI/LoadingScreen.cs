@@ -28,9 +28,20 @@ namespace RiskOfMagic.UI
         private bool placed;
         private float shownAt;
         private float playerSeenAt = -1f;
+        private bool warmedUp;
+
+        /// <summary>Incremented each time the local player is placed on a spawn point (stage start, new map).</summary>
+        public static int PlacedVersion { get; private set; }
+
+        /// <summary>The cover is up (scene load in progress).</summary>
+        public static bool IsVisible => instance != null && instance.visible;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => instance = null;
+        private static void ResetStatics()
+        {
+            instance = null;
+            PlacedVersion = 0;
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Create()
@@ -61,6 +72,7 @@ namespace RiskOfMagic.UI
             instance.visible = true;
             instance.placed = false;
             instance.playerSeenAt = -1f;
+            instance.warmedUp = false;
             instance.shownAt = Time.unscaledTime;
             MenuUi.SetText(instance.label, message);
             instance.SetVisible(true);
@@ -69,6 +81,7 @@ namespace RiskOfMagic.UI
         /// <summary>The local player was moved to a spawn point of the current map.</summary>
         public static void NotifyLocalPlayerPlaced()
         {
+            PlacedVersion++;
             if (instance != null)
                 instance.placed = true;
         }
@@ -104,7 +117,13 @@ namespace RiskOfMagic.UI
                     playerSeenAt = Time.unscaledTime;
                 bool fallback = playerSeenAt >= 0f && Time.unscaledTime - playerSeenAt > FallbackAfterPlayerSeen;
                 bool disconnected = NetworkManager.Singleton == null || !NetworkManager.Singleton.IsListening;
-                if (elapsed > MinVisibleTime && (placed || fallback || disconnected || elapsed > MaxVisibleTime))
+                if ((placed || fallback) && !warmedUp && !disconnected)
+                {
+                    warmedUp = true;
+                    RiskOfMagic.Vfx.RenderWarmup.Begin(); // shaders + pools, hidden behind the cover
+                }
+                bool warming = RiskOfMagic.Vfx.RenderWarmup.Running && elapsed <= MaxVisibleTime;
+                if (elapsed > MinVisibleTime && !warming && (placed || fallback || disconnected || elapsed > MaxVisibleTime))
                 {
                     visible = false;
                     SetVisible(false);

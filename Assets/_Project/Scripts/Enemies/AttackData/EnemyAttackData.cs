@@ -14,6 +14,7 @@ namespace RiskOfMagic.Enemies
     public class EnemyAttackData : ScriptableObject
     {
         [Min(0f)] public float range = 2f;
+        [Min(0f), Tooltip("Not used closer than this (horizontal): ranged attacks of melee enemies.")] public float minDistance;
         [Min(0f)] public float cooldown = 1.5f;
         [Min(0f), Tooltip("Max vertical gap with the target (prevents hitting through platforms).")] public float maxHeightDifference = 2.5f;
         [Min(0f), Tooltip("Multi-attack enemies: relative chance to pick this attack among the ready ones.")] public float selectionWeight = 1f;

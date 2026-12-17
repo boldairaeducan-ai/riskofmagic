@@ -99,11 +99,37 @@ namespace RiskOfMagic.Run
 
         // ---------------------------------------------------------------- Run (server)
 
-        /// <summary>Server only: teleporter used.</summary>
+        /// <summary>Warp-out screen transition played before the next stage loads (seconds).</summary>
+        public const float DepartureDuration = 1.5f;
+        private bool departing;
+
+        /// <summary>Server only: teleporter used. Every peer plays the warp-out transition, then the stage changes.</summary>
         public void AdvanceStage()
         {
-            if (!IsServer || gameOver.Value)
+            if (!IsServer || gameOver.Value || departing)
                 return;
+            departing = true;
+            foreach (var player in PlayerAvatar.All)
+                if (player.Health != null)
+                    player.Health.ServerInvulnerableUntil = NetworkManager.ServerTime.Time + DepartureDuration + 1.0;
+            TeleportDepartureRpc(DepartureDuration);
+            StartCoroutine(AdvanceAfterDeparture());
+        }
+
+        private System.Collections.IEnumerator AdvanceAfterDeparture()
+        {
+            yield return new WaitForSecondsRealtime(DepartureDuration);
+            departing = false;
+            if (gameOver.Value)
+                yield break;
+            CompleteAdvance();
+        }
+
+        [Rpc(SendTo.ClientsAndHost)]
+        private void TeleportDepartureRpc(float duration) => RiskOfMagic.Feedback.TeleportTransition.PlayDeparture(duration);
+
+        private void CompleteAdvance()
+        {
             if (RunDifficulty.Instance != null)
                 RunDifficulty.Instance.CompleteStage();
             foreach (var player in PlayerAvatar.All)

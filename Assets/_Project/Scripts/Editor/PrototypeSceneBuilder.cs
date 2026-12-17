@@ -67,11 +67,11 @@ namespace RiskOfMagic.Editor
         {
             public ProjectileDefinition Arrow, PiercingShot, PiercingArrow, FireBolt, FrostOrb, EnemyBolt, ArcaneMissile, Firebomb, ArcaneBolt, PoisonDart, SpiderSpit, Boulder, ChaosBolt, Meteor,
                 FireArrow, FrostArrow, ExplosiveArrow, Axe, ArcaneShard, ArcaneFrostOrb,
-                HolyHammer, RadiantWave, ThrowingDagger, HeavyDagger;
+                HolyHammer, RadiantWave, ThrowingDagger, HeavyDagger, BoneShard;
             public DotEffect Poison;
             public List<ProjectileDefinition> All => new() { Arrow, PiercingShot, PiercingArrow, FireBolt, FrostOrb, EnemyBolt, ArcaneMissile, Firebomb, ArcaneBolt, PoisonDart, SpiderSpit, Boulder, ChaosBolt, Meteor,
                 FireArrow, FrostArrow, ExplosiveArrow, Axe, ArcaneShard, ArcaneFrostOrb,
-                HolyHammer, RadiantWave, ThrowingDagger, HeavyDagger };
+                HolyHammer, RadiantWave, ThrowingDagger, HeavyDagger, BoneShard };
         }
 
         [MenuItem("Tools/Risk of Magic/Build Prototype Scene")]
@@ -99,6 +99,8 @@ namespace RiskOfMagic.Editor
             PostProcessBuilder.EnsureSetup();
             HitFeedbackBuilder.Ensure();
             var vfx = BuildVfx();
+            BossSpawnSign = vfx.Telegraph;
+            BossSpawnBurst = vfx.Shockwave;
             ArtLibraryBuilder.ConfigureStatus(StatusType.Curse, vfx.AuraCurse, aboveEnemies: true, null);
             ArtLibraryBuilder.ConfigureStatus(StatusType.Marked, vfx.AuraCurse, aboveEnemies: true, null);
             var projectiles = BuildProjectiles(vfx);
@@ -127,12 +129,13 @@ namespace RiskOfMagic.Editor
             var merchant = BuildMerchantPrefab();
 
             var playerPrefab = BuildPlayerPrefab();
-            var ghoul = BuildGhoul();
-            var wolf = BuildWolf();
-            var assassin = BuildAssassin();
-            var ogre = BuildOgre();
-            var pyromancer = BuildPyromancer(projectiles.Firebomb, vfx.Telegraph);
-            var skeleton = BuildSkeletonArcher(projectiles.EnemyBolt);
+            var burn = AssetDatabase.LoadAssetAtPath<DotEffect>(ItemsFolder + "/Dot_Burn.asset"); // built with the items
+            var ghoul = BuildGhoul(projectiles.BoneShard, vfx);
+            var wolf = BuildWolf(vfx);
+            var assassin = BuildAssassin(vfx);
+            var ogre = BuildOgre(vfx);
+            var pyromancer = BuildPyromancer(projectiles.Firebomb, vfx, burn);
+            var skeleton = BuildSkeletonArcher(projectiles.EnemyBolt, vfx);
 
             string listPath = Configs + "/NetworkPrefabs.asset";
             AssetDatabase.DeleteAsset(listPath);
@@ -144,10 +147,9 @@ namespace RiskOfMagic.Editor
                 prefabList.Add(new NetworkPrefab { Prefab = enemy.gameObject });
             var colossus = BuildBoss(projectiles.Boulder, vfx);
             prefabList.Add(new NetworkPrefab { Prefab = colossus.gameObject });
-            var spiderling = BuildSpiderling();
+            var spiderling = BuildSpiderling(vfx);
             prefabList.Add(new NetworkPrefab { Prefab = spiderling.gameObject });
             var spiderlingCard = Card("SpawnCard_Spiderling", spiderling, 4, 0f, 0f); // summoned only (weight 0, not in the director)
-            var burn = AssetDatabase.LoadAssetAtPath<DotEffect>(ItemsFolder + "/Dot_Burn.asset"); // built with the items
             var drake = BuildEmberDrake(projectiles.Firebomb, vfx, burn);
             prefabList.Add(new NetworkPrefab { Prefab = drake.gameObject });
             var queen = BuildSpiderQueen(projectiles.SpiderSpit, spiderlingCard, vfx);
@@ -344,8 +346,11 @@ namespace RiskOfMagic.Editor
                 HolyHammer = ProjectileAsset("Projectile_HolyHammer", new Color(1f, 0.9f, 0.5f), 0.55f, vfx.Impact),
                 RadiantWave = ProjectileAsset("Projectile_RadiantWave", new Color(1f, 0.95f, 0.7f), 0.9f, vfx.Impact),
                 ThrowingDagger = ProjectileAsset("Projectile_ThrowingDagger", new Color(0.6f, 0.6f, 0.7f), 0.15f, vfx.Impact),
-                HeavyDagger = ProjectileAsset("Projectile_HeavyDagger", new Color(0.45f, 0.4f, 0.55f), 0.2f, vfx.Impact)
+                HeavyDagger = ProjectileAsset("Projectile_HeavyDagger", new Color(0.45f, 0.4f, 0.55f), 0.2f, vfx.Impact),
+                // Ghoul: slow lobbed bone shard (easy to sidestep, punishes standing still at mid range).
+                BoneShard = ProjectileAsset("Projectile_BoneShard", new Color(0.9f, 0.86f, 0.72f), 0.3f, vfx.Impact)
             };
+            Configure(set.BoneShard, speed: 18f, gravity: 6f, lifetime: 3f, radius: 0.3f);
 
             Configure(set.Arrow, speed: 110f, gravity: 6f, lifetime: 2f, radius: 0.1f);
             Configure(set.PiercingShot, speed: 110f, gravity: 6f, lifetime: 2f, radius: 0.1f, pierce: 1); // Tir rapide: every 3rd arrow
@@ -460,10 +465,10 @@ namespace RiskOfMagic.Editor
         private static List<CharacterDefinition> BuildCharacters(ProjectileSet p, VfxSet vfx)
         {
             // Archer
-            var rapidShot = Skill<ProjectileSkill>("Archer_RapidShot", "Tir rapide", "Flèches en continu. 120% de dégâts. Une flèche sur trois transperce un ennemi.",
+            var rapidShot = Skill<ProjectileSkill>("Archer_RapidShot", "Tir rapide", "Flèches en continu. 144% de dégâts. Une flèche sur trois transperce un ennemi.",
                 SkillActivationMode.Hold, cooldown: 0f, cast: 0.4f, attackSpeed: true);
             rapidShot.projectile = p.Arrow;
-            rapidShot.damageCoefficient = 1.2f;
+            rapidShot.damageCoefficient = 1.44f;
             rapidShot.specialShotEvery = 3;
             rapidShot.specialProjectile = p.PiercingShot;
 
@@ -548,12 +553,12 @@ namespace RiskOfMagic.Editor
 
             // Arcanist
             var volley = Skill<HomingVolleySkill>("Arcanist_ArcaneVolley", "Projectile magique",
-                "Charger pour acquérir jusqu'à 6 cibles (un ennemi peut être ciblé plusieurs fois). 110% par projectile.",
+                "Charger pour acquérir jusqu'à 6 cibles (un ennemi peut être ciblé plusieurs fois). 132% par projectile.",
                 SkillActivationMode.Charge, cooldown: 0f, cast: 0.45f, attackSpeed: true);
             volley.projectile = p.ArcaneBolt;
             volley.maxTargets = 6;
             volley.maxChargeTime = 1.5f;
-            volley.damageCoefficient = 1.1f;
+            volley.damageCoefficient = 1.32f;
 
             var burst = Skill<AreaSkill>("Arcanist_ArcaneBurst", "Explosion arcanique", "Explosion autour de soi : 200%, repousse les ennemis.",
                 SkillActivationMode.Press, cooldown: 6f, cast: 0.3f);
@@ -594,10 +599,10 @@ namespace RiskOfMagic.Editor
             var natureBurn = Dot("Dot_Burn", DamageType.Fire, tickFraction: 0.25f, interval: 0.5f, duration: 3f, maxStacks: 10);
 
             var vineWhip = Skill<WhipSkill>("Druid_VineWhip", "Fouet de liane",
-                "Fouet à 14 m : 80% + saignement (cumulable).",
+                "Fouet à 14 m : 96% + saignement (cumulable).",
                 SkillActivationMode.Hold, cooldown: 0f, cast: 0.55f, attackSpeed: true);
             vineWhip.range = 14f;
-            vineWhip.damageCoefficient = 0.8f;
+            vineWhip.damageCoefficient = 0.96f;
             vineWhip.dot = natureBleed;
             vineWhip.lashVfx = vfx.VineWhip;
             vineWhip.hitVfx = vfx.Impact;
@@ -655,8 +660,8 @@ namespace RiskOfMagic.Editor
             {
                 Character("Character_Archer", "Archer", "Agile, double saut, dégâts à distance.", new Color(0.3f, 0.75f, 0.35f),
                     95f, Movement("Movement_Archer", 6.375f, 2), rapidShot, piercing, roll, rain),
-                Character("Character_Warrior", "Guerrier", "Robuste, combat au corps à corps.", new Color(0.8f, 0.3f, 0.25f),
-                    130f, Movement("Movement_Warrior", 5.95f, 1), combo, whirlwind, charge, leap),
+                Character("Character_Warrior", "Guerrier", "Robuste (-15% de dégâts subis), combat au corps à corps.", new Color(0.8f, 0.3f, 0.25f),
+                    130f, Movement("Movement_Warrior", 5.95f, 1), combo, whirlwind, charge, leap, damageReduction: 0.15f),
                 Character("Character_Arcanist", "Arcaniste", "Projectiles chercheurs, contrôle et protection.", new Color(0.6f, 0.35f, 0.95f),
                     90f, Movement("Movement_Arcanist", 5.95f, 1), volley, burst, shield, timeLock),
                 Character("Character_Druid", "Druide", "Maître de la nature, à distance : saignements, foudre et flammes. Kit poison en alternative.",
@@ -677,7 +682,7 @@ namespace RiskOfMagic.Editor
         {
             // Paladin
             var hammer = Skill<MeleeComboSkill>("Paladin_BlessedHammer", "Marteau béni",
-                "2 coups (120% / 180%) ; chaque ennemi touché reçoit un sceau (max 3, 8 s), que le Jugement fait éclater.",
+                "2 coups (144% / 216%) ; chaque ennemi touché reçoit un sceau (max 3, 8 s), que le Jugement fait éclater.",
                 SkillActivationMode.Hold, cooldown: 0f, cast: 0.6f, attackSpeed: true);
             hammer.damageType = DamageType.Holy;
             hammer.swingVfx = vfx.Swing;
@@ -688,8 +693,8 @@ namespace RiskOfMagic.Editor
             hammer.comboResetTime = 1.1f;
             hammer.steps = new[]
             {
-                new MeleeComboSkill.Step { damageCoefficient = 1.2f, radius = 2f, reach = 1.8f, hitDelay = 0.15f },
-                new MeleeComboSkill.Step { damageCoefficient = 1.8f, radius = 2.3f, reach = 1.9f, hitDelay = 0.2f, lunge = 3f }
+                new MeleeComboSkill.Step { damageCoefficient = 1.44f, radius = 2f, reach = 1.8f, hitDelay = 0.15f },
+                new MeleeComboSkill.Step { damageCoefficient = 2.16f, radius = 2.3f, reach = 1.9f, hitDelay = 0.2f, lunge = 3f }
             };
 
             var judgment = Skill<ProjectileSkill>("Paladin_Judgment", "Jugement", "Marteau de lumière : 300%, étourdit 1 s. Fait éclater les sceaux : +80% par sceau et soigne de 5% par sceau les alliés à 8 m.",
@@ -721,16 +726,16 @@ namespace RiskOfMagic.Editor
 
             // Shadow
             var daggers = Skill<MeleeComboSkill>("Shadow_TwinDaggers", "Dagues jumelles",
-                "3 coups rapides (70/70/110%). Critique garanti dans le dos.",
+                "3 coups rapides (84/84/132%). Critique garanti dans le dos.",
                 SkillActivationMode.Hold, cooldown: 0f, cast: 0.28f, attackSpeed: true);
             daggers.swingVfx = vfx.Swing;
             daggers.backstabCritical = true;
             daggers.comboResetTime = 0.7f;
             daggers.steps = new[]
             {
-                new MeleeComboSkill.Step { damageCoefficient = 0.7f, radius = 1.3f, reach = 1.4f, hitDelay = 0.05f },
-                new MeleeComboSkill.Step { damageCoefficient = 0.7f, radius = 1.3f, reach = 1.4f, hitDelay = 0.05f },
-                new MeleeComboSkill.Step { damageCoefficient = 1.1f, radius = 1.5f, reach = 1.5f, hitDelay = 0.08f, lunge = 4f }
+                new MeleeComboSkill.Step { damageCoefficient = 0.84f, radius = 1.3f, reach = 1.4f, hitDelay = 0.05f },
+                new MeleeComboSkill.Step { damageCoefficient = 0.84f, radius = 1.3f, reach = 1.4f, hitDelay = 0.05f },
+                new MeleeComboSkill.Step { damageCoefficient = 1.32f, radius = 1.5f, reach = 1.5f, hitDelay = 0.08f, lunge = 4f }
             };
 
             var throwing = Skill<ProjectileSkill>("Shadow_ThrowingDaggers", "Dagues de lancer", "3 dagues en éventail : 3 × 100%. Critique garanti dans le dos.",
@@ -760,7 +765,7 @@ namespace RiskOfMagic.Editor
             characters.Add(Character("Character_Paladin", "Paladin", "Soutien de première ligne : soins, protection, dégâts sacrés.",
                 new Color(0.95f, 0.85f, 0.45f), 120f, Movement("Movement_Paladin", 5.61f, 1), hammer, judgment, aegis, consecration));
             characters.Add(Character("Character_Shadow", "Ombre", "Assassin furtif : invisibilité, critiques dans le dos, marque.",
-                new Color(0.3f, 0.25f, 0.4f), 85f, Movement("Movement_Shadow", 6.8f, 2), daggers, throwing, veil, mark));
+                new Color(0.3f, 0.25f, 0.4f), 95f, Movement("Movement_Shadow", 6.8f, 2), daggers, throwing, veil, mark));
         }
 
         /// <summary>One alternative per slot and character (locked by challenges, chosen in the lobby).</summary>
@@ -772,11 +777,11 @@ namespace RiskOfMagic.Editor
             EditorUtility.SetDirty(p.FireArrow);
 
             // Archer
-            var fireArrows = Skill<ProjectileSkill>("Archer_FanShot", "Tir en éventail", "3 flèches en arc : 3 × 50%.",
+            var fireArrows = Skill<ProjectileSkill>("Archer_FanShot", "Tir en éventail", "3 flèches en arc : 3 × 60%.",
                 SkillActivationMode.Hold, cooldown: 0f, cast: 0.4f, attackSpeed: true);
             fireArrows.projectile = p.Arrow;
             fireArrows.damageType = DamageType.Physical;
-            fireArrows.damageCoefficient = 0.5f;
+            fireArrows.damageCoefficient = 0.6f;
             fireArrows.count = 3;
             fireArrows.spreadAngle = 18f;
 
@@ -858,11 +863,11 @@ namespace RiskOfMagic.Editor
             warCry.ownerCameraTrauma = 0.2f;
 
             // Arcanist
-            var shards = Skill<ProjectileSkill>("Arcanist_ArcaneShards", "Éclats arcaniques", "Rafale de 3 projectiles rapides : 3 × 60%.",
+            var shards = Skill<ProjectileSkill>("Arcanist_ArcaneShards", "Éclats arcaniques", "Rafale de 3 projectiles rapides : 3 × 72%.",
                 SkillActivationMode.Hold, cooldown: 0f, cast: 0.6f, attackSpeed: true);
             shards.projectile = p.ArcaneShard;
             shards.damageType = DamageType.Arcane;
-            shards.damageCoefficient = 0.6f;
+            shards.damageCoefficient = 0.72f;
             shards.burstCount = 3;
             shards.burstInterval = 0.08f;
 
@@ -882,7 +887,7 @@ namespace RiskOfMagic.Editor
 
             var voidBeam = Skill<BeamSkill>("Arcanist_VoidBeam", "Rayon du néant",
                 "Rayon de 3 s qui traverse les ennemis : 45% 8 fois par seconde (plus avec la vitesse d'attaque), +25% de dégâts par seconde maintenue. Chaque tick déclenche les objets (coef. 0,6). Ralentit de 50%.",
-                SkillActivationMode.Press, cooldown: 12f, cast: 0.3f);
+                SkillActivationMode.Press, cooldown: 8f, cast: 0.3f);
             voidBeam.range = 40f;
             voidBeam.duration = 3f;
             voidBeam.ticksPerSecond = 8f;
@@ -894,11 +899,11 @@ namespace RiskOfMagic.Editor
             voidBeam.impactVfx = vfx.ArcaneBurst;
 
             // Druid
-            var thorns = Skill<ProjectileSkill>("Druid_Thorns", "Épines", "Projectiles à distance : 70% + poison.",
+            var thorns = Skill<ProjectileSkill>("Druid_Thorns", "Épines", "Projectiles à distance : 84% + poison.",
                 SkillActivationMode.Hold, cooldown: 0f, cast: 0.35f, attackSpeed: true);
             thorns.projectile = p.PoisonDart;
             thorns.damageType = DamageType.Poison;
-            thorns.damageCoefficient = 0.7f;
+            thorns.damageCoefficient = 0.84f;
 
             var cloud = Skill<AreaSkill>("Druid_ToxicCloud", "Nuage toxique", "Nuage ciblé pendant 5 s : 30% par tick + poison.",
                 SkillActivationMode.Press, cooldown: 8f, cast: 0.3f);
@@ -944,7 +949,7 @@ namespace RiskOfMagic.Editor
             ArtLibraryBuilder.ConfigureStatus(StatusType.Sealed, null, aboveEnemies: true,
                 AssetDatabase.LoadAssetAtPath<Sprite>("Assets/500FreeSkillIcons/Icons/skill_201.png"));
             var radiant = Skill<MeleeComboSkill>("Paladin_RadiantBlade", "Lame radieuse",
-                "3 coups (90/90/150%) ; le 3e projette une onde de lumière perforante (8 m, 100%). Chaque coup pose un sceau.",
+                "3 coups (108/108/180%) ; le 3e projette une onde de lumière perforante (8 m, 120%). Chaque coup pose un sceau.",
                 SkillActivationMode.Hold, cooldown: 0f, cast: 0.45f, attackSpeed: true);
             radiant.damageType = DamageType.Holy;
             radiant.swingVfx = vfx.Swing;
@@ -952,9 +957,9 @@ namespace RiskOfMagic.Editor
             radiant.sealsPerHit = 1;
             radiant.steps = new[]
             {
-                new MeleeComboSkill.Step { damageCoefficient = 0.9f, radius = 1.7f, reach = 1.7f, hitDelay = 0.1f },
-                new MeleeComboSkill.Step { damageCoefficient = 0.9f, radius = 1.7f, reach = 1.7f, hitDelay = 0.1f },
-                new MeleeComboSkill.Step { damageCoefficient = 1.5f, radius = 2f, reach = 1.8f, hitDelay = 0.12f, projectile = p.RadiantWave, projectileCoefficient = 1f }
+                new MeleeComboSkill.Step { damageCoefficient = 1.08f, radius = 1.7f, reach = 1.7f, hitDelay = 0.1f },
+                new MeleeComboSkill.Step { damageCoefficient = 1.08f, radius = 1.7f, reach = 1.7f, hitDelay = 0.1f },
+                new MeleeComboSkill.Step { damageCoefficient = 1.8f, radius = 2f, reach = 1.8f, hitDelay = 0.12f, projectile = p.RadiantWave, projectileCoefficient = 1.2f }
             };
 
             var shieldThrow = Skill<ChainLightningSkill>("Paladin_ShieldThrow", "Bouclier projeté", "Le bouclier ricoche sur 4 ennemis : 200% chacun et fait éclater leurs sceaux.",
@@ -990,11 +995,11 @@ namespace RiskOfMagic.Editor
 
             // Shadow
             var heavyDagger = Skill<ProjectileSkill>("Shadow_HeavyDagger", "Poignard lourd",
-                "Poignard lent : 220%. Critiques ×3,5, critique garanti dans le dos.",
+                "Poignard lent : 264%. Critiques ×3,5, critique garanti dans le dos.",
                 SkillActivationMode.Hold, cooldown: 0f, cast: 0.9f, attackSpeed: true);
             heavyDagger.projectile = p.HeavyDagger;
             heavyDagger.damageType = DamageType.Physical;
-            heavyDagger.damageCoefficient = 2.2f;
+            heavyDagger.damageCoefficient = 2.64f;
 
             var smoke = Skill<AreaSkill>("Shadow_SmokeBomb", "Fumigène", "Nuage de 6 m : 150%, ennemis désorientés 2 s.",
                 SkillActivationMode.Press, cooldown: 8f, cast: 0.3f);
@@ -1135,7 +1140,7 @@ namespace RiskOfMagic.Editor
         }
 
         private static CharacterDefinition Character(string file, string displayName, string description, Color color, float health,
-            MovementConfig movement, SkillDefinition primary, SkillDefinition secondary, SkillDefinition utility, SkillDefinition special)
+            MovementConfig movement, SkillDefinition primary, SkillDefinition secondary, SkillDefinition utility, SkillDefinition special, float damageReduction = 0f)
         {
             var c = Asset<CharacterDefinition>($"{CharactersFolder}/{file}.asset");
             c.displayName = displayName;
@@ -1145,8 +1150,9 @@ namespace RiskOfMagic.Editor
             c.damagePerLevel = 0.15f; // RoR2: 0.2; lower because levels come faster here (see PlayerExperience)
             c.healthPerLevel = 0.3f;
             c.healthRegen = 0.5f;
-            c.regenPerLevel = 1f; // HP/s per level
+            c.regenPerLevel = 0.2f; // HP/s per level (RoR2: 20% of base regen)
             c.baseDamage = 10f;
+            c.damageReduction = damageReduction;
             c.movement = movement;
             c.primary = primary;
             c.secondary = secondary;
@@ -1171,9 +1177,11 @@ namespace RiskOfMagic.Editor
             var boots = Item<ItemDefinition>("Item_Boots", "Bottes du messager", "+14% vitesse de déplacement (+14%).", ItemRarity.Common, Mod(StatType.MoveSpeed, 0.14f));
             var hawkEye = Item<ItemDefinition>("Item_HawkEye", "Œil de faucon", "+10% chances de coup critique (+10%).", ItemRarity.Common, Mod(StatType.CritChance, 0.1f));
             var meat = Item<ItemDefinition>("Item_DriedMeat", "Viande séchée", "+25 PV max (+25).", ItemRarity.Common, Mod(StatType.MaxHealth, 25f));
-            var fang = Item<HealOnKillItem>("Item_WolfFang", "Croc de loup", "Tuer un ennemi soigne 8 PV (+6).", ItemRarity.Common);
+            var fang = Item<HealOnKillItem>("Item_WolfFang", "Croc de loup", "Tuer un ennemi soigne 8 PV + 2% (+2%) des PV max.", ItemRarity.Common);
             fang.healFirstStack = 8f;
-            fang.healPerExtraStack = 6f;
+            fang.healPerExtraStack = 0f;
+            fang.healFractionFirstStack = 0.02f;
+            fang.healFractionPerExtraStack = 0.02f;
 
             // Uncommon
             var oak = Item<ItemDefinition>("Item_OakShield", "Bouclier de chêne", "Chaque coup reçu est réduit de 5 (+5), jamais sous 1.", ItemRarity.Common,
@@ -1239,10 +1247,11 @@ namespace RiskOfMagic.Editor
             executioner.healthThreshold = 0.3f;
             executioner.bonusPerStack = 0.4f;
             executioner.aboveThreshold = false;
-            var breaker = Item<ExecutionerItem>("Item_GuardBreaker", "Masse brise-garde", "+40% (+40%) de dégâts contre les ennemis à plus de 90% de PV.", ItemRarity.Common);
-            breaker.healthThreshold = 0.9f;
-            breaker.bonusPerStack = 0.4f;
-            breaker.aboveThreshold = true;
+            var breaker = Item<BossEliteDamageItem>("Item_GuardBreaker", "Masse brise-garde", "+10% (+10%) de dégâts contre les boss et +5% (+5%) contre les élites.", ItemRarity.Common);
+            breaker.bossBonusFirstStack = 0.1f;
+            breaker.bossBonusPerExtraStack = 0.1f;
+            breaker.eliteBonusFirstStack = 0.05f;
+            breaker.eliteBonusPerExtraStack = 0.05f;
             var adrenaline = Item<AdrenalineItem>("Item_AdrenalineVial", "Fiole d'adrénaline", "Après un kill : +25% (+15%) de vitesse d'attaque pendant 3 s.", ItemRarity.Common);
             adrenaline.bonusFirstStack = 0.25f;
             adrenaline.bonusPerExtraStack = 0.15f;
@@ -1256,7 +1265,7 @@ namespace RiskOfMagic.Editor
             var hourglass = Item<ItemDefinition>("Item_Hourglass", "Sablier ancien", "-12% temps de recharge (multiplicatif).", ItemRarity.Uncommon, Mod(StatType.CooldownReduction, 0.12f));
             var storm = Item<ChainOnHitItem>("Item_StormOrb", "Orbe de tempête", "25% de chances : éclair sur 3 ennemis (+2), 80% des dégâts.", ItemRarity.Uncommon);
             storm.boltVfx = vfx.Lightning;
-            var oil = Item<ExplodeOnKillItem>("Item_FireOil", "Huile incendiaire", "Les ennemis tués explosent : 150% (+75%) dans 6 m (+1,5 m).", ItemRarity.Uncommon);
+            var oil = Item<ExplodeOnKillItem>("Item_FireOil", "Huile incendiaire", "Les ennemis tués explosent : 150% (+75%) dans 6 m (+1,5 m).", ItemRarity.Common);
             oil.explosionVfx = vfx.Explosion;
             var quiver = Item<ProjectileOnHitItem>("Item_EnchantedQuiver", "Carquois enchanté", "10% de chances : missile chercheur, 300% des dégâts (+300%).", ItemRarity.Uncommon);
             quiver.projectile = projectiles.ArcaneMissile;
@@ -1301,9 +1310,9 @@ namespace RiskOfMagic.Editor
             var vigorRoot = Item<ItemDefinition>("Item_VigorRoot", "Racine de vigueur", "+1,5 PV/s de régénération (+1,5).", ItemRarity.Common,
                 Mod(StatType.HealthRegen, 1.5f));
             var amber = Item<BarrierOnKillItem>("Item_AmberCarapace", "Carapace d'ambre",
-                "Chaque kill donne 5 (+5) points de bouclier, jusqu'à 20% des PV max. Disparaît après 5 s sans kill.", ItemRarity.Uncommon);
-            amber.barrierFirstStack = 5f;
-            amber.barrierPerExtraStack = 5f;
+                "Chaque kill donne 10 (+10) points de bouclier, jusqu'à 20% des PV max. Disparaît après 5 s sans kill.", ItemRarity.Uncommon);
+            amber.barrierFirstStack = 10f;
+            amber.barrierPerExtraStack = 10f;
             amber.maxHealthCap = 0.2f;
             amber.duration = 5f;
             var resin = Item<SlowOnHitItem>("Item_StickyResin", "Résine collante",
@@ -1592,9 +1601,10 @@ namespace RiskOfMagic.Editor
             return SavePrefab(root, Prefabs + "/Player.prefab");
         }
 
-        private static EnemyActor BuildGhoul()
+        private static EnemyActor BuildGhoul(ProjectileDefinition boneShard, VfxSet vfx)
         {
             var def = EnemyDef("Enemy_Ghoul", "Goule", health: 70f, speed: 6f, gold: 8, detection: 30f, feminine: true);
+            SpawnStyle(def, EnemySpawnStyle.Emerge, 1.1f, PackVfx("Smoke effects/Dust ground", vfx.Shockwave), PackVfx("Hits and explosions/Stones hit", vfx.Impact)); // claws out of cracking soil
             // Frog Marauder (AngeloMaN87): humanoid without clips, animated by ProceduralHumanoidMotion.
             if (def.modelPrefab == null)
                 def.modelPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/AngeloMaN87/Inca Pack (Pixelated Texture)/Prefabs/FrogMarauder.prefab");
@@ -1608,6 +1618,21 @@ namespace RiskOfMagic.Editor
                 so.FindProperty("cooldown").floatValue = 1.5f;
                 so.FindProperty("damage").floatValue = 12f;
             });
+            // Mid range: slow lobbed bone shard, never at contact.
+            var spit = root.AddComponent<EnemyProjectileAttack>();
+            SetProperties(spit, so =>
+            {
+                so.FindProperty("range").floatValue = 16f;
+                so.FindProperty("minDistance").floatValue = 4f;
+                so.FindProperty("cooldown").floatValue = 4f;
+                so.FindProperty("selectionWeight").floatValue = 1f;
+                so.FindProperty("maxHeightDifference").floatValue = 8f;
+                so.FindProperty("damage").floatValue = 9f;
+                so.FindProperty("windup").floatValue = 0.8f;
+                so.FindProperty("recovery").floatValue = 0.4f;
+                so.FindProperty("projectile").objectReferenceValue = boneShard;
+                so.FindProperty("muzzleOffset").vector3Value = new Vector3(0f, 1.5f, 0.5f);
+            });
             FinishEnemy(root, attack, dodge: so =>
             {
                 so.FindProperty("chanceOnHit").floatValue = 0.12f;
@@ -1617,9 +1642,10 @@ namespace RiskOfMagic.Editor
         }
 
         /// <summary>Fast pack hunter: flanks, then bounds at the player from mid range.</summary>
-        private static EnemyActor BuildWolf()
+        private static EnemyActor BuildWolf(VfxSet vfx)
         {
             var def = EnemyDef("Enemy_Wolf", "Loup spectral", health: 40f, speed: 7f, gold: 8, detection: 35f);
+            SpawnStyle(def, EnemySpawnStyle.Mist, 0.7f, PackVfx("Smoke effects/Smoke vortex", vfx.ArcaneBurst), PackVfx("Smoke effects/Smoke puff", vfx.Blink), vfxScale: 0.8f); // bounds out of a mist
             def.movementStyle = EnemyMovementStyle.Flank;
             def.flankRadius = 7f;
             def.flankAngle = new Vector2(90f, 160f);
@@ -1647,9 +1673,10 @@ namespace RiskOfMagic.Editor
         }
 
         /// <summary>Gets behind the player and sidesteps a lot: forces the player to turn around.</summary>
-        private static EnemyActor BuildAssassin()
+        private static EnemyActor BuildAssassin(VfxSet vfx)
         {
             var def = EnemyDef("Enemy_Assassin", "Lame d'ombre", health: 50f, speed: 7.5f, gold: 10, detection: 30f, feminine: true);
+            SpawnStyle(def, EnemySpawnStyle.ShadowPool, 0.55f, PackVfx("Smoke effects/Smoke ground", vfx.CursePulse), PackVfx("Character auras/Debuff", vfx.Blink), vfxScale: 0.8f); // out of a shadow pool
             def.movementStyle = EnemyMovementStyle.Flank;
             def.flankRadius = 5f;
             def.flankAngle = new Vector2(140f, 180f);
@@ -1675,9 +1702,10 @@ namespace RiskOfMagic.Editor
         }
 
         /// <summary>Slow tank with a long telegraphed charge.</summary>
-        private static EnemyActor BuildOgre()
+        private static EnemyActor BuildOgre(VfxSet vfx)
         {
             var def = EnemyDef("Enemy_Ogre", "Ogre", health: 240f, speed: 4.5f, gold: 24, detection: 30f);
+            SpawnStyle(def, EnemySpawnStyle.Mist, 1.2f, PackVfx("Smoke effects/Smoke vortex", vfx.CursePulse), PackVfx("Hits and explosions/Stones hit", vfx.Shockwave), vfxScale: 1.4f, shake: 0.25f); // steps out of a rift
             def.controlResistance = 0.4f;
             var root = EnemyBase("Enemy_Ogre", def, new Color(0.4f, 0.5f, 0.25f), out _);
             root.transform.localScale = Vector3.one * 1.5f;
@@ -1699,9 +1727,11 @@ namespace RiskOfMagic.Editor
         }
 
         /// <summary>Artillery: keeps its distance, stops to lob telegraphed fire bombs.</summary>
-        private static EnemyActor BuildPyromancer(ProjectileDefinition firebomb, GameObject telegraph)
+        private static EnemyActor BuildPyromancer(ProjectileDefinition firebomb, VfxSet vfx, DotEffect burn)
         {
+            var telegraph = vfx.Telegraph;
             var def = EnemyDef("Enemy_Pyromancer", "Pyromancien", health: 55f, speed: 5f, gold: 12, detection: 40f);
+            SpawnStyle(def, EnemySpawnStyle.FlamePillar, 0.9f, PackVfx("Magic circles/Magic circle 2", vfx.FirePatch), PackVfx("Hits and explosions/Explosion", vfx.Area), vfxScale: 0.7f); // rises in a flame column
             def.movementStyle = EnemyMovementStyle.Kite;
             def.kiteRange = new Vector2(11f, 24f);
             def.retreatDistance = 8f;
@@ -1716,13 +1746,33 @@ namespace RiskOfMagic.Editor
                 so.FindProperty("projectile").objectReferenceValue = firebomb;
                 so.FindProperty("telegraphVfx").objectReferenceValue = telegraph;
             });
+            // At contact: fire nova around itself (slam only, no travelling wave), burns.
+            var nova = root.AddComponent<EnemyShockwaveAttack>();
+            SetProperties(nova, so =>
+            {
+                so.FindProperty("range").floatValue = 5f;
+                so.FindProperty("cooldown").floatValue = 6f;
+                so.FindProperty("selectionWeight").floatValue = 2f;
+                so.FindProperty("maxHeightDifference").floatValue = 2.5f;
+                so.FindProperty("jumpHeight").floatValue = 0f;
+                so.FindProperty("slamDamage").floatValue = 14f;
+                so.FindProperty("slamRadius").floatValue = 5f;
+                so.FindProperty("windup").floatValue = 0.9f;
+                so.FindProperty("recovery").floatValue = 0.5f;
+                so.FindProperty("waveDamage").floatValue = 0f;
+                so.FindProperty("damageType").intValue = (int)DamageType.Fire;
+                so.FindProperty("slamDot").objectReferenceValue = burn;
+                so.FindProperty("telegraphVfx").objectReferenceValue = telegraph;
+                so.FindProperty("slamVfx").objectReferenceValue = vfx.FireBurst;
+            });
             FinishEnemy(root, attack);
             return SavePrefab(root, Prefabs + "/Enemy_Pyromancer.prefab").GetComponent<EnemyActor>();
         }
 
-        private static EnemyActor BuildSkeletonArcher(ProjectileDefinition bolt)
+        private static EnemyActor BuildSkeletonArcher(ProjectileDefinition bolt, VfxSet vfx)
         {
             var def = EnemyDef("Enemy_SkeletonArcher", "Squelette archer", health: 60f, speed: 4f, gold: 14, detection: 35f);
+            SpawnStyle(def, EnemySpawnStyle.Emerge, 0.9f, PackVfx("Magic circles/Magic circle", vfx.ArcaneBurst), PackVfx("Smoke effects/Dust puff", vfx.Impact), vfxScale: 0.8f); // bones rise through a pale rune circle
             def.movementStyle = EnemyMovementStyle.Kite;
             def.kiteRange = new Vector2(10f, 20f);
             var root = EnemyBase("Enemy_SkeletonArcher", def, new Color(0.85f, 0.85f, 0.75f), out _);
@@ -1734,6 +1784,19 @@ namespace RiskOfMagic.Editor
                 so.FindProperty("damage").floatValue = 12f;
                 so.FindProperty("projectile").objectReferenceValue = bolt;
                 so.FindProperty("maxHeightDifference").floatValue = 15f;
+            });
+            // At contact: dagger strike, then jumps back to shooting range (preferred over the bow when close).
+            var dagger = root.AddComponent<EnemyMeleeAttack>();
+            SetProperties(dagger, so =>
+            {
+                so.FindProperty("range").floatValue = 2.5f;
+                so.FindProperty("cooldown").floatValue = 3f;
+                so.FindProperty("selectionWeight").floatValue = 2f;
+                so.FindProperty("damage").floatValue = 8f;
+                so.FindProperty("windup").floatValue = 0.35f;
+                so.FindProperty("recovery").floatValue = 0.2f;
+                so.FindProperty("recoilDistance").floatValue = 4f;
+                so.FindProperty("recoilDuration").floatValue = 0.3f;
             });
             FinishEnemy(root, attack);
             return SavePrefab(root, Prefabs + "/Enemy_SkeletonArcher.prefab").GetComponent<EnemyActor>();
@@ -1963,7 +2026,8 @@ namespace RiskOfMagic.Editor
             def.controlResistance = 0.6f;
             def.alertAlliesRadius = 0f;
             def.despawnDelay = 3f;
-            EditorUtility.SetDirty(def);
+            // Slow emergence with a wide sign and a camera shake (overridden per boss where it fits better).
+            SpawnStyle(def, EnemySpawnStyle.Emerge, 2.2f, PackVfx("Magic circles/Magic circle", BossSpawnSign), PackVfx("AoE effects/Ground AOE explosion", BossSpawnBurst), vfxScale: 2.2f, telegraph: 1.2f, shake: 0.6f);
             return def;
         }
 
@@ -2073,9 +2137,10 @@ namespace RiskOfMagic.Editor
             return SavePrefab(root, Prefabs + "/Boss_SpiderQueen.prefab").GetComponent<EnemyActor>();
         }
 
-        private static EnemyActor BuildSpiderling()
+        private static EnemyActor BuildSpiderling(VfxSet vfx)
         {
             var def = EnemyDef("Enemy_Spiderling", "Araignée", health: 20f, speed: 7.5f, gold: 2, detection: 40f, feminine: true);
+            SpawnStyle(def, EnemySpawnStyle.Descend, 0.7f, PackVfx("Smoke effects/Dust ground", vfx.PoisonCloud), PackVfx("Hits and explosions/Green hit", vfx.PoisonBurst), vfxScale: 0.6f); // drops on its thread
             var root = EnemyBase("Enemy_Spiderling", def, new Color(0.2f, 0.1f, 0.25f), out _);
             root.transform.localScale = Vector3.one * 0.55f;
             var attack = root.AddComponent<EnemyMeleeAttack>();
@@ -2086,6 +2151,27 @@ namespace RiskOfMagic.Editor
                 so.FindProperty("damage").floatValue = 5f;
                 so.FindProperty("windup").floatValue = 0.35f;
                 so.FindProperty("hitRadius").floatValue = 1f;
+            });
+            // Mid range: web blob landing under the player, slows.
+            var web = root.AddComponent<EnemyEruptionAttack>();
+            SetProperties(web, so =>
+            {
+                so.FindProperty("range").floatValue = 14f;
+                so.FindProperty("minDistance").floatValue = 4f;
+                so.FindProperty("cooldown").floatValue = 6f;
+                so.FindProperty("maxHeightDifference").floatValue = 6f;
+                so.FindProperty("pattern").enumValueIndex = (int)EruptionPattern.UnderPlayers;
+                so.FindProperty("damage").floatValue = 3f;
+                so.FindProperty("radius").floatValue = 2.2f;
+                so.FindProperty("windup").floatValue = 0.5f;
+                so.FindProperty("delay").floatValue = 1f;
+                so.FindProperty("count").intValue = 1;
+                so.FindProperty("recovery").floatValue = 0.4f;
+                so.FindProperty("applyStatus").boolValue = true;
+                so.FindProperty("status").intValue = (int)StatusType.Chilled; // stuck in the web: slowed
+                so.FindProperty("statusDuration").floatValue = 2f;
+                so.FindProperty("telegraphVfx").objectReferenceValue = vfx.Telegraph;
+                so.FindProperty("impactVfx").objectReferenceValue = vfx.PoisonBurst;
             });
             FinishEnemy(root, attack);
             return SavePrefab(root, Prefabs + "/Enemy_Spiderling.prefab").GetComponent<EnemyActor>();
@@ -2114,6 +2200,31 @@ namespace RiskOfMagic.Editor
             def.goldReward = gold;
             EditorUtility.SetDirty(def);
             return def;
+        }
+
+        private static GameObject BossSpawnSign, BossSpawnBurst; // set once the VFX are built
+
+        private const string PackFolder = "Assets/Hovl Studio/Magic effects pack/Prefabs/";
+
+        /// <summary>Particle pack effect (local spawn effects), or the generated fallback when the pack is missing.</summary>
+        private static GameObject PackVfx(string relativePath, GameObject fallback)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PackFolder + relativePath + ".prefab");
+            return prefab != null ? prefab : fallback;
+        }
+
+        /// <summary>Appearance when spawned by waves, events and summons (EnemySpawnAnimation).</summary>
+        private static void SpawnStyle(EnemyDefinition def, EnemySpawnStyle style, float duration, GameObject sign, GameObject burst,
+            float vfxScale = 1f, float telegraph = 0.6f, float shake = 0f)
+        {
+            def.spawnStyle = style;
+            def.spawnDuration = duration;
+            def.spawnTelegraph = telegraph;
+            def.spawnTelegraphVfx = sign;
+            def.spawnBurstVfx = burst;
+            def.spawnVfxScale = vfxScale;
+            def.spawnShake = shake;
+            EditorUtility.SetDirty(def);
         }
 
         private static GameObject EnemyBase(string name, EnemyDefinition def, Color color, out Health health)

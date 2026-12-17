@@ -9,16 +9,17 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d2e8490d295cf25499254463147fe022, type: 3}
+  m_Script: {fileID: 11500000, guid: b3e7d2a94c1f4e5a8d6b0c9e2f7a1d44, type: 3}
   m_Name: Item_GuardBreaker
-  m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Items.Types.ExecutionerItem
+  m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Items.Types.BossEliteDamageItem
   displayName: Masse brise-garde
-  description: "+40% (+40%) de d\xE9g\xE2ts contre les ennemis \xE0 plus de 90% de
-    PV."
+  description: "+10% (+10%) de d\xE9g\xE2ts contre les boss et +5% (+5%) contre les
+    \xE9lites."
   rarity: 0
   pickupSound: {fileID: 0}
   icon: {fileID: 21300000, guid: 1985b1e01973d504c8339c792cba7673, type: 3}
   modifiers: []
-  healthThreshold: 0.9
-  bonusPerStack: 0.4
-  aboveThreshold: 1
+  bossBonusFirstStack: 0.1
+  bossBonusPerExtraStack: 0.1
+  eliteBonusFirstStack: 0.05
+  eliteBonusPerExtraStack: 0.05

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Character_Warrior
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Characters.CharacterDefinition
   displayName: Guerrier
-  description: "Robuste, combat au corps \xE0 corps."
+  description: "Robuste (-15% de d\xE9g\xE2ts subis), combat au corps \xE0 corps."
   bodyColor: {r: 0.8, g: 0.3, b: 0.25, a: 1}
   portrait: {fileID: 21300000, guid: 5864c8b46048eaf4ea4c0ed0bf250725, type: 3}
   maxHealth: 130
@@ -21,11 +21,12 @@ MonoBehaviour:
   baseDamage: 11
   attackSpeed: 0.64
   critChance: 0.01
+  damageReduction: 0.15
   movement: {fileID: 11400000, guid: e4824072f6dbb434da834a937166b5f1, type: 2}
   usesFury: 1
   damagePerLevel: 0.15
   healthPerLevel: 0.3
-  regenPerLevel: 1
+  regenPerLevel: 0.2
   modelPrefab: {fileID: 1635154290015552752, guid: 12035fe49c852e34984e7e3be4924cc5, type: 3}
   viewModelPrefab: {fileID: 0}
   proceduralViewModel: {fileID: 11400000, guid: 171e821191140144ab1ee6ee80651f76, type: 2}

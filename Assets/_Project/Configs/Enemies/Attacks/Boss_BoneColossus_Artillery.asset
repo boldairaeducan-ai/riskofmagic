@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Boss_BoneColossus_Artillery
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Enemies.ArtilleryAttackData
   range: 40
+  minDistance: 0
   cooldown: 5
   maxHeightDifference: 15
   selectionWeight: 1

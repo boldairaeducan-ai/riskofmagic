@@ -39,6 +39,24 @@ namespace RiskOfMagic.Run.Sanctum
         private int barrier;
         private float nextWave, nextBolt, nextNova;
         private bool broken;
+        private SanctumAltarChains chains;
+
+        /// <summary>Barrier of the site the altar stands on (the index itself is server only).</summary>
+        private int NearestSiteBarrier()
+        {
+            int best = 0;
+            float bestSqr = float.MaxValue;
+            foreach (var site in FindObjectsByType<SanctumAltarSite>(FindObjectsSortMode.None))
+            {
+                float sqr = (site.transform.position - transform.position).sqrMagnitude;
+                if (sqr < bestSqr)
+                {
+                    bestSqr = sqr;
+                    best = site.barrier;
+                }
+            }
+            return best;
+        }
 
         public ChaosAltarSettings Settings => tuning;
 
@@ -57,6 +75,11 @@ namespace RiskOfMagic.Run.Sanctum
             awakened.OnValueChanged += OnAwakenedChanged;
             if (awakenedVisual != null)
                 awakenedVisual.SetActive(awakened.Value);
+            if (health.IsAlive)
+            {
+                chains = gameObject.AddComponent<SanctumAltarChains>();
+                chains.Build(Settings, NearestSiteBarrier());
+            }
             if (!IsServer)
                 return;
             if (Settings != null)
@@ -226,6 +249,8 @@ namespace RiskOfMagic.Run.Sanctum
 
         private void OnDied(DamageInfo info)
         {
+            if (chains != null)
+                chains.Break();
             foreach (var c in GetComponentsInChildren<Collider>())
                 c.enabled = false;
             if (visual != null)

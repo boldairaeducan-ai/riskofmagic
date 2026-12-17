@@ -54,9 +54,9 @@ namespace RiskOfMagic.Core
             [Min(1)] public int maxAliveEnemies = 22;
             [Min(0f), Tooltip("Run progress (like SpawnCard.minCoefficient) from which waves can be elite.")] public float eliteMinProgress = 1.5f;
             [Range(0f, 1f), Tooltip("Chance for a wave to be elite (same affix), if the boosted cost is affordable.")] public float eliteWaveChance = 0.35f;
-            [Tooltip("Normal waves: distance band to the NEAREST living player.")] public Vector2 farSpawnDistance = new(45f, 90f);
-            [Tooltip("Event waves (teleporter): distance band around a random living player.")] public float minSpawnDistance = 25f;
-            public float maxSpawnDistance = 50f;
+            [Tooltip("Normal waves: distance band to the NEAREST living player.")] public Vector2 farSpawnDistance = new(60f, 120f);
+            [Tooltip("Event waves (teleporter): distance band around a random living player.")] public float minSpawnDistance = 12f;
+            public float maxSpawnDistance = 40f;
         }
 
         [Serializable]

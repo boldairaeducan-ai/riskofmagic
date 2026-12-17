@@ -75,11 +75,15 @@ namespace RiskOfMagic.Audio
         [SoundSlot(false)] public SoundEvent itemPickupRare;
         [SoundSlot(false)] public SoundEvent itemPickupLegendary;
         [SoundSlot(false)] public SoundEvent itemPickupBoss;
+        [SoundSlot(Cooldown = 0.05f, MaxSimultaneous = 3), Tooltip("Dropped item landing on the ground.")] public SoundEvent itemLanding;
 
         [Header("Run")]
         [SoundSlot(MaxDistance = 150f)] public SoundEvent teleporterActivated;
         [SoundSlot(MaxDistance = 150f)] public SoundEvent teleporterCharged;
         [SoundSlot(MaxDistance = 150f)] public SoundEvent teleporterReady;
+        [SoundSlot(MaxDistance = 200f), Tooltip("Sky chains of a chaos altar snapping when it breaks.")] public SoundEvent sanctumChainsBreak;
+        [SoundSlot(false), Tooltip("Local warp out when the teleporter sends the team to the next stage (screen transition).")] public SoundEvent teleportDeparture;
+        [SoundSlot(false), Tooltip("Local warp in, when the transition clears on the new stage.")] public SoundEvent teleportArrival;
         [SoundSlot(false)] public SoundEvent gameOver;
         [SoundSlot(false)] public SoundEvent victory;
 

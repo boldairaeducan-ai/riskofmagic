@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Enemy_ThornRoot_Melee
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Enemies.MeleeAttackData
   range: 2.6
+  minDistance: 0
   cooldown: 1.6
   maxHeightDifference: 2.5
   selectionWeight: 1
@@ -26,3 +27,5 @@ MonoBehaviour:
   hitMask:
     serializedVersion: 2
     m_Bits: 4294967291
+  recoilDistance: 0
+  recoilDuration: 0.3

@@ -139,3 +139,13 @@ Légende des verdicts : ✅ garder · ⚠️ à surveiller · 🔧 à changer.
 6. ⚠️ **Rayon du néant** : cd 12 → 8.
 7. ⚠️ **Carapace d'ambre** 5 → 10 ; **Huile incendiaire** en commun ; différencier **Brise-garde** et **Première taille**.
 8. Contenu : objets rares, légendaires et de boss ; recycleur ou imprimante.
+
+## 7. Changements appliqués (2026-12-14)
+
+- Régén / niveau 0,2 pour toutes les classes.
+- Description du poison corrigée (0,4 % / 10 cumuls).
+- Croc de loup : 8 PV + 2 % (+2 %) des PV max.
+- Guerrier : −15 % de dégâts subis innés (`CharacterDefinition.damageReduction`). Ombre : 95 PV.
+- Attaques principales (et alternatives) +20 % pour toutes les classes sauf le Guerrier.
+- Rayon du néant : cd 8. Carapace d'ambre : 10 (+10). Huile incendiaire : commun.
+- Masse brise-garde : +10 % (+10 %) contre les boss, +5 % (+5 %) contre les élites (`BossEliteDamageItem`).

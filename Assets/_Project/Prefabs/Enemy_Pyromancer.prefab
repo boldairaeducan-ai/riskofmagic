@@ -235,6 +235,7 @@ GameObject:
   - component: {fileID: 7612273256487370245}
   - component: {fileID: 628029471643256998}
   - component: {fileID: 5483330412480935208}
+  - component: {fileID: 137717218985753803}
   - component: {fileID: 9198678619731993308}
   - component: {fileID: 8456200365929693505}
   - component: {fileID: 5014098141588940510}
@@ -443,6 +444,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Enemies.EnemyArtilleryAttack
   ShowTopMostFoldoutHeaderGroup: 1
   data: {fileID: 11400000, guid: 31414653875ea7d46ba02c4eb05f4653, type: 2}
+--- !u!114 &137717218985753803
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8129546946707651755}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7a30510b46b9e445a8b2f83c307010e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Enemies.EnemyShockwaveAttack
+  ShowTopMostFoldoutHeaderGroup: 1
+  data: {fileID: 11400000, guid: f642ef7b40851fc46accdfc39c6561a2, type: 2}
 --- !u!114 &9198678619731993308
 MonoBehaviour:
   m_ObjectHideFlags: 0

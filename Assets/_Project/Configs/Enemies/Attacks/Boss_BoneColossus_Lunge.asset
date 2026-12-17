@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Boss_BoneColossus_Lunge
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Enemies.LungeAttackData
   range: 18
+  minDistance: 0
   cooldown: 8
   maxHeightDifference: 5
   selectionWeight: 1

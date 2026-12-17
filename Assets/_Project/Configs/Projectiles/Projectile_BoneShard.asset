@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a1e98b7d64f46e42bfb1913709f5097, type: 3}
+  m_Name: Projectile_BoneShard
+  m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Combat.Projectiles.ProjectileDefinition
+  visualPrefab: {fileID: 4620818836936908735, guid: 1c102b0df6eecd14cb16f3da6cde4293, type: 3}
+  impactVfx: {fileID: 8674038745230358592, guid: 69fbc1a48ed772e468aebc8c5cd6fbc7, type: 3}
+  fireSound: {fileID: 11400000, guid: c43ec873eae91c14ab83cffeac73848e, type: 2}
+  impactSound: {fileID: 11400000, guid: 1b1c17e8c4340504ebd6a99492b99c51, type: 2}
+  speed: 18
+  gravity: 6
+  lifetime: 3
+  maxRange: 0
+  radius: 0.3
+  homingTurnRate: 0
+  returnsToShooter: 0
+  pierceCount: 0
+  explosionRadius: 0
+  explodeOnExpire: 0
+  hitMask:
+    serializedVersion: 2
+    m_Bits: 4294967291
+  dot: {fileID: 0}
+  freezeDuration: 0
+  backstabCritical: 0
+  criticalMultiplier: 2
+  detonateSeals: 0
+  sealDamageCoefficient: 0.8
+  sealHealFraction: 0.05
+  sealHealRadius: 8
+  sealVfx: {fileID: 0}

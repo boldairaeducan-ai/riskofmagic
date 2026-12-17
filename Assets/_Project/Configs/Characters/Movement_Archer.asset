@@ -22,6 +22,9 @@ MonoBehaviour:
   maxJumps: 2
   coyoteTime: 0.12
   jumpBufferTime: 0.12
+  maxGroundAngle: 45
+  slideAcceleration: 30
+  maxSlideSpeed: 14
   externalDrag: 8
   groundStickForce: 2
   sprintForwardThreshold: 0.1

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 62b5ea3a1eaaf914d900e2a02bf00ad9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: RiskOfMagic.Editor::RiskOfMagic.Editor.ForestMapSettings
-  mapScale: 1
+  mapScale: 1.5
   terrainSeed: 661
   decorSeed: 3926
   mapSize: 320
@@ -47,15 +47,24 @@ MonoBehaviour:
   treesPerThicket: 8
   bigMushrooms: 10
   smallMushrooms: 21
-  fogColor: {r: 0.36, g: 0.43, b: 0.38, a: 1}
-  fogDensity: 0.012
-  sunColor: {r: 1, g: 0.9, b: 0.72, a: 1}
-  sunIntensity: 1.1
-  sunPitch: 38
+  skybox: {fileID: 2100000, guid: f2b5f3f20933f434e850db1b710542fd, type: 2}
+  skyTint: {r: 0.44, g: 0.47, b: 0.45, a: 1}
+  skyExposure: 1
+  skyRotation: 0
+  fogColor: {r: 0.3, g: 0.33, b: 0.31, a: 1}
+  fogDensity: 0.014
+  sunColor: {r: 0.7, g: 0.74, b: 0.72, a: 1}
+  sunIntensity: 0.9
+  sunPitch: 28
   sunYaw: -40
-  ambientSky: {r: 0.45, g: 0.52, b: 0.5, a: 1}
-  ambientEquator: {r: 0.3, g: 0.36, b: 0.3, a: 1}
-  ambientGround: {r: 0.14, g: 0.16, b: 0.12, a: 1}
+  sunShadowStrength: 0.55
+  ambientSky: {r: 0.48, g: 0.52, b: 0.52, a: 1}
+  ambientEquator: {r: 0.34, g: 0.37, b: 0.34, a: 1}
+  ambientGround: {r: 0.16, g: 0.16, b: 0.14, a: 1}
+  wispCount: 14
+  wispColor: {r: 0.55, g: 1, b: 0.8, a: 1}
+  wispIntensity: 1.6
+  wispRange: 7
   assets:
     firs:
     - {fileID: 1210459693873458, guid: d8ebd34c38d3d0a40b5422c0fd136471, type: 3}

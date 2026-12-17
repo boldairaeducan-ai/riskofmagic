@@ -727,24 +727,15 @@ namespace RiskOfMagic.Editor
                 light.intensity = S.moonIntensity;
                 light.shadows = LightShadows.Soft;
                 light.transform.rotation = Quaternion.Euler(S.moonPitch, S.moonYaw, 0f);
+                RenderSettings.sun = light;
             }
         }
 
-        private static Material SkyMaterial()
-        {
-            string path = AssetFolder + "/M_Sky_Necropolis.mat";
-            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (material != null)
-                return material;
-            material = new Material(Shader.Find("Skybox/Procedural"));
-            material.SetFloat("_SunSize", 0.03f);
-            material.SetFloat("_AtmosphereThickness", 0.35f);
-            material.SetColor("_SkyTint", new Color(0.3f, 0.25f, 0.45f));
-            material.SetColor("_GroundColor", new Color(0.05f, 0.04f, 0.07f));
-            material.SetFloat("_Exposure", 0.35f);
-            AssetDatabase.CreateAsset(material, path);
-            return material;
-        }
+        private const string DefaultSkyPath = "Assets/AllSkyFree/Cold Night/Cold Night.mat";
+
+        /// <summary>Pack sky (MapSky) tinted for the map, its sun / moon turned towards the directional light.</summary>
+        private static Material SkyMaterial() => MapSky.Apply(AssetFolder + "/M_Sky_Necropolis.mat", S.skybox, DefaultSkyPath, S.skyTint, S.skyExposure,
+            S.alignSkyToLight ? MapSky.AlignedRotation(S.moonYaw, S.skyRotation) : S.skyRotation);
 
         // ================================================================ Kit (pack props)
 

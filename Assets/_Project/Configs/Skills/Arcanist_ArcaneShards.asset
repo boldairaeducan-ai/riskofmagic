@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Arcanist_ArcaneShards
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Skills.Types.ProjectileSkill
   displayName: "\xC9clats arcaniques"
-  description: "Rafale de 3 projectiles rapides : 3 \xD7 60%."
+  description: "Rafale de 3 projectiles rapides : 3 \xD7 72%."
   icon: {fileID: 21300000, guid: 9cf3ac0b624168545975e8923bfe94e3, type: 3}
   activationMode: 1
   cooldown: 0
@@ -35,7 +35,7 @@ MonoBehaviour:
   ownerCameraTrauma: 0
   projectile: {fileID: 11400000, guid: 8d572a89e1d36d4449ff6ebc0fdb034a, type: 2}
   damageType: 4
-  damageCoefficient: 0.6
+  damageCoefficient: 0.72
   count: 1
   spreadAngle: 0
   muzzleOffset: {x: 0.25, y: -0.2, z: 0.5}

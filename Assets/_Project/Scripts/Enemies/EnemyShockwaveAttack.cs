@@ -93,10 +93,13 @@ namespace RiskOfMagic.Enemies
             VfxNetwork.Spawn(slamVfx, center, Quaternion.identity, slamRadius);
             slamHit.Clear();
             var info = DamageInfo.Create(slamDamage * Actor.DamageMultiplier, damageType, NetworkObject, Actor.Health.Team, center, Vector3.up);
-            AreaDamage.Apply(center + Vector3.up, slamRadius, info, hitMask, slamHit);
+            AreaDamage.Apply(center + Vector3.up, slamRadius, info, hitMask, slamHit, D.slamDot);
 
-            VfxNetwork.Spawn(waveVfx, center, Quaternion.identity, waveMaxRadius);
-            StartCoroutine(Wave(center, Actor.DamageMultiplier, Actor.Health.Team));
+            if (waveDamage > 0f) // 0 = slam only (fire nova)
+            {
+                VfxNetwork.Spawn(waveVfx, center, Quaternion.identity, waveMaxRadius);
+                StartCoroutine(Wave(center, Actor.DamageMultiplier, Actor.Health.Team));
+            }
 
             yield return new WaitForSeconds(recovery);
         }

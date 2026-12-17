@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: RiskOfMagic.Editor::RiskOfMagic.Editor.NecropolisMapSettings
   seed: 2026
+  mapScale: 1.5
   hallRadius: 56
   hallWallHeight: 24
   hallOpenings: 4
@@ -44,15 +45,20 @@ MonoBehaviour:
   hallDebris: 30
   brokenColumnShare: 0.4
   sarcophagiAndBones: 1
-  fogColor: {r: 0.16, g: 0.14, b: 0.22, a: 1}
-  fogDensity: 0.011
-  moonColor: {r: 0.62, g: 0.68, b: 1, a: 1}
-  moonIntensity: 0.9
-  moonPitch: 58
+  fogColor: {r: 0.1, g: 0.12, b: 0.18, a: 1}
+  fogDensity: 0.01
+  moonColor: {r: 0.62, g: 0.72, b: 1, a: 1}
+  moonIntensity: 1.1
+  moonPitch: 30
   moonYaw: 30
-  ambientSky: {r: 0.4, g: 0.4, b: 0.55, a: 1}
-  ambientEquator: {r: 0.24, g: 0.22, b: 0.3, a: 1}
-  ambientGround: {r: 0.07, g: 0.06, b: 0.09, a: 1}
+  ambientSky: {r: 0.36, g: 0.42, b: 0.56, a: 1}
+  ambientEquator: {r: 0.26, g: 0.28, b: 0.36, a: 1}
+  ambientGround: {r: 0.12, g: 0.12, b: 0.16, a: 1}
+  skybox: {fileID: 2100000, guid: 9af23ba5fa5364ff598888460e0e2759, type: 2}
+  skyTint: {r: 0.5, g: 0.5, b: 0.55, a: 1}
+  skyExposure: 1.5
+  alignSkyToLight: 1
+  skyRotation: 0
   brazierRange: 1
   assets:
     columns:

@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b75f61109752a6b41bf6b81157e7a2fe, type: 3}
   m_Name: VolcanoTombMapSettings
   m_EditorClassIdentifier: RiskOfMagic.Editor::RiskOfMagic.Editor.VolcanoTombMapSettings
-  mapScale: 1
-  seed: 4040
+  mapScale: 2
+  seed: 8535
   groundRelief: 2.394
   groundDetail: 0.629
   rimHeight: 29.08
@@ -33,7 +33,7 @@ MonoBehaviour:
   fireVentDamage: 0.06
   crushers: 1
   crusherPeriod: 3.9
-  crusherDamage: 0.35
+  crusherDamage: 0.686
   spikes: 1
   spikePeriod: 2.6
   spikeDamage: 0.2
@@ -48,15 +48,20 @@ MonoBehaviour:
   caveRoofBoulders: 7
   mesaRocks: 3
   goldHoards: 1
-  fogColor: {r: 0.28, g: 0.13, b: 0.08, a: 1}
-  fogDensity: 0.009
-  sunColor: {r: 1, g: 0.62, b: 0.45, a: 1}
-  sunIntensity: 0.75
-  sunPitch: 38
+  fogColor: {r: 0.2, g: 0.1, b: 0.09, a: 1}
+  fogDensity: 0.01
+  sunColor: {r: 1, g: 0.5, b: 0.32, a: 1}
+  sunIntensity: 1
+  sunPitch: 22
   sunYaw: 125
-  ambientSky: {r: 0.45, g: 0.26, b: 0.2, a: 1}
-  ambientEquator: {r: 0.3, g: 0.16, b: 0.1, a: 1}
-  ambientGround: {r: 0.25, g: 0.08, b: 0.03, a: 1}
+  ambientSky: {r: 0.46, g: 0.32, b: 0.34, a: 1}
+  ambientEquator: {r: 0.4, g: 0.24, b: 0.18, a: 1}
+  ambientGround: {r: 0.36, g: 0.14, b: 0.06, a: 1}
+  skybox: {fileID: 2100000, guid: b4f152e0498484391a9f0d5a1facf03b, type: 2}
+  skyTint: {r: 0.55, g: 0.46, b: 0.44, a: 1}
+  skyExposure: 1.3
+  alignSkyToLight: 1
+  skyRotation: 0
   lavaBrightness: 1.9
   lavaGlow: 1
   brazierRange: 1

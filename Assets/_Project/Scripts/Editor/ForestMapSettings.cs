@@ -71,15 +71,27 @@ namespace RiskOfMagic.Editor
         [Range(0, 100)] public int smallMushrooms = 25;
 
         [Header("Ambiance")]
-        public Color fogColor = new(0.36f, 0.43f, 0.38f);
-        [Range(0f, 0.05f)] public float fogDensity = 0.012f;
-        public Color sunColor = new(1f, 0.9f, 0.72f);
-        [Range(0f, 3f)] public float sunIntensity = 1.1f;
-        [Range(5f, 90f)] public float sunPitch = 38f;
+        [Tooltip("Skybox (6 Sided). Vide : ciel couvert AllSkyFree « Overcast Low ». Copiée dans la map avec la teinte et l'exposition ci-dessous.")]
+        public Material skybox;
+        [Tooltip("Teinte du ciel (0,5 gris = neutre).")] public Color skyTint = new(0.44f, 0.47f, 0.45f);
+        [Range(0f, 3f)] public float skyExposure = 1f;
+        [Range(0f, 360f)] public float skyRotation = 0f;
+        public Color fogColor = new(0.3f, 0.33f, 0.31f);
+        [Range(0f, 0.05f)] public float fogDensity = 0.014f;
+        public Color sunColor = new(0.7f, 0.74f, 0.72f);
+        [Range(0f, 3f)] public float sunIntensity = 0.9f;
+        [Range(5f, 90f)] public float sunPitch = 28f;
         [Range(-180f, 180f)] public float sunYaw = -40f;
-        public Color ambientSky = new(0.45f, 0.52f, 0.5f);
-        public Color ambientEquator = new(0.3f, 0.36f, 0.3f);
-        public Color ambientGround = new(0.14f, 0.16f, 0.12f);
+        [Range(0f, 1f), Tooltip("Ciel couvert : ombres diffuses.")] public float sunShadowStrength = 0.55f;
+        public Color ambientSky = new(0.48f, 0.52f, 0.52f);
+        public Color ambientEquator = new(0.34f, 0.37f, 0.34f);
+        public Color ambientGround = new(0.16f, 0.16f, 0.14f);
+
+        [Header("Feux follets")]
+        [Range(0, 40)] public int wispCount = 14;
+        public Color wispColor = new(0.55f, 1f, 0.8f);
+        [Range(0f, 5f)] public float wispIntensity = 1.6f;
+        [Range(1f, 20f)] public float wispRange = 7f;
 
 
         [Header("Assets (par catégorie ; plusieurs prefabs = tirage au hasard, liste vide = catégorie désactivée)")]

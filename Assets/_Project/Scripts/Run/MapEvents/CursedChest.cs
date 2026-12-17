@@ -49,7 +49,7 @@ namespace RiskOfMagic.Run.MapEvents
 
             var item = GameCatalog.Instance != null ? GameCatalog.Instance.RollItem(Settings.reward.Roll()) : null;
             if (item != null)
-                ItemPickup.SpawnItem(item, transform.TransformPoint(dropOffset));
+                ItemPickup.SpawnItem(item, transform.TransformPoint(dropOffset), transform.position + Vector3.up * 1.2f); // pops out of the chest
         }
 
         private void OnOpenedChanged(bool previous, bool current) => ApplyVisuals();

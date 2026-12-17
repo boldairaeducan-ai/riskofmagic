@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Boss_SpiderQueen_Summon
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Enemies.SummonAttackData
   range: 30
+  minDistance: 0
   cooldown: 15
   maxHeightDifference: 15
   selectionWeight: 3

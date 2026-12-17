@@ -57,7 +57,7 @@ namespace RiskOfMagic.Equipment
                 return;
             var previous = Current;
             if (previous != null && previous != definition)
-                ItemPickup.SpawnEquipment(previous, transform.position + transform.forward * 1.5f);
+                ItemPickup.SpawnEquipment(previous, transform.position + transform.forward * 1.5f, transform.position + Vector3.up * 1.4f); // tossed in front
             equipmentIndex.Value = definition != null ? GameCatalog.Instance.IndexOf(definition) : -1;
         }
 

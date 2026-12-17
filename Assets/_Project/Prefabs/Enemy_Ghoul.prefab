@@ -235,6 +235,7 @@ GameObject:
   - component: {fileID: 3425740461937814884}
   - component: {fileID: 3776237270044165813}
   - component: {fileID: 4829528019407960938}
+  - component: {fileID: 2346511576167339431}
   - component: {fileID: 7419306564217369602}
   - component: {fileID: 1382519305476861197}
   - component: {fileID: 6534801109944169046}
@@ -444,6 +445,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Enemies.EnemyMeleeAttack
   ShowTopMostFoldoutHeaderGroup: 1
   data: {fileID: 11400000, guid: 63c3bb9e2471dc441a8961870c4c90ad, type: 2}
+--- !u!114 &2346511576167339431
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2919594255106303324}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd929659c3b3ca04a82f523e375b516d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Enemies.EnemyProjectileAttack
+  ShowTopMostFoldoutHeaderGroup: 1
+  data: {fileID: 11400000, guid: ff5773761ab59974d97d8618ef622bea, type: 2}
 --- !u!114 &7419306564217369602
 MonoBehaviour:
   m_ObjectHideFlags: 0

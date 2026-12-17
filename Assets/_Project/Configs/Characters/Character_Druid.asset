@@ -22,11 +22,12 @@ MonoBehaviour:
   baseDamage: 10
   attackSpeed: 0.64
   critChance: 0.01
+  damageReduction: 0
   movement: {fileID: 11400000, guid: 5a7b5fbf574897c438943a58a6e2068d, type: 2}
   usesFury: 0
   damagePerLevel: 0.15
   healthPerLevel: 0.3
-  regenPerLevel: 1
+  regenPerLevel: 0.2
   modelPrefab: {fileID: 0}
   viewModelPrefab: {fileID: 0}
   proceduralViewModel: {fileID: 11400000, guid: 5dc101991d1959a428ec4eb63b81fedd, type: 2}

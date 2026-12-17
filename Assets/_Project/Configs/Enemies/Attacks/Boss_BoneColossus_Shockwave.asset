@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Boss_BoneColossus_Shockwave
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Enemies.ShockwaveAttackData
   range: 7
+  minDistance: 0
   cooldown: 4.5
   maxHeightDifference: 5
   selectionWeight: 1.5
@@ -35,6 +36,7 @@ MonoBehaviour:
   groundMask:
     serializedVersion: 2
     m_Bits: 4294967291
+  slamDot: {fileID: 0}
   telegraphVfx: {fileID: 4324665907855486958, guid: 6457f40adc6c36a458482adb1ecbd5fb, type: 3}
   slamVfx: {fileID: 8397292198886616640, guid: 2b96e947d7c7a2845834195f79f0e045, type: 3}
   waveVfx: {fileID: 7000775859274829138, guid: efce8c6cf5e987d4aafec94a314eb1c5, type: 3}

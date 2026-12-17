@@ -53,15 +53,21 @@ namespace RiskOfMagic.Editor
         public bool goldHoards = true;
 
         [Header("Ambiance")]
-        public Color fogColor = new(0.84f, 0.88f, 0.94f);
+        public Color fogColor = new(0.72f, 0.78f, 0.88f);
         [Range(0f, 0.03f)] public float fogDensity = 0.0045f;
-        public Color sunColor = new(0.95f, 0.97f, 1f);
-        [Range(0f, 3f)] public float sunIntensity = 1.1f;
-        [Range(5f, 90f)] public float sunPitch = 24f;
+        public Color sunColor = new(1f, 0.93f, 0.82f);
+        [Range(0f, 3f)] public float sunIntensity = 1.2f;
+        [Range(5f, 90f)] public float sunPitch = 18f;
         [Range(0f, 360f)] public float sunYaw = 210f;
-        public Color ambientSky = new(0.62f, 0.7f, 0.82f);
-        public Color ambientEquator = new(0.5f, 0.55f, 0.62f);
+        public Color ambientSky = new(0.5f, 0.6f, 0.78f);
+        public Color ambientEquator = new(0.55f, 0.6f, 0.68f);
         public Color ambientGround = new(0.3f, 0.32f, 0.38f);
+        [Tooltip("Skybox (6 Sided). Vide : ciel AllSkyFree par défaut de la carte. Copiée dans la map avec la teinte et l'exposition ci-dessous.")]
+        public Material skybox;
+        [Tooltip("Teinte du ciel (0,5 gris = neutre).")] public Color skyTint = new(0.5f, 0.5f, 0.5f);
+        [Range(0f, 3f)] public float skyExposure = 1f;
+        [Tooltip("Tourne le ciel pour placer son soleil / sa lune dans l'axe de la lumière directionnelle.")] public bool alignSkyToLight = true;
+        [Range(0f, 360f), Tooltip("Rotation du ciel (ajoutée à l'alignement si coché).")] public float skyRotation;
         [Tooltip("Blizzard périodique (brouillard épaissi, neige autour de la caméra).")] public bool blizzard = true;
         [Range(0.2f, 3f), Tooltip("Multiplicateur de portée des braseros.")] public float brazierRange = 1f;
         [Range(0f, 3f), Tooltip("Multiplicateur d'intensité des torches des galeries.")] public float torchIntensity = 1f;

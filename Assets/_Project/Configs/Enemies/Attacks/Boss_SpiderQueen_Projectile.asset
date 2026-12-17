@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Boss_SpiderQueen_Projectile
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Enemies.ProjectileAttackData
   range: 24
+  minDistance: 0
   cooldown: 2.2
   maxHeightDifference: 15
   selectionWeight: 1.5

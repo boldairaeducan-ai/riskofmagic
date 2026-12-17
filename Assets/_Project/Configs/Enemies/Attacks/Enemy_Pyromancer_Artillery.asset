@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Enemy_Pyromancer_Artillery
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Enemies.ArtilleryAttackData
   range: 28
+  minDistance: 0
   cooldown: 3
   maxHeightDifference: 15
   selectionWeight: 1

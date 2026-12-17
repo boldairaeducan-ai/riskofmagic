@@ -22,6 +22,7 @@ namespace RiskOfMagic.Enemies
         public DamageType damageType = DamageType.Physical;
         public LayerMask hitMask = Physics.DefaultRaycastLayers;
         public LayerMask groundMask = Physics.DefaultRaycastLayers;
+        [Tooltip("Optional damage over time applied by the slam (fire nova: burn).")] public DotEffect slamDot;
         public GameObject telegraphVfx;
         public GameObject slamVfx;
         [Tooltip("ExpandingRing prefab, scaled by the max radius.")] public GameObject waveVfx;

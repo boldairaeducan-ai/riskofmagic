@@ -18,7 +18,7 @@ namespace RiskOfMagic.Editor
         private static List<EnemyActor> BuildSecretBosses(ProjectileSet p, VfxSet vfx, NetworkPrefabsList prefabList, SpawnCard skeletonCard,
             DotEffect burn)
         {
-            var root = BuildThornRoot();
+            var root = BuildThornRoot(vfx);
             prefabList.Add(new NetworkPrefab { Prefab = root.gameObject });
             var rootCard = Card("SpawnCard_ThornRoot", root, 1, 0f, 0f);
 
@@ -38,9 +38,10 @@ namespace RiskOfMagic.Editor
             return bosses;
         }
 
-        private static EnemyActor BuildThornRoot()
+        private static EnemyActor BuildThornRoot(VfxSet vfx)
         {
             var def = EnemyDef("Enemy_ThornRoot", "Racine épineuse", health: 140f, speed: 0f, gold: 0, detection: 12f, feminine: true);
+            SpawnStyle(def, EnemySpawnStyle.Emerge, 1f, PackVfx("Magic circles/Healing circle", vfx.PoisonCloud), PackVfx("Hits and explosions/Green hit", vfx.PoisonBurst), vfxScale: 0.8f); // grows out of piercing brambles
             var go = EnemyBase("Enemy_ThornRoot", def, new Color(0.25f, 0.4f, 0.15f), out _);
             go.transform.localScale = new Vector3(0.8f, 1.2f, 0.8f);
             var attack = go.AddComponent<EnemyMeleeAttack>();
@@ -51,6 +52,25 @@ namespace RiskOfMagic.Editor
                 so.FindProperty("damage").floatValue = 7f;
                 so.FindProperty("windup").floatValue = 0.5f;
                 so.FindProperty("hitRadius").floatValue = 1.6f;
+            });
+            // Mid range (rooted in place): brambles burst under the player, 3 impacts.
+            var brambles = go.AddComponent<EnemyEruptionAttack>();
+            SetAttack(brambles, so =>
+            {
+                so.FindProperty("range").floatValue = 16f;
+                so.FindProperty("minDistance").floatValue = 4f;
+                so.FindProperty("cooldown").floatValue = 5f;
+                so.FindProperty("maxHeightDifference").floatValue = 8f;
+                so.FindProperty("pattern").enumValueIndex = (int)EruptionPattern.UnderPlayers;
+                so.FindProperty("damage").floatValue = 10f;
+                so.FindProperty("radius").floatValue = 1.6f;
+                so.FindProperty("windup").floatValue = 0.6f;
+                so.FindProperty("delay").floatValue = 1.2f;
+                so.FindProperty("count").intValue = 3;
+                so.FindProperty("spacing").floatValue = 2.5f;
+                so.FindProperty("recovery").floatValue = 0.5f;
+                so.FindProperty("telegraphVfx").objectReferenceValue = vfx.Telegraph;
+                so.FindProperty("impactVfx").objectReferenceValue = vfx.PoisonBurst;
             });
             FinishEnemy(go, attack);
             return SavePrefab(go, Prefabs + "/Enemy_ThornRoot.prefab").GetComponent<EnemyActor>();

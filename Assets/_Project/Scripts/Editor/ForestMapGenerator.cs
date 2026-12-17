@@ -164,6 +164,7 @@ namespace RiskOfMagic.Editor
             {
                 var terrain = BuildTerrain(level);
                 Dress(level, terrain);
+                Wisps(level, terrain);
             };
             return spec;
         }
@@ -724,6 +725,7 @@ namespace RiskOfMagic.Editor
             RenderSettings.ambientSkyColor = S.ambientSky;
             RenderSettings.ambientEquatorColor = S.ambientEquator;
             RenderSettings.ambientGroundColor = S.ambientGround;
+            RenderSettings.skybox = SkyMaterial();
             foreach (var light in Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude))
             {
                 if (light.type != LightType.Directional)
@@ -731,7 +733,81 @@ namespace RiskOfMagic.Editor
                 light.color = S.sunColor;
                 light.intensity = S.sunIntensity;
                 light.shadows = LightShadows.Soft;
+                light.shadowStrength = S.sunShadowStrength;
                 light.transform.rotation = Quaternion.Euler(S.sunPitch, S.sunYaw, 0f);
+                RenderSettings.sun = light;
+            }
+        }
+
+        private const string DefaultSkyPath = "Assets/AllSkyFree/Overcast Low/AllSky_Overcast4_Low.mat";
+        private const string SkyFolder = "Assets/_Project/Scenes/Maps/Map_GrimForest_Sky";
+
+        /// <summary>Copy of the settings skybox (pack material untouched) with the map tint, exposure and rotation.</summary>
+        private static Material SkyMaterial()
+        {
+            var source = S.skybox != null ? S.skybox : AssetDatabase.LoadAssetAtPath<Material>(DefaultSkyPath);
+            if (source == null)
+            {
+                Debug.LogWarning("[Risk of Magic] Grim Forest: no skybox (AllSkyFree missing?), keeping the scene default.");
+                return RenderSettings.skybox;
+            }
+            if (!AssetDatabase.IsValidFolder(SkyFolder))
+                AssetDatabase.CreateFolder("Assets/_Project/Scenes/Maps", "Map_GrimForest_Sky");
+            string path = SkyFolder + "/M_Sky_GrimForest.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(source);
+                AssetDatabase.CreateAsset(material, path);
+            }
+            else
+            {
+                material.shader = source.shader;
+                material.CopyPropertiesFromMaterial(source);
+            }
+            if (material.HasProperty("_Tint"))
+                material.SetColor("_Tint", S.skyTint);
+            if (material.HasProperty("_Exposure"))
+                material.SetFloat("_Exposure", S.skyExposure);
+            if (material.HasProperty("_Rotation"))
+                material.SetFloat("_Rotation", S.skyRotation);
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        /// <summary>Will-o'-the-wisps: pale lights drifting between the trees, away from the player camp.</summary>
+        private static void Wisps(Transform level, Terrain terrain)
+        {
+            if (S.wispCount <= 0)
+                return;
+            var group = Group(level, "Wisps");
+            var rng = new Random(S.decorSeed + 77);
+            var sparks = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Hovl Studio/Magic effects pack/Prefabs/Sparks/Sparks flashing green.prefab");
+            float extent = RimStart - 8f;
+            int placed = 0;
+            for (int attempt = 0; attempt < S.wispCount * 10 && placed < S.wispCount; attempt++)
+            {
+                var p = new Vector2((float)(rng.NextDouble() * 2 - 1) * extent, (float)(rng.NextDouble() * 2 - 1) * extent);
+                if (p.magnitude > extent || Vector2.Distance(p, Spawn) < 25f || Steepness(terrain, p) > 30f)
+                    continue;
+                var wisp = new GameObject($"Wisp_{placed:00}");
+                wisp.transform.SetParent(group, false);
+                wisp.transform.position = OnGround(terrain, p) + Vector3.up * (1.6f + (float)rng.NextDouble() * 1.8f);
+                var light = new GameObject("Glow").AddComponent<Light>();
+                light.transform.SetParent(wisp.transform, false);
+                light.type = LightType.Point;
+                light.color = S.wispColor;
+                light.intensity = S.wispIntensity;
+                light.range = S.wispRange;
+                light.shadows = LightShadows.None;
+                if (sparks != null)
+                {
+                    var fx = (GameObject)PrefabUtility.InstantiatePrefab(sparks, level.gameObject.scene);
+                    fx.transform.SetParent(wisp.transform, false);
+                    fx.transform.localScale = Vector3.one * 0.35f;
+                }
+                wisp.AddComponent<HauntedWisp>();
+                placed++;
             }
         }
 

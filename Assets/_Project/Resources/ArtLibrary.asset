@@ -52,7 +52,7 @@ MonoBehaviour:
     visible: 1
     debuff: 1
     aboveEnemies: 0
-    attachedEffect: {fileID: 1758640513163058458, guid: 9b99dafe7fbb348489619e9393e4bcfa, type: 3}
+    attachedEffect: {fileID: 0}
   - name: Canalisation
     status: 5
     icon: {fileID: 21300000, guid: 3713d9737316ec44eb30dfa35bbb5c81, type: 3}
@@ -829,6 +829,16 @@ MonoBehaviour:
     hiddenParts:
     - Smoke
     - Dust
+  - name: Projectile_BoneShard
+    model: {fileID: 0}
+    keepPlaceholder: 0
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: 1
+    lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   interactables:
   - name: ItemPickup
     model: {fileID: 0}
@@ -837,6 +847,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Chest_Small
     model: {fileID: 8954518982097225188, guid: 3082097348be1d442841596a8a23e16a, type: 3}
     keepPlaceholder: 0
@@ -844,6 +857,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 0.85
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Chest_Large
     model: {fileID: 2884705084735435304, guid: 78eae56a9b0bec644be557db7f85145c, type: 3}
     keepPlaceholder: 0
@@ -851,6 +867,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1.15
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Chest_Choice
     model: {fileID: 7784012661194530565, guid: 01c17eec7ac939240ac81f78eae21f4f, type: 3}
     keepPlaceholder: 0
@@ -858,6 +877,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: EquipmentBarrel
     model: {fileID: 0}
     keepPlaceholder: 0
@@ -865,6 +887,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Merchant
     model: {fileID: 0}
     keepPlaceholder: 0
@@ -872,6 +897,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: HealingShrine
     model: {fileID: 0}
     keepPlaceholder: 0
@@ -879,6 +907,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: RunEndSeal
     model: {fileID: 0}
     keepPlaceholder: 0
@@ -886,6 +917,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Teleporter
     model: {fileID: 0}
     keepPlaceholder: 0
@@ -893,6 +927,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: MapEvent_PurificationTomb
     model: {fileID: 0}
     keepPlaceholder: 0
@@ -900,6 +937,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: MapEvent_ChallengeAltar
     model: {fileID: 0}
     keepPlaceholder: 0
@@ -907,6 +947,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: MapEvent_CursedChest
     model: {fileID: 4454980991020990177, guid: a6461ca0d0d0c1f4a901e18b04b121e0, type: 3}
     keepPlaceholder: 0
@@ -914,6 +957,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Secret_CorruptedSylvan
     model: {fileID: 0}
     keepPlaceholder: 0
@@ -921,6 +967,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Secret_LichKing
     model: {fileID: 0}
     keepPlaceholder: 0
@@ -928,6 +977,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Secret_FrostWyvern
     model: {fileID: 0}
     keepPlaceholder: 0
@@ -935,6 +987,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Secret_TitanSmith
     model: {fileID: 0}
     keepPlaceholder: 0
@@ -942,6 +997,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Secret_VoidWeaver
     model: {fileID: 0}
     keepPlaceholder: 0
@@ -949,6 +1007,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Secret_Altar
     model: {fileID: 0}
     keepPlaceholder: 0
@@ -956,6 +1017,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Secret_Fragment
     model: {fileID: 0}
     keepPlaceholder: 0
@@ -963,6 +1027,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Secret_SkullRitualEvent
     model: {fileID: 0}
     keepPlaceholder: 0
@@ -970,6 +1037,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Secret_RitualSkull
     model: {fileID: 0}
     keepPlaceholder: 0
@@ -977,6 +1047,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Secret_ArcaneAltar
     model: {fileID: 0}
     keepPlaceholder: 0
@@ -984,6 +1057,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Reaper
     model: {fileID: 0}
     keepPlaceholder: 0
@@ -991,6 +1067,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Sanctum_Event
     model: {fileID: 0}
     keepPlaceholder: 0
@@ -998,6 +1077,9 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust
   - name: Sanctum_Altar
     model: {fileID: 0}
     keepPlaceholder: 0
@@ -1005,3 +1087,6 @@ MonoBehaviour:
     rotation: {x: 0, y: 0, z: 0}
     scale: 1
     lifetime: 0
+    hiddenParts:
+    - Smoke
+    - Dust

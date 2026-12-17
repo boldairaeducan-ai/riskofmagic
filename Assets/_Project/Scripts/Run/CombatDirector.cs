@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using RiskOfMagic.Combat;
 using RiskOfMagic.Core;
@@ -210,7 +211,7 @@ namespace RiskOfMagic.Run
                         p => StageBounds.IsFarFrom(p, populationPoints, populationMinSpacing) && !Sanctum.ChaosSanctum.BlocksSpawn(p)))
                     break;
                 populationPoints.Add(position);
-                Spawn(card, position, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f), level);
+                Spawn(card, position, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f), level, animate: false); // stage population: already there when players arrive
                 budget -= card.cost;
                 spawned++;
             }
@@ -254,20 +255,38 @@ namespace RiskOfMagic.Run
             int players = PlayerAvatar.All.Count;
             credits += creditMultiplier * EventCreditMultiplier * WaveFade * RunDifficulty.CurrentDirectorCreditMultiplier * 0.75f * (1f + 0.4f * coefficient) * (players + 1) * 0.5f * Time.deltaTime;
 
-            if (Time.time < nextWaveTime)
+            if (Time.time < nextWaveTime || waveSpawning)
                 return;
             nextWaveTime = Time.time + Random.Range(waveInterval.x, waveInterval.y) * (IsFirstStage ? Balance.firstStageWaveIntervalMultiplier : 1f);
-            SpawnWave(coefficient);
+            StartCoroutine(SpawnWave(coefficient));
         }
 
-        private void SpawnWave(float coefficient)
+        private bool waveSpawning;
+
+        /// <summary>One enemy per frame: a whole wave instantiated in one frame (prefab, model, network spawn) hitches.</summary>
+        private IEnumerator SpawnWave(float coefficient)
+        {
+            waveSpawning = true;
+            try
+            {
+                foreach (var _ in SpawnWaveSteps(coefficient))
+                    yield return null;
+            }
+            finally
+            {
+                waveSpawning = false;
+            }
+        }
+
+        private IEnumerable SpawnWaveSteps(float coefficient)
         {
             float progress = RunDifficulty.CurrentProgress * RunDifficulty.CurrentUnlockMultiplier;
             var card = PickCard(credits, progress);
             if (card == null)
             {
-                Diagnose($"No affordable card (credits {credits:0}, coefficient {coefficient:0.00}).");
-                return;
+                if (logDiagnostics)
+                    Diagnose($"No affordable card (credits {credits:0}, coefficient {coefficient:0.00}).");
+                yield break;
             }
 
             // Elite wave: same card, cost multiplied by the affix.
@@ -292,6 +311,12 @@ namespace RiskOfMagic.Run
 
             for (int i = 0; i < maxSpawnsPerWave && credits >= cost && EnemyActor.Active.Count < maxAliveEnemies; i++)
             {
+                if (i > 0)
+                {
+                    yield return null;
+                    if (!IsSpawned || BossFightLock || StageCleared || PlayerAvatar.All.Count == 0)
+                        yield break;
+                }
                 PlayerAvatar anchorPlayer;
                 Vector3 position;
                 bool found = nearPlayers
@@ -314,7 +339,7 @@ namespace RiskOfMagic.Run
                 credits -= cost;
                 spawned++;
             }
-            if (spawned > 0)
+            if (spawned > 0 && logDiagnostics)
                 Diagnose($"Spawned {spawned}x {card.name}{(elite != null ? $" [{elite.name}]" : "")} (level {level}), {credits:0} credits left.");
         }
 
@@ -433,11 +458,13 @@ namespace RiskOfMagic.Run
                    && nearestSqr <= farSpawnDistance.y * farSpawnDistance.y;
         }
 
-        /// <summary>Server only. Also usable by shrines, bosses, events.</summary>
-        public EnemyActor Spawn(SpawnCard card, Vector3 position, Quaternion rotation, int level, EliteAffix elite = null)
+        /// <summary>Server only. Also usable by shrines, bosses, events. animate: plays the enemy's appearance (sign + animation).</summary>
+        public EnemyActor Spawn(SpawnCard card, Vector3 position, Quaternion rotation, int level, EliteAffix elite = null, bool animate = true)
         {
             var enemy = Instantiate(card.prefab, position, rotation);
             enemy.Initialize(level);
+            if (animate)
+                enemy.AnimateSpawn();
             if (elite != null)
                 enemy.MakeElite(elite);
             if (Runes.Warleaders && !enemy.IsBoss && Random.value < RiskOfMagic.Core.GameBalance.Instance.runes.warleaderChance)

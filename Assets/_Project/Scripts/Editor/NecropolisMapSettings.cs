@@ -60,15 +60,21 @@ namespace RiskOfMagic.Editor
         public bool sarcophagiAndBones = true;
 
         [Header("Ambiance")]
-        public Color fogColor = new(0.16f, 0.14f, 0.22f);
-        [Range(0f, 0.05f)] public float fogDensity = 0.011f;
-        public Color moonColor = new(0.62f, 0.68f, 1f);
-        [Range(0f, 3f)] public float moonIntensity = 0.9f;
-        [Range(5f, 90f)] public float moonPitch = 58f;
+        public Color fogColor = new(0.1f, 0.12f, 0.18f);
+        [Range(0f, 0.05f)] public float fogDensity = 0.01f;
+        public Color moonColor = new(0.62f, 0.72f, 1f);
+        [Range(0f, 3f)] public float moonIntensity = 1.1f;
+        [Range(5f, 90f)] public float moonPitch = 30f;
         [Range(0f, 360f)] public float moonYaw = 30f;
-        public Color ambientSky = new(0.4f, 0.4f, 0.55f);
-        public Color ambientEquator = new(0.24f, 0.22f, 0.3f);
-        public Color ambientGround = new(0.07f, 0.06f, 0.09f);
+        public Color ambientSky = new(0.36f, 0.42f, 0.56f);
+        public Color ambientEquator = new(0.26f, 0.28f, 0.36f);
+        public Color ambientGround = new(0.12f, 0.12f, 0.16f);
+        [Tooltip("Skybox (6 Sided). Vide : ciel AllSkyFree par défaut de la carte. Copiée dans la map avec la teinte et l'exposition ci-dessous.")]
+        public Material skybox;
+        [Tooltip("Teinte du ciel (0,5 gris = neutre).")] public Color skyTint = new(0.5f, 0.5f, 0.55f);
+        [Range(0f, 3f)] public float skyExposure = 1.5f;
+        [Tooltip("Tourne le ciel pour placer son soleil / sa lune dans l'axe de la lumière directionnelle.")] public bool alignSkyToLight = true;
+        [Range(0f, 360f), Tooltip("Rotation du ciel (ajoutée à l'alignement si coché).")] public float skyRotation;
         [Range(0.2f, 3f), Tooltip("Multiplicateur de portée des braseros.")] public float brazierRange = 1f;
 
         [Header("Assets (par catégorie ; plusieurs prefabs = tirage au hasard, liste vide = catégorie désactivée)")]

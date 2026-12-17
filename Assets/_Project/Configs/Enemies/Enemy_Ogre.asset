@@ -34,6 +34,13 @@ MonoBehaviour:
   wanderSpeedMultiplier: 0.4
   goldReward: 24
   despawnDelay: 2
+  spawnStyle: 3
+  spawnTelegraph: 0.6
+  spawnDuration: 1.2
+  spawnTelegraphVfx: {fileID: 6526302276393259002, guid: f9d9793366789ae48a7e1b0692763acc, type: 3}
+  spawnBurstVfx: {fileID: 1758473627833946668, guid: 9b21333b068a5084ba09535839bee3c8, type: 3}
+  spawnVfxScale: 1.4
+  spawnShake: 0.25
   modelPrefab: {fileID: 919132149155446097, guid: d68edbf79fcec114abe8d38ec674540c, type: 3}
   modelHeight: 1.9
   modelMaterial: {fileID: 2100000, guid: 16da4e165b7041d088bb671fb2b4ca20, type: 2}
@@ -42,3 +49,5 @@ MonoBehaviour:
   attackSound: {fileID: 11400000, guid: 7e67a98b745931c43a9d12b2c9b650eb, type: 2}
   hurtSound: {fileID: 11400000, guid: be3c90ec918232a4898012cf4bd0bf9e, type: 2}
   deathSound: {fileID: 11400000, guid: eb4bf94b68bba2146a5a3c70cee5d5ab, type: 2}
+  footstepSound: {fileID: 0}
+  footstepStride: 0

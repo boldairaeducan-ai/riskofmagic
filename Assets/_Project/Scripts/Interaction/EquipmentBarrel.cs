@@ -17,7 +17,7 @@ namespace RiskOfMagic.Interaction
         {
             var equipment = GameCatalog.Instance.RollEquipment();
             if (equipment != null)
-                ItemPickup.SpawnEquipment(equipment, transform.TransformPoint(dropOffset));
+                ItemPickup.SpawnEquipment(equipment, transform.TransformPoint(dropOffset), transform.position + Vector3.up * 1.2f); // pops out of the barrel
         }
 
         protected override void OnAvailabilityChanged(bool available)

@@ -71,6 +71,20 @@ namespace RiskOfMagic.Enemies
         [SerializeField, Tooltip("Extra brightness at the peak of a hit flash (HDR, feeds the bloom).")] private float flashOverbright = 1.5f;
         private Collider[] colliders;
         private int pendingLevel = 1;
+        private readonly NetworkVariable<double> spawnAnimStart = new(-1.0);
+        private bool pendingSpawnAnimation;
+
+        /// <summary>Server, before Spawn(): plays the definition's appearance (sign, then animation) instead of popping in.</summary>
+        public void AnimateSpawn() => pendingSpawnAnimation = true;
+
+        /// <summary>Server time the appearance started (&lt; 0 = none).</summary>
+        public double SpawnAnimationStart => spawnAnimStart.Value;
+
+        private bool HasSpawnAnimation => IsSpawned && spawnAnimStart.Value >= 0.0 && definition != null;
+
+        /// <summary>Appearing (sign or animation): no movement nor attack (EnemyBrain).</summary>
+        public bool IsSpawning => HasSpawnAnimation
+                                  && NetworkManager.ServerTime.Time < spawnAnimStart.Value + definition.spawnTelegraph + definition.spawnDuration;
 
         public EnemyDefinition Definition => definition;
 
@@ -209,6 +223,8 @@ namespace RiskOfMagic.Enemies
             Status = GetComponent<StatusEffects>();
             if (GetComponent<RiskOfMagic.Feedback.EnemyHitFeedback>() == null)
                 gameObject.AddComponent<RiskOfMagic.Feedback.EnemyHitFeedback>(); // cosmetic hit reactions, every peer
+            if (GetComponent<EnemySpawnAnimation>() == null)
+                gameObject.AddComponent<EnemySpawnAnimation>(); // appearance, every peer
             if (definition == null)
                 Debug.LogError($"[EnemyActor] Missing EnemyDefinition on {name}.", this);
             Initialize(1);
@@ -240,6 +256,12 @@ namespace RiskOfMagic.Enemies
                 warleader.Value = pendingWarleader;
                 if (pendingElite != null && GameCatalog.Instance != null)
                     eliteIndex.Value = GameCatalog.Instance.IndexOf(pendingElite);
+                if (pendingSpawnAnimation && definition != null && definition.spawnStyle != EnemySpawnStyle.Instant)
+                {
+                    double now = NetworkManager.ServerTime.Time;
+                    spawnAnimStart.Value = now;
+                    Health.ServerInvulnerableUntil = now + definition.spawnTelegraph; // hidden during the ground sign
+                }
             }
             eliteIndex.OnValueChanged += OnEliteChanged;
             frozenUntil.OnValueChanged += OnFrozenChanged;

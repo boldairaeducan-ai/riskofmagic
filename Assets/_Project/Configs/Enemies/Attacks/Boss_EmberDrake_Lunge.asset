@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Boss_EmberDrake_Lunge
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Enemies.LungeAttackData
   range: 16
+  minDistance: 0
   cooldown: 7
   maxHeightDifference: 5
   selectionWeight: 1

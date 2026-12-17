@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Boss_ChaosAvatar_Projectile
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Enemies.ProjectileAttackData
   range: 35
+  minDistance: 0
   cooldown: 3
   maxHeightDifference: 20
   selectionWeight: 1.5

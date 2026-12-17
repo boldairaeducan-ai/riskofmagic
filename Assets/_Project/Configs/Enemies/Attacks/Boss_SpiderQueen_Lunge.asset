@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Boss_SpiderQueen_Lunge
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Enemies.LungeAttackData
   range: 12
+  minDistance: 0
   cooldown: 6
   maxHeightDifference: 5
   selectionWeight: 1

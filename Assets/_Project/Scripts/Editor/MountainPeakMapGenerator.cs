@@ -1433,6 +1433,7 @@ namespace RiskOfMagic.Editor
                 light.intensity = S.sunIntensity;
                 light.shadows = LightShadows.Soft;
                 light.transform.rotation = Quaternion.Euler(S.sunPitch, S.sunYaw, 0f);
+                RenderSettings.sun = light;
             }
             if (!S.blizzard)
                 return;
@@ -1466,23 +1467,11 @@ namespace RiskOfMagic.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static Material SkyMaterial()
-        {
-            string path = AssetFolder + "/M_Sky_MountainPeak.mat";
-            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (material == null)
-            {
-                material = new Material(Shader.Find("Skybox/Procedural"));
-                AssetDatabase.CreateAsset(material, path);
-            }
-            material.SetFloat("_SunSize", 0.04f);
-            material.SetFloat("_AtmosphereThickness", 0.8f);
-            material.SetColor("_SkyTint", new Color(0.55f, 0.65f, 0.8f));
-            material.SetColor("_GroundColor", new Color(0.84f, 0.88f, 0.94f));
-            material.SetFloat("_Exposure", 1.1f);
-            EditorUtility.SetDirty(material);
-            return material;
-        }
+        private const string DefaultSkyPath = "Assets/AllSkyFree/Cold Sunset/Cold Sunset.mat";
+
+        /// <summary>Pack sky (MapSky) tinted for the map, its sun / moon turned towards the directional light.</summary>
+        private static Material SkyMaterial() => MapSky.Apply(AssetFolder + "/M_Sky_MountainPeak.mat", S.skybox, DefaultSkyPath, S.skyTint, S.skyExposure,
+            S.alignSkyToLight ? MapSky.AlignedRotation(S.sunYaw, S.skyRotation) : S.skyRotation);
 
         // ================================================================ Props and materials
 

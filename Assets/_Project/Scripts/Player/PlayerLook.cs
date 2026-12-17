@@ -73,6 +73,12 @@ namespace RiskOfMagic.Player
                     if (local)
                         DisableOtherListeners(listener);
                 }
+                UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoaded;
+                if (local)
+                {
+                    DisableSceneCameras();
+                    UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
+                }
             }
             if (local)
             {
@@ -82,6 +88,32 @@ namespace RiskOfMagic.Player
         }
 
         private readonly System.Collections.Generic.List<AudioListener> silencedListeners = new();
+        private readonly System.Collections.Generic.List<Camera> silencedCameras = new();
+
+        private void OnSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
+        {
+            if (!isLocal || playerCamera == null)
+                return;
+            DisableSceneCameras();
+            if (playerCamera.TryGetComponent(out AudioListener listener))
+                DisableOtherListeners(listener);
+        }
+
+        /// <summary>
+        /// Map scenes keep a Main Camera (editor preview of the in-game look): it would render the whole level a second
+        /// time, on top of or under the player view, so screen cameras other than the player's are off while it plays.
+        /// Render-texture cameras (previews) are kept.
+        /// </summary>
+        private void DisableSceneCameras()
+        {
+            foreach (var other in FindObjectsByType<Camera>(FindObjectsInactive.Exclude))
+            {
+                if (other == playerCamera || !other.enabled || other.targetTexture != null || other.GetComponentInParent<PlayerAvatar>() != null)
+                    continue;
+                other.enabled = false;
+                silencedCameras.Add(other);
+            }
+        }
 
         /// <summary>Exactly one listener: scene cameras (map default camera...) go quiet while the local player hears.</summary>
         private void DisableOtherListeners(AudioListener mine)
@@ -133,6 +165,11 @@ namespace RiskOfMagic.Player
                 if (listener != null)
                     listener.enabled = true; // back to the scene camera (game over, leaving)
             silencedListeners.Clear();
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoaded;
+            foreach (var camera in silencedCameras)
+                if (camera != null)
+                    camera.enabled = true;
+            silencedCameras.Clear();
             if (isLocal)
                 SetCursorLocked(false);
         }

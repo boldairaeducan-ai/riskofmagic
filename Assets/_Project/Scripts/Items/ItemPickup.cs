@@ -44,8 +44,16 @@ namespace RiskOfMagic.Items
         private Transform beam;
         private bool beamIsArt;
         private bool landed = true;
+        private float landedAt = -10f;
+        private float beamHeight = 3f;
         private Vector3 visualScale = Vector3.one;
         private const float LaunchDuration = 0.55f;
+        private const float BounceDuration = 0.5f;
+        private const float BounceHeight = 0.4f;
+        private const float SquashDuration = 0.4f;
+        private const float TrailInterval = 0.04f;
+        private float nextTrail;
+        private const float BeamGrowDuration = 0.35f;
 
         public static IReadOnlyList<ItemPickup> Active => active;
 
@@ -113,13 +121,15 @@ namespace RiskOfMagic.Items
             }
         }
 
-        /// <summary>Server only, uses GameCatalog.PickupPrefab.</summary>
-        public static ItemPickup SpawnItem(ItemDefinition item, Vector3 position) => Spawn(position, p => p.Initialize(item));
+        /// <summary>Server only, uses GameCatalog.PickupPrefab. <paramref name="launchFrom"/>: flies from there in an arc.</summary>
+        public static ItemPickup SpawnItem(ItemDefinition item, Vector3 position, Vector3? launchFrom = null)
+            => Spawn(position, launchFrom, p => p.Initialize(item));
 
-        /// <summary>Server only, uses GameCatalog.PickupPrefab.</summary>
-        public static ItemPickup SpawnEquipment(EquipmentDefinition equipment, Vector3 position) => Spawn(position, p => p.Initialize(equipment));
+        /// <summary>Server only, uses GameCatalog.PickupPrefab. <paramref name="launchFrom"/>: flies from there in an arc.</summary>
+        public static ItemPickup SpawnEquipment(EquipmentDefinition equipment, Vector3 position, Vector3? launchFrom = null)
+            => Spawn(position, launchFrom, p => p.Initialize(equipment));
 
-        private static ItemPickup Spawn(Vector3 position, System.Action<ItemPickup> init)
+        private static ItemPickup Spawn(Vector3 position, Vector3? launchFrom, System.Action<ItemPickup> init)
         {
             var prefab = GameCatalog.Instance != null ? GameCatalog.Instance.PickupPrefab : null;
             if (prefab == null)
@@ -129,6 +139,8 @@ namespace RiskOfMagic.Items
             }
             var pickup = Instantiate(prefab, position, Quaternion.identity);
             init(pickup);
+            if (launchFrom.HasValue)
+                pickup.launchFrom.Value = launchFrom.Value;
             pickup.NetworkObject.Spawn(true);
             return pickup;
         }
@@ -150,6 +162,8 @@ namespace RiskOfMagic.Items
             equipmentIndex.OnValueChanged += OnContentChanged;
             choiceRarity.OnValueChanged += OnContentChanged;
             landed = launchFrom.Value == Vector3.zero;
+            if (landed)
+                landedAt = Time.time - 10f; // no arc: beam already up, no bounce
             if (floatingVisual != null)
                 visualScale = floatingVisual.localScale;
             ApplyVisual();
@@ -287,6 +301,7 @@ namespace RiskOfMagic.Items
                 {
                     beam = Instantiate(art.beam, transform, false).transform;
                     beamIsArt = true;
+                    beam.gameObject.SetActive(landed);
                 }
                 return;
             }
@@ -305,14 +320,14 @@ namespace RiskOfMagic.Items
                 beam = go.transform;
             }
             ItemRarity? beamRarity = Item != null ? Item.rarity : IsChoice ? (ItemRarity?)ChoiceRarity : null;
-            float height = beamRarity == null ? 3f : beamRarity.Value switch
+            beamHeight = beamRarity == null ? 3f : beamRarity.Value switch
             {
                 ItemRarity.Common => 2.5f,
                 ItemRarity.Uncommon => 4f,
-                _ => 7f
+                ItemRarity.Rare => 7f,
+                _ => 9f // legendary, boss
             };
-            beam.localPosition = Vector3.up * height;
-            beam.localScale = new Vector3(0.12f, height, 0.12f); // cylinder = 2 m tall at scale 1
+            UpdateBeam();
             var block = new MaterialPropertyBlock();
             var glow = new Color(color.r, color.g, color.b, 0.35f) * new Color(config.sparkGlow, config.sparkGlow, config.sparkGlow, 1f);
             block.SetColor(ColorId, glow);
@@ -327,36 +342,97 @@ namespace RiskOfMagic.Items
             if (t >= 1f)
             {
                 landed = true;
+                landedAt = Time.time;
                 floatingVisual.localScale = visualScale;
+                if (beam != null && beamIsArt)
+                    beam.gameObject.SetActive(true);
+                if (!IsVisibleToLocal)
+                    return;
+                float power = RarityPower;
                 var slot = ArtLibrary.Juice?.itemLanding;
                 if (slot != null && slot.IsSet)
-                    slot.Spawn(VisualPosition, Quaternion.identity);
-                else
-                    RiskOfMagic.Feedback.HitSparks.Burst(VisualPosition, Vector3.up, DisplayColor, 16, 0.8f, 1.2f);
+                    slot.Spawn(VisualPosition, Quaternion.identity, Mathf.Lerp(1f, 1.6f, (power - 1f) / 1.8f));
+                RiskOfMagic.Feedback.HitSparks.Burst(VisualPosition, Vector3.up, DisplayColor, Mathf.RoundToInt(14 * power), 0.8f * power, 1.2f);
+                var local = RiskOfMagic.Player.PlayerAvatar.Local;
+                if (power >= 2f && local != null && local.Look != null && local.Look.Effects != null) // rare and above thump
+                    local.Look.Effects.AddTrauma(0.12f * power * Mathf.Clamp01(1f - Vector3.Distance(local.transform.position, VisualPosition) / 25f));
+                RiskOfMagic.Audio.AudioService.PlayAt(RiskOfMagic.Audio.AudioService.Config != null ? RiskOfMagic.Audio.AudioService.Config.itemLanding : null, VisualPosition);
                 return;
             }
             Vector3 from = launchFrom.Value;
             Vector3 to = floatingVisual.position;
             Vector3 position = Vector3.Lerp(from, to, t) + Vector3.up * (Mathf.Sin(t * Mathf.PI) * 2.2f);
             floatingVisual.position = position;
-            floatingVisual.localScale = visualScale * Mathf.Lerp(0.3f, 1f, Mathf.Clamp01(t * 2f));
+            // Stretched along the flight, rarity-coloured spark trail.
+            float grow = Mathf.Lerp(0.3f, 1f, Mathf.Clamp01(t * 2f));
+            float stretch = 1f + 0.25f * Mathf.Sin(t * Mathf.PI);
+            floatingVisual.localScale = Vector3.Scale(visualScale, new Vector3(grow / Mathf.Sqrt(stretch), grow * stretch, grow / Mathf.Sqrt(stretch)));
+            if (Time.time >= nextTrail && IsVisibleToLocal)
+            {
+                nextTrail = Time.time + TrailInterval;
+                RiskOfMagic.Feedback.HitSparks.Burst(position, Vector3.up, DisplayColor, Mathf.RoundToInt(2 * RarityPower), 0.25f, 0.7f);
+            }
+        }
+
+        /// <summary>Landing burst strength: 1 (common) to ~2.8 (legendary / boss).</summary>
+        private float RarityPower
+        {
+            get
+            {
+                ItemRarity? rarity = Item != null ? Item.rarity : IsChoice ? (ItemRarity?)ChoiceRarity : null;
+                return rarity switch
+                {
+                    ItemRarity.Uncommon => 1.4f,
+                    ItemRarity.Rare => 2f,
+                    ItemRarity.Legendary or ItemRarity.Boss => 2.8f,
+                    _ => 1f
+                };
+            }
+        }
+
+        /// <summary>Generated beam: grows out of the ground after the landing, then pulses.</summary>
+        private void UpdateBeam()
+        {
+            if (beam == null || beamIsArt)
+                return;
+            float grow = landed ? Mathf.Clamp01((Time.time - landedAt) / BeamGrowDuration) : 0f;
+            grow = 1f - (1f - grow) * (1f - grow);
+            float pulse = 1f + Mathf.Sin(Time.time * 3f) * 0.25f;
+            float flare = 1f + 2.5f * (1f - grow) * (landed ? 1f : 0f); // shoots out wide, then thins to a laser
+            float height = Mathf.Max(0.001f, beamHeight * grow);
+            beam.localPosition = Vector3.up * height;
+            beam.localScale = new Vector3(0.12f * pulse * flare, height, 0.12f * pulse * flare); // cylinder = 2 m tall at scale 1
         }
 
         private void Update()
         {
             if (floatingVisual != null)
             {
-                floatingVisual.localPosition = Vector3.up * (floatHeight + Mathf.Sin(Time.time * 2f) * bobAmplitude);
-                floatingVisual.Rotate(0f, spinSpeed * Time.deltaTime, 0f, Space.World);
+                // Small decaying double hop right after the landing.
+                float bounce = 0f;
+                float since = Time.time - landedAt;
+                if (landed && since < BounceDuration)
+                {
+                    float b = since / BounceDuration;
+                    bounce = Mathf.Abs(Mathf.Sin(b * Mathf.PI * 2f)) * BounceHeight * (1f - b);
+                }
+                floatingVisual.localPosition = Vector3.up * (floatHeight + bounce + Mathf.Sin(Time.time * 2f) * bobAmplitude);
+                // Tumbles fast in flight, then spins down to the idle turn.
+                float spin = landed ? Mathf.Lerp(spinSpeed * 6f, spinSpeed, Mathf.Clamp01(since / 0.6f)) : spinSpeed * 6f;
+                floatingVisual.Rotate(0f, spin * Time.deltaTime, 0f, Space.World);
+                if (landed && since < SquashDuration)
+                {
+                    // Squash on impact, damped wobble back to shape.
+                    float k = since / SquashDuration;
+                    float w = Mathf.Sin(k * Mathf.PI * 2.5f) * (1f - k);
+                    floatingVisual.localScale = Vector3.Scale(visualScale, new Vector3(1f + 0.35f * w, 1f - 0.3f * w, 1f + 0.35f * w));
+                }
+                else if (landed && since < SquashDuration + 0.1f)
+                    floatingVisual.localScale = visualScale;
                 if (!landed)
                     AnimateLaunch();
             }
-            if (beam != null && !beamIsArt)
-            {
-                float pulse = 1f + Mathf.Sin(Time.time * 3f) * 0.25f;
-                var scale = beam.localScale;
-                beam.localScale = new Vector3(0.12f * pulse, scale.y, 0.12f * pulse);
-            }
+            UpdateBeam();
 
             if (!IsServer || !IsSpawned || Time.time < spawnTime + pickupDelay)
                 return;

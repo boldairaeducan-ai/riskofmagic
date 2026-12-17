@@ -224,6 +224,11 @@ namespace RiskOfMagic.Enemies
                 HoldStill(EnemyState.Frozen);
                 return;
             }
+            if (actor.IsSpawning)
+            {
+                HoldStill(EnemyState.Idle); // appearing (EnemySpawnAnimation)
+                return;
+            }
             if (pushRoutine != null)
             {
                 State = EnemyState.Stunned;

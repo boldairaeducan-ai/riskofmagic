@@ -43,9 +43,9 @@ MonoBehaviour:
     maxAliveEnemies: 22
     eliteMinProgress: 1.5
     eliteWaveChance: 0.35
-    farSpawnDistance: {x: 45, y: 90}
-    minSpawnDistance: 25
-    maxSpawnDistance: 50
+    farSpawnDistance: {x: 60, y: 120}
+    minSpawnDistance: 12
+    maxSpawnDistance: 40
   experience:
     experiencePerGold: 0.6
     firstLevelExperience: 35

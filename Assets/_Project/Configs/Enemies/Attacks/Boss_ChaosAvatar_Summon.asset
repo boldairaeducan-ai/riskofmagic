@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Boss_ChaosAvatar_Summon
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Enemies.SummonAttackData
   range: 40
+  minDistance: 0
   cooldown: 18
   maxHeightDifference: 20
   selectionWeight: 3

@@ -1213,24 +1213,15 @@ namespace RiskOfMagic.Editor
                 light.intensity = S.sunIntensity;
                 light.shadows = LightShadows.Soft;
                 light.transform.rotation = Quaternion.Euler(S.sunPitch, S.sunYaw, 0f);
+                RenderSettings.sun = light;
             }
         }
 
-        private static Material SkyMaterial()
-        {
-            string path = AssetFolder + "/M_Sky_VolcanoTomb.mat";
-            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (material != null)
-                return material;
-            material = new Material(Shader.Find("Skybox/Procedural"));
-            material.SetFloat("_SunSize", 0.06f);
-            material.SetFloat("_AtmosphereThickness", 2.2f);
-            material.SetColor("_SkyTint", new Color(0.5f, 0.2f, 0.12f));
-            material.SetColor("_GroundColor", new Color(0.12f, 0.05f, 0.03f));
-            material.SetFloat("_Exposure", 0.45f);
-            AssetDatabase.CreateAsset(material, path);
-            return material;
-        }
+        private const string DefaultSkyPath = "Assets/AllSkyFree/Deep Dusk/Deep Dusk.mat";
+
+        /// <summary>Pack sky (MapSky) tinted for the map, its sun / moon turned towards the directional light.</summary>
+        private static Material SkyMaterial() => MapSky.Apply(AssetFolder + "/M_Sky_VolcanoTomb.mat", S.skybox, DefaultSkyPath, S.skyTint, S.skyExposure,
+            S.alignSkyToLight ? MapSky.AlignedRotation(S.sunYaw, S.skyRotation) : S.skyRotation);
 
         // ================================================================ Props
 

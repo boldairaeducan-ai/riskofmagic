@@ -311,7 +311,9 @@ namespace RiskOfMagic.Editor
 
         /// <summary>
         /// Scales the generated level uniformly around the origin: every direct child moves and grows, terrains are resized
-        /// (their transform scale is ignored), and the world-space values that do not follow a transform are scaled too.
+        /// (their transform scale is ignored) and resampled so their height and splat detail per metre stays the same,
+        /// generated meshes (world-scaled UVs) get their UVs scaled so textures keep their density, and the world-space
+        /// values that do not follow a transform are scaled too.
         /// </summary>
         private static void ScaleLevel(Transform level, float scale)
         {
@@ -323,7 +325,9 @@ namespace RiskOfMagic.Editor
                 var child = level.GetChild(i);
                 if (child.TryGetComponent(out Terrain terrain))
                 {
+                    ResampleTerrain(terrain.terrainData, scale);
                     terrain.terrainData.size *= scale;
+                    terrain.basemapDistance = Mathf.Max(terrain.basemapDistance, 250f * scale); // far splat blend stays sharp
                     child.localPosition *= scale;
                     EditorUtility.SetDirty(terrain.terrainData);
                     terrain.Flush();
@@ -332,6 +336,7 @@ namespace RiskOfMagic.Editor
                 child.localPosition *= scale;
                 child.localScale *= scale;
             }
+            ScaleGeneratedMeshUVs(level, scale);
             foreach (var light in level.GetComponentsInChildren<Light>(true))
                 if (light.type != LightType.Directional)
                     light.range *= scale;
@@ -344,6 +349,87 @@ namespace RiskOfMagic.Editor
             ScaleField<FloatingRock>(level, "scatteredOffset", scale);
             ScaleField<RiskOfMagic.Run.Sanctum.ChaosSanctum>(level, "arenaRadius", scale);
             AssetDatabase.SaveAssets();
+        }
+
+        private const int MaxHeightmapResolution = 2049, MaxAlphamapResolution = 2048;
+
+        /// <summary>Raises the heightmap and splat resolutions by <paramref name="scale"/> (bilinear), size kept.</summary>
+        private static void ResampleTerrain(TerrainData data, float scale)
+        {
+            Vector3 size = data.size;
+            int oldHeights = data.heightmapResolution;
+            int newHeights = Mathf.Min(MaxHeightmapResolution, Mathf.NextPowerOfTwo(Mathf.CeilToInt((oldHeights - 1) * scale)) + 1);
+            if (newHeights > oldHeights)
+            {
+                var source = data.GetHeights(0, 0, oldHeights, oldHeights);
+                var target = new float[newHeights, newHeights];
+                for (int z = 0; z < newHeights; z++)
+                    for (int x = 0; x < newHeights; x++)
+                        target[z, x] = Sample(source, oldHeights, x / (newHeights - 1f), z / (newHeights - 1f));
+                data.heightmapResolution = newHeights; // resets the size: restored below
+                data.size = size;
+                data.SetHeights(0, 0, target);
+            }
+
+            int oldSplat = data.alphamapResolution;
+            int layers = data.alphamapLayers;
+            int newSplat = Mathf.Min(MaxAlphamapResolution, Mathf.NextPowerOfTwo(Mathf.CeilToInt(oldSplat * scale)));
+            if (newSplat > oldSplat && layers > 0)
+            {
+                var source = data.GetAlphamaps(0, 0, oldSplat, oldSplat);
+                var target = new float[newSplat, newSplat, layers];
+                var plane = new float[oldSplat, oldSplat];
+                for (int l = 0; l < layers; l++)
+                {
+                    for (int z = 0; z < oldSplat; z++)
+                        for (int x = 0; x < oldSplat; x++)
+                            plane[z, x] = source[z, x, l];
+                    for (int z = 0; z < newSplat; z++)
+                        for (int x = 0; x < newSplat; x++)
+                            target[z, x, l] = Sample(plane, oldSplat, x / (newSplat - 1f), z / (newSplat - 1f));
+                }
+                data.alphamapResolution = newSplat;
+                data.size = size;
+                data.SetAlphamaps(0, 0, target);
+            }
+            data.baseMapResolution = Mathf.Min(2048, Mathf.NextPowerOfTwo(Mathf.CeilToInt(data.baseMapResolution * scale)));
+        }
+
+        private static float Sample(float[,] grid, int resolution, float u, float v)
+        {
+            float fx = u * (resolution - 1), fz = v * (resolution - 1);
+            int x0 = Mathf.Min((int)fx, resolution - 2), z0 = Mathf.Min((int)fz, resolution - 2);
+            float tx = fx - x0, tz = fz - z0;
+            float bottom = Mathf.Lerp(grid[z0, x0], grid[z0, x0 + 1], tx);
+            float top = Mathf.Lerp(grid[z0 + 1, x0], grid[z0 + 1, x0 + 1], tx);
+            return Mathf.Lerp(bottom, top, tz);
+        }
+
+        /// <summary>
+        /// Generated meshes (stored under the maps folder) carry UVs in world metres: once scaled with the level their
+        /// textures would stretch, so their UVs are scaled back (each mesh once). Pack props keep their own UVs.
+        /// </summary>
+        private static void ScaleGeneratedMeshUVs(Transform level, float scale)
+        {
+            var done = new HashSet<Mesh>();
+            var uvs = new List<Vector2>();
+            foreach (var filter in level.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var mesh = filter.sharedMesh;
+                if (mesh == null || !done.Add(mesh))
+                    continue;
+                string path = AssetDatabase.GetAssetPath(mesh);
+                if (!string.IsNullOrEmpty(path) && !path.StartsWith("Assets/_Project/Scenes/Maps/"))
+                    continue;
+                mesh.GetUVs(0, uvs);
+                if (uvs.Count == 0)
+                    continue;
+                for (int i = 0; i < uvs.Count; i++)
+                    uvs[i] *= scale;
+                mesh.SetUVs(0, uvs);
+                if (!string.IsNullOrEmpty(path))
+                    EditorUtility.SetDirty(mesh);
+            }
         }
 
         private static void ScaleField<T>(Transform level, string field, float scale) where T : Component

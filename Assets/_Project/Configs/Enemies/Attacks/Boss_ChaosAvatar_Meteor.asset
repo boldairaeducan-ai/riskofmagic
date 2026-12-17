@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Boss_ChaosAvatar_Meteor
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Enemies.MeteorAttackData
   range: 60
+  minDistance: 0
   cooldown: 9
   maxHeightDifference: 30
   selectionWeight: 2

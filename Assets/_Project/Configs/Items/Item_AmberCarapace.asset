@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: Item_AmberCarapace
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Items.Types.BarrierOnKillItem
   displayName: Carapace d'ambre
-  description: "Chaque kill donne 5 (+5) points de bouclier, jusqu'\xE0 20% des PV
-    max. Dispara\xEEt apr\xE8s 5 s sans kill."
+  description: "Chaque kill donne 10 (+10) points de bouclier, jusqu'\xE0 20% des
+    PV max. Dispara\xEEt apr\xE8s 5 s sans kill."
   rarity: 1
   pickupSound: {fileID: 0}
   icon: {fileID: 21300000, guid: 03b0d95c839f48c43af808e21b70b8ab, type: 3}
   modifiers: []
-  barrierFirstStack: 5
-  barrierPerExtraStack: 5
+  barrierFirstStack: 10
+  barrierPerExtraStack: 10
   maxHealthCap: 0.2
   duration: 5

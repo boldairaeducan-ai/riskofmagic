@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Enemy_SkeletonArcher_Projectile
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Enemies.ProjectileAttackData
   range: 22
+  minDistance: 0
   cooldown: 2
   maxHeightDifference: 15
   selectionWeight: 1

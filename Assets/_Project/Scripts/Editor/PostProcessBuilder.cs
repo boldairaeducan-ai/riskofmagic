@@ -226,10 +226,19 @@ namespace RiskOfMagic.Editor
         {
             switch (map)
             {
-                case "GrimForest": // rotting bog, sickly green murk
-                    Grade(profile, temperature: -10f, tint: 6f, saturation: -8f, contrast: 4f, filter: new Color(0.9f, 0.97f, 0.9f));
-                    Split(profile, new Color(0.18f, 0.26f, 0.22f), new Color(0.85f, 0.88f, 0.7f));
-                    Vignette(profile, 0.42f, new Color(0.02f, 0.03f, 0.02f));
+                case "GrimForest": // haunted wood under a grey sky: drained, dirty green-grey, heavy corners, grain
+                    Grade(profile, temperature: -2f, tint: 12f, saturation: -12f, contrast: -2f, exposure: 0.35f, filter: new Color(0.85f, 0.9f, 0.82f));
+                    Split(profile, new Color(0.2f, 0.3f, 0.27f), new Color(0.72f, 0.74f, 0.66f)).balance.Override(-10f);
+                    Vignette(profile, 0.38f, new Color(0.01f, 0.02f, 0.015f));
+                    var wispBloom = Add<Bloom>(profile);
+                    wispBloom.threshold.Override(1.1f);
+                    wispBloom.intensity.Override(0.45f);
+                    wispBloom.scatter.Override(0.7f);
+                    wispBloom.tint.Override(new Color(0.82f, 1f, 0.9f));
+                    var dirt = Add<FilmGrain>(profile);
+                    dirt.type.Override(FilmGrainLookup.Medium4);
+                    dirt.intensity.Override(0.35f);
+                    dirt.response.Override(0.7f);
                     break;
                 case "Necropolis": // dead moonlight, bone grey
                     Grade(profile, temperature: -18f, saturation: -14f, contrast: 8f, filter: new Color(0.88f, 0.9f, 1f));
@@ -277,11 +286,12 @@ namespace RiskOfMagic.Editor
                 balance.tint.Override(tint);
         }
 
-        private static void Split(VolumeProfile profile, Color shadows, Color highlights)
+        private static SplitToning Split(VolumeProfile profile, Color shadows, Color highlights)
         {
             var split = Add<SplitToning>(profile);
             split.shadows.Override(shadows);
             split.highlights.Override(highlights);
+            return split;
         }
 
         private static void Vignette(VolumeProfile profile, float intensity, Color color)

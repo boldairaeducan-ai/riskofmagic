@@ -30,7 +30,7 @@ namespace RiskOfMagic.Characters
             int levelsAboveOne = Mathf.Max(0, level - 1);
             float sprintBonus = 0f;
             float attackSpeedBonus = 0f, damageBonus = 0f, moveBonus = 0f, healthFlat = 0f, healthPercent = 0f, regen = 0f, crit = 0f, flatReduction = 0f;
-            float cooldown = 1f, damageTaken = 1f;
+            float cooldown = 1f, damageTaken = 1f - Mathf.Clamp01(definition.damageReduction);
             int jumps = 0, charges = 0;
 
             var catalog = RiskOfMagic.Core.GameCatalog.Instance;

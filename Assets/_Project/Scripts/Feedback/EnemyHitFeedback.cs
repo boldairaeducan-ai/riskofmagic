@@ -235,16 +235,21 @@ namespace RiskOfMagic.Feedback
         // ---------------------------------------------------------------- Helpers
 
         /// <summary>Direct children holding renderers (placeholder parts or the model), captured at rest.</summary>
+        private Transform partsFirstChild;
+
         private void CollectParts()
         {
-            if (partsChildCount == transform.childCount)
+            Transform first = transform.childCount > 0 ? transform.GetChild(0) : null;
+            if (partsChildCount == transform.childCount && partsFirstChild == first)
                 return;
             Restore();
             parts.Clear();
             partsChildCount = transform.childCount;
+            partsFirstChild = first;
             foreach (Transform child in transform)
             {
-                if (child.GetComponentInChildren<Renderer>(true) == null)
+                // The spawn appearance animates its own pivot (EnemySpawnAnimation): left alone until it is gone.
+                if (child.name == "SpawnPivot" || child.GetComponentInChildren<Renderer>(true) == null)
                     continue;
                 parts.Add(new Part { Transform = child, Position = child.localPosition, Rotation = child.localRotation, Scale = child.localScale });
             }

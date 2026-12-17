@@ -47,15 +47,21 @@ namespace RiskOfMagic.Editor
         public bool goldHoards = true;
 
         [Header("Ambiance")]
-        public Color fogColor = new(0.32f, 0.06f, 0.04f);
-        [Range(0f, 0.03f)] public float fogDensity = 0.008f;
-        public Color sunColor = new(1f, 0.38f, 0.2f);
-        [Range(0f, 3f)] public float sunIntensity = 0.55f;
-        [Range(5f, 90f)] public float sunPitch = 32f;
+        public Color fogColor = new(0.16f, 0.07f, 0.1f);
+        [Range(0f, 0.03f)] public float fogDensity = 0.007f;
+        public Color sunColor = new(1f, 0.75f, 0.6f);
+        [Range(0f, 3f)] public float sunIntensity = 1.1f;
+        [Range(5f, 90f)] public float sunPitch = 20f;
         [Range(0f, 360f)] public float sunYaw = 200f;
-        public Color ambientSky = new(0.5f, 0.12f, 0.08f);
-        public Color ambientEquator = new(0.32f, 0.08f, 0.05f);
-        public Color ambientGround = new(0.35f, 0.07f, 0.02f);
+        public Color ambientSky = new(0.5f, 0.28f, 0.34f);
+        public Color ambientEquator = new(0.42f, 0.2f, 0.16f);
+        public Color ambientGround = new(0.38f, 0.13f, 0.06f);
+        [Tooltip("Skybox (6 Sided). Vide : ciel AllSkyFree par défaut de la carte. Copiée dans la map avec la teinte et l'exposition ci-dessous.")]
+        public Material skybox;
+        [Tooltip("Teinte du ciel (0,5 gris = neutre).")] public Color skyTint = new(0.55f, 0.42f, 0.46f);
+        [Range(0f, 3f)] public float skyExposure = 1f;
+        [Tooltip("Tourne le ciel pour placer son soleil / sa lune dans l'axe de la lumière directionnelle.")] public bool alignSkyToLight = true;
+        [Range(0f, 360f), Tooltip("Rotation du ciel (ajoutée à l'alignement si coché).")] public float skyRotation;
         [Range(0.5f, 4f), Tooltip("Luminosité HDR de la lave (bloom).")] public float lavaBrightness = 2.2f;
         [Range(0f, 3f), Tooltip("Multiplicateur des lueurs de lave.")] public float lavaGlow = 1f;
         [Range(0f, 3f), Tooltip("Densité des cendres et braises.")] public float embers = 1f;

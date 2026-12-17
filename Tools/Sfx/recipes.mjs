@@ -412,6 +412,22 @@ const teleCharged = () => {
     return reverb(layer(3, [x, 1], [gong(note(57), 2), 0.5, 1.6]), 0.4, 1.3);
 };
 const teleReady = () => reverb(gong(note(45), 3), 0.4, 1.4);
+// Giant chains snapping: a heavy iron crack, links clattering, a rising rattle as they are yanked back into the sky.
+const chainBreak = () => {
+    let x = layer(3.2, [thud(55, 0.7, 0.9), 1], [metal(180, 1.4, 1.3), 0.8], [crackle(0.25, 900, 2500), 0.7]);
+    for (let k = 0; k < 9; k++) x = mix(x, metal(R(320, 900), R(0.2, 0.5), 1.4), R(0.2, 0.45), 0.15 + k * R(0.07, 0.14));
+    x = mix(x, whoosh(1.8, 300, 2400, 1.2, 0.7), 0.5, 0.4);
+    return reverb(x, 0.35, 1.3);
+};
+// Warp out: noise rushing up into a reversed gong swell, sparkles on top; warp in: a falling whoosh into a deep thump and a gong.
+const teleDepart = () => {
+    const dur = 1.6;
+    const full = reverse(reverb(gong(note(57), 1.4), 0.4, 1.0));
+    const swell = full.subarray(Math.max(0, full.length - Math.round(dur * SR))); // peaks with the whoosh
+    return layer(dur + 0.2, [whoosh(dur, 160, 6500, 1.3, 0.85), 1], [shimmer(dur, 2500, 8000, 14, 0.7), 0.5, 0.2], [swell, 0.7], [sub(40, 110, dur, 2), 0.5]);
+};
+const teleArrive = () => reverb(layer(2.6, [whoosh(0.5, 5000, 200, 1.2, 0.2), 0.8], [thud(70, 0.6, 0.5), 1, 0.45], [gong(note(45), 2), 0.45, 0.45],
+    [shimmer(1.2, 3000, 7000, 10, 0.4), 0.4, 0.45]), 0.35, 1.2);
 const gameOver = () => {
     let x = buf(5);
     for (const at of [0, 1.6]) x = mix(x, gong(note(33), 3.2), at ? 0.7 : 1, at);
@@ -484,7 +500,7 @@ export const RECIPES = {
     player_hurt: playerHurt, player_downed: playerDowned, player_revived: revived, player_death: playerDeath, level_up: levelUp,
     coin, purchase, pickup_common: pickup([72]), pickup_uncommon: pickup([67, 74]), pickup_rare: pickup([64, 69, 76]),
     pickup_legendary: pickup([57, 64, 69, 73, 76], true), pickup_boss: bossPickup,
-    tele_activated: teleActivated, tele_charged: teleCharged, tele_ready: teleReady, game_over: gameOver, victory,
+    tele_activated: teleActivated, tele_charged: teleCharged, tele_ready: teleReady, tele_depart: teleDepart, chain_break: chainBreak, tele_arrive: teleArrive, game_over: gameOver, victory,
     heavy_step: heavyStep, skitter,
     music_menu: menuMusic, music_stage: stageMusic, music_boss: bossMusic,
 };

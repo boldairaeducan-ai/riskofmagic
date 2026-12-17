@@ -58,7 +58,8 @@ namespace RiskOfMagic.Enemies
             if (Mathf.Abs(offset.y) > maxHeightDifference)
                 return false;
             offset.y = 0f;
-            return offset.sqrMagnitude <= range * range;
+            float sqr = offset.sqrMagnitude;
+            return sqr <= range * range && sqr >= Base.minDistance * Base.minDistance;
         }
 
         public bool TryBegin(PlayerAvatar target)

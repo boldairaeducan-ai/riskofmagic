@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 4464947499496606426}
   - component: {fileID: 8083020277526814452}
   - component: {fileID: 7695854388655716371}
+  - component: {fileID: 3507847854203763547}
   - component: {fileID: 6020552459024702571}
   - component: {fileID: 3232872202622515531}
   - component: {fileID: 8132521427325249938}
@@ -225,6 +226,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Enemies.EnemyMeleeAttack
   ShowTopMostFoldoutHeaderGroup: 1
   data: {fileID: 11400000, guid: 490fc21ff88941141814866a7918a2e9, type: 2}
+--- !u!114 &3507847854203763547
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 122304096036535244}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 410db780e6c169b4c938fb9cbe8df06f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RiskOfMagic.Runtime::RiskOfMagic.Enemies.EnemyEruptionAttack
+  ShowTopMostFoldoutHeaderGroup: 1
+  data: {fileID: 11400000, guid: 4eeb2c48a3aa3834c83f562fa33e7048, type: 2}
 --- !u!114 &6020552459024702571
 MonoBehaviour:
   m_ObjectHideFlags: 0

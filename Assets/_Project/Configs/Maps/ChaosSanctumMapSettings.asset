@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5290deff5ec854d42a824af31717d5eb, type: 3}
   m_Name: ChaosSanctumMapSettings
   m_EditorClassIdentifier: RiskOfMagic.Editor::RiskOfMagic.Editor.ChaosSanctumMapSettings
-  mapScale: 1
+  mapScale: 1.5
   seed: 749
   groundRoughness: 1.062
   cliffWidth: 2
@@ -33,15 +33,20 @@ MonoBehaviour:
   spikes: 40
   damned: 14
   goldHoards: 1
-  fogColor: {r: 0.32, g: 0.06, b: 0.04, a: 1}
-  fogDensity: 0.008
-  sunColor: {r: 1, g: 0.38, b: 0.2, a: 1}
-  sunIntensity: 0.55
-  sunPitch: 32
+  fogColor: {r: 0.16, g: 0.07, b: 0.1, a: 1}
+  fogDensity: 0.007
+  sunColor: {r: 1, g: 0.75, b: 0.6, a: 1}
+  sunIntensity: 2.479
+  sunPitch: 20
   sunYaw: 200
-  ambientSky: {r: 0.5, g: 0.12, b: 0.08, a: 1}
-  ambientEquator: {r: 0.32, g: 0.08, b: 0.05, a: 1}
-  ambientGround: {r: 0.35, g: 0.07, b: 0.02, a: 1}
+  ambientSky: {r: 0.5, g: 0.28, b: 0.34, a: 1}
+  ambientEquator: {r: 0.42, g: 0.2, b: 0.16, a: 1}
+  ambientGround: {r: 0.38, g: 0.13, b: 0.06, a: 1}
+  skybox: {fileID: 2100000, guid: 656058fe318eb48558d21d66d1a79a2b, type: 2}
+  skyTint: {r: 0.55, g: 0.42, b: 0.46, a: 1}
+  skyExposure: 1
+  alignSkyToLight: 1
+  skyRotation: 0
   lavaBrightness: 2.2
   lavaGlow: 1
   embers: 1
